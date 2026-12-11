@@ -4,6 +4,7 @@ import ToastProvider from "@/components/ui/ToastProvider.sonner";
 import SkipLink from "@/components/SkipLink/SkipLink";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import NextTopLoader from "nextjs-toploader";
+import GoogleAnalytics from "@/components/3rdParty/GoogleAnalytics";
 import OrganizationStructuredData from "@/components/SEO/OrganizationStructuredData";
 import "../styles/tailwind.css";
 import "../styles/global.scss";
@@ -84,6 +85,7 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <body className={poppins.className}>
         <OrganizationStructuredData />
+        <GoogleAnalytics />
         <NextTopLoader
           color="#ce3197"
           initialPosition={0.08}
