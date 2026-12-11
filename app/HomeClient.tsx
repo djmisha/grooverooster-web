@@ -9,6 +9,8 @@ import TopArtists from "@/components/Homepage/TopArtists";
 import WelcomeMessage from "@/components/Homepage/WelcomeMessage";
 import ClientNavigationBar from "@/app/ClientNavigationBar";
 import Locator from "@/components/Locator/Locator";
+import { getLocations } from "@/utils/getLocations";
+import CitiesStates from "@/components/Homepage/CitiesStates";
 
 /**
  * HomeClient component renders the client-side home page content
@@ -26,11 +28,13 @@ export default function HomeClient({ profile }: { profile: any }) {
     }
   }, [profile, context]);
 
+  const locations = getLocations();
   return (
     <>
       <ClientNavigationBar />
       <Verify />
       <Hero />
+      <CitiesStates locations={locations} showCitiesOnly={true} />
       <WelcomeMessage />
       <Locator />
       <TopArtists />
