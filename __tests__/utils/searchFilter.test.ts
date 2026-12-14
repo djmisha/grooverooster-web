@@ -177,9 +177,10 @@ describe("clearSearch", () => {
     expect(result[0].isVisible).toBe(true);
   });
 
-  it("returns the same array reference", () => {
+  it("returns an equivalent array without mutating the original", () => {
     const events: Event[] = [makeEvent(1)];
     const result = clearSearch(events);
-    expect(result).toBe(events);
+    expect(result).toStrictEqual(events);
+    expect(result).not.toBe(events);
   });
 });
