@@ -14,12 +14,14 @@ import GenreNav from "@/components/GenreNav/GenreNav";
 import { useEventModalManager } from "@/hooks/useEventModal";
 import { Event, Location } from "@/types";
 import { filterPastEventsClientSide } from "@/utils/dateFilterHelpers";
+import { getEventsPageHref } from "@/utils/pagination";
 
 interface EventsModuleProps {
   locationData: Location;
   isHome: boolean;
   events: Event[];
   initialPage?: number;
+  initialGenre?: string | null;
   eventId?: string;
 }
 
@@ -31,6 +33,7 @@ const EventsModule = ({
   isHome: _isHome,
   events: initialEvents,
   initialPage = 1,
+  initialGenre = null,
   eventId: _eventId,
 }: EventsModuleProps) => {
   const router = useRouter();
@@ -47,9 +50,12 @@ const EventsModule = ({
   const [allEvents, setAllEvents] = useState(filteredInitialEvents); // Store original events
   const [currentPage, setCurrentPage] = useState(initialPage);
   const [lastPageBeforeFilter, setLastPageBeforeFilter] = useState(initialPage); // Remember page before filtering
-  const [selectedGenre, setSelectedGenre] = useState<string | null>(null); // Track selected genre
+  const [selectedGenre, setSelectedGenre] = useState<string | null>(
+    initialGenre ?? null
+  ); // Track selected genre
   const eventsPerPage = 21;
   const { city, state, id } = locationData;
+  const locationSlug = locationData.slug ?? "";
   const title = makePageHeadline(city, state);
   const [searchTerm, setSearchTerm] = useState<string | undefined>();
   const dataFetchedRef = useRef<string | number | undefined>(undefined);
@@ -59,11 +65,23 @@ const EventsModule = ({
     if (dataFetchedRef.current === id) return;
     dataFetchedRef.current = id;
     setFilterVisible(false);
-    setSelectedGenre(null); // Reset genre selection on location change
+    setSelectedGenre(initialGenre ?? null); // Use genre from the URL on location change
     setCurrentPage(initialPage); // Use initial page from props
     setLastPageBeforeFilter(initialPage);
     setAllEvents(filteredInitialEvents); // Update stored original events (already filtered)
-  }, [id, filteredInitialEvents, initialPage]);
+  }, [id, filteredInitialEvents, initialPage, initialGenre]);
+
+  // Keep the client page in sync with the route (back/forward, direct loads,
+  // and paginated URL changes) without resetting active filters or genre.
+  useEffect(() => {
+    setCurrentPage(initialPage);
+  }, [initialPage]);
+
+  // Keep the selected genre in sync with the URL (back/forward, direct loads,
+  // and shared links).
+  useEffect(() => {
+    setSelectedGenre(initialGenre ?? null);
+  }, [initialGenre]);
 
   useEffect(() => {
     if (searchTerm && allEvents) {
@@ -95,44 +113,63 @@ const EventsModule = ({
     []
   );
 
+  /** Events matching the active genre across the entire dataset */
+  const genreFilteredEvents = useMemo(
+    () => filterEventsByGenre(allEvents, selectedGenre),
+    [allEvents, selectedGenre, filterEventsByGenre]
+  );
+
   /** Returns the slice of events to display on the current page */
   const displayEvents = useMemo(() => {
     if (filterVisible) return events;
     const startIndex = (currentPage - 1) * eventsPerPage;
-    const baseEvents = allEvents.slice(startIndex, startIndex + eventsPerPage);
-    return filterEventsByGenre(baseEvents, selectedGenre);
-  }, [
-    filterVisible,
-    events,
-    currentPage,
-    eventsPerPage,
-    allEvents,
-    selectedGenre,
-    filterEventsByGenre,
-  ]);
+    return genreFilteredEvents.slice(startIndex, startIndex + eventsPerPage);
+  }, [filterVisible, events, currentPage, eventsPerPage, genreFilteredEvents]);
 
   /** Total number of events used by the pagination widget */
   const visibleEventsCount = useMemo(() => {
     if (filterVisible) {
       return events.filter((event) => event.isVisible !== false).length;
     }
-    if (selectedGenre) {
-      return filterEventsByGenre(allEvents, selectedGenre).length;
+    return genreFilteredEvents.length;
+  }, [filterVisible, events, genreFilteredEvents]);
+
+  // Clamp to the last available page when a filter reduces page count
+  // (e.g. a direct link to a genre page that no longer exists).
+  useEffect(() => {
+    if (filterVisible) return;
+    const totalPages = Math.max(
+      1,
+      Math.ceil(visibleEventsCount / eventsPerPage)
+    );
+    if (currentPage > totalPages) {
+      setCurrentPage(totalPages);
+      router.replace(
+        getEventsPageHref(locationSlug, totalPages, selectedGenre),
+        { scroll: false }
+      );
     }
-    return allEvents.length;
-  }, [filterVisible, events, selectedGenre, allEvents, filterEventsByGenre]);
+  }, [
+    currentPage,
+    visibleEventsCount,
+    eventsPerPage,
+    filterVisible,
+    locationSlug,
+    selectedGenre,
+    router,
+  ]);
 
   /** Handles genre pill selection and resets to page 1 */
   const handleGenreSelect = useCallback(
     (genre: string | null) => {
       setSelectedGenre(genre);
-      if (currentPage !== 1) {
-        setCurrentPage(1);
-        router.replace(`/events/${locationData.slug}`, { scroll: false });
-      }
+      setCurrentPage(1);
+      router.replace(getEventsPageHref(locationSlug, 1, genre), {
+        scroll: false,
+      });
       scrollToPageTop();
     },
-    [currentPage, locationData.slug, router]
+    [locationSlug, router]
   );
 
   /** Handles pagination page changes */
@@ -140,13 +177,11 @@ const EventsModule = ({
     (pageNumber: number) => {
       setCurrentPage(pageNumber);
       scrollToPageTop();
-      const newUrl =
-        pageNumber === 1
-          ? `/events/${locationData.slug}`
-          : `/events/${locationData.slug}?page=${pageNumber}`;
-      router.replace(newUrl, { scroll: false });
+      router.push(getEventsPageHref(locationSlug, pageNumber, selectedGenre), {
+        scroll: false,
+      });
     },
-    [locationData.slug, router]
+    [locationSlug, router, selectedGenre]
   );
 
   /** Clears active search/date filter and restores the previous page */
@@ -154,12 +189,13 @@ const EventsModule = ({
     setFilterVisible(false);
     setCurrentPage(lastPageBeforeFilter);
     scrollToPageTop();
-    const newUrl =
-      lastPageBeforeFilter === 1
-        ? `/events/${locationData.slug}`
-        : `/events/${locationData.slug}?page=${lastPageBeforeFilter}`;
-    router.replace(newUrl, { scroll: false });
-  }, [lastPageBeforeFilter, locationData.slug, router]);
+    router.replace(
+      getEventsPageHref(locationSlug, lastPageBeforeFilter, selectedGenre),
+      {
+        scroll: false,
+      }
+    );
+  }, [lastPageBeforeFilter, locationSlug, router, selectedGenre]);
 
   return (
     <>
@@ -215,6 +251,8 @@ const EventsModule = ({
               totalEvents={visibleEventsCount}
               eventsPerPage={eventsPerPage}
               onPageChange={handlePageChange}
+              locationSlug={locationSlug}
+              selectedGenre={selectedGenre}
             />
           )}
         </section>
