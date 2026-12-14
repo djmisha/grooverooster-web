@@ -2,19 +2,26 @@
 
 import { useCallback, useEffect, useRef, useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
-import { scrollToPageTop } from "@/utils/scrollUtils";
+import { scrollToAllEvents, scrollToPageTop } from "@/utils/scrollUtils";
 import EventCard from "@/components/EventCard/EventCard";
 import NavigationBar from "@/components/Navigation/NavigataionBar";
 import { searchFilter } from "@/utils/searchFilter";
-import { makePageHeadline } from "@/utils/utilities";
+import { cityOrState, makePageHeadline } from "@/utils/utilities";
 import Filter from "@/components/Filter/Filter";
 import EventsFiltered from "@/components/Filter/EventsFilter";
 import EventsPagination from "@/components/EventsPagination/EventsPagination";
 import GenreNav from "@/components/GenreNav/GenreNav";
+import FeaturedEventsSection from "@/components/EventsSections/FeaturedEventsSection";
 import { useEventModalManager } from "@/hooks/useEventModal";
 import { Event, Location } from "@/types";
 import { filterPastEventsClientSide } from "@/utils/dateFilterHelpers";
 import { getEventsPageHref } from "@/utils/pagination";
+import {
+  buildConcertSectionTitle,
+  normalizeEventId,
+  selectEdmSpotlight,
+  selectTicketmasterConcerts,
+} from "@/utils/eventSections";
 
 interface EventsModuleProps {
   locationData: Location;
@@ -95,7 +102,7 @@ const EventsModule = ({
         searchTermRef.current = searchTerm;
         setFilterVisible(true);
         setSearchTerm("");
-        scrollToPageTop();
+        scrollToAllEvents();
       }
     }
   }, [searchTerm, allEvents, currentPage, filterVisible]);
@@ -118,6 +125,39 @@ const EventsModule = ({
     () => filterEventsByGenre(allEvents, selectedGenre),
     [allEvents, selectedGenre, filterEventsByGenre]
   );
+
+  /** Upcoming dance/electronic events for the page-1 spotlight carousel */
+  const edmSpotlight = useMemo(
+    () => selectEdmSpotlight(allEvents),
+    [allEvents]
+  );
+
+  /** Upcoming Ticketmaster events not already shown in the EDM spotlight */
+  const ticketmasterConcerts = useMemo(() => {
+    const edmSpotlightIds = new Set(
+      edmSpotlight.map((event) => normalizeEventId(event.id))
+    );
+    return selectTicketmasterConcerts(allEvents, edmSpotlightIds);
+  }, [allEvents, edmSpotlight]);
+
+  /** Dynamic heading describing the genres in the Ticketmaster carousel */
+  const ticketmasterTitle = useMemo(
+    () => buildConcertSectionTitle(ticketmasterConcerts),
+    [ticketmasterConcerts]
+  );
+
+  /** IDs shown in page-1 featured sections, used to avoid duplicate JSON-LD */
+  const featuredEventIds = useMemo(() => {
+    const ids = new Set<string>();
+    edmSpotlight.forEach((event) => ids.add(normalizeEventId(event.id)));
+    ticketmasterConcerts.forEach((event) =>
+      ids.add(normalizeEventId(event.id))
+    );
+    return ids;
+  }, [edmSpotlight, ticketmasterConcerts]);
+
+  const showFeaturedSections =
+    currentPage === 1 && !filterVisible && !selectedGenre;
 
   /** Returns the slice of events to display on the current page */
   const displayEvents = useMemo(() => {
@@ -167,7 +207,7 @@ const EventsModule = ({
       router.replace(getEventsPageHref(locationSlug, 1, genre), {
         scroll: false,
       });
-      scrollToPageTop();
+      scrollToAllEvents();
     },
     [locationSlug, router]
   );
@@ -188,7 +228,7 @@ const EventsModule = ({
   const handleClearFilter = useCallback(() => {
     setFilterVisible(false);
     setCurrentPage(lastPageBeforeFilter);
-    scrollToPageTop();
+    scrollToAllEvents();
     router.replace(
       getEventsPageHref(locationSlug, lastPageBeforeFilter, selectedGenre),
       {
@@ -213,48 +253,81 @@ const EventsModule = ({
           <h1 className="mt-4 text-[16px] pl-2 text-gray-500 text-left font-normal  md:mt-4 md:mb-6 md:block md:text-[20px]">
             {title}
           </h1>
-          <EventsFiltered events={events} setSearchTerm={setSearchTerm} />
-          <Filter
-            events={events}
-            setEvents={setEvents}
-            searchTerm={searchTermRef.current}
-            filterVisible={filterVisible}
-            setFilterVisible={setFilterVisible}
-            onClearFilter={handleClearFilter}
-          />
-          {/* Genre Navigation - shown below filters, above event listings */}
-          {!filterVisible && allEvents.length > 0 && (
-            <GenreNav
-              events={allEvents}
-              selectedGenre={selectedGenre}
-              onGenreSelect={handleGenreSelect}
-            />
-          )}
-          <div className="grid grid-cols-1 gap-4 p-0 px-2.5 pb-10 pt-4 md:pt-10 transition-all duration-300 ease-out md:grid-cols-2 md:gap-8 xl:grid-cols-3">
-            {displayEvents?.map((event) => {
-              return (
-                <EventCard
-                  event={event}
-                  key={event.id}
-                  openEventId={openEventId}
-                  setOpenEventId={setOpenEventId}
-                  allEvents={allEvents}
-                />
-              );
-            })}
-          </div>
 
-          {/* Show pagination only when not filtering */}
-          {!filterVisible && (
-            <EventsPagination
-              currentPage={currentPage}
-              totalEvents={visibleEventsCount}
-              eventsPerPage={eventsPerPage}
-              onPageChange={handlePageChange}
-              locationSlug={locationSlug}
-              selectedGenre={selectedGenre}
-            />
+          {showFeaturedSections && (
+            <>
+              <FeaturedEventsSection
+                id="edm-spotlight"
+                title="This Week & Upcoming in Dance/Electronic"
+                events={edmSpotlight}
+                openEventId={openEventId}
+                setOpenEventId={setOpenEventId}
+                allEvents={allEvents}
+                ctaLabel="See all Dance/Electronic"
+                onCtaClick={() => handleGenreSelect("Dance/Electronic")}
+              />
+              <FeaturedEventsSection
+                id="ticketmaster-concerts"
+                title={ticketmasterTitle}
+                events={ticketmasterConcerts}
+                openEventId={openEventId}
+                setOpenEventId={setOpenEventId}
+                allEvents={allEvents}
+              />
+            </>
           )}
+
+          <div id="all-events" className="scroll-mt-24">
+            <h2 className="mt-2 px-2.5 text-[18px] font-semibold leading-tight text-gray-600 dark:text-gray-300 md:mb-4 md:text-[22px]">
+              All Music Events in {cityOrState(city, state)}
+            </h2>
+            <EventsFiltered events={events} setSearchTerm={setSearchTerm} />
+            <Filter
+              events={events}
+              setEvents={setEvents}
+              searchTerm={searchTermRef.current}
+              filterVisible={filterVisible}
+              setFilterVisible={setFilterVisible}
+              onClearFilter={handleClearFilter}
+            />
+            {/* Genre Navigation - shown below filters, above event listings */}
+            {!filterVisible && allEvents.length > 0 && (
+              <GenreNav
+                events={allEvents}
+                selectedGenre={selectedGenre}
+                onGenreSelect={handleGenreSelect}
+              />
+            )}
+            <div className="grid grid-cols-1 gap-4 p-0 px-2.5 pb-10 pt-4 md:pt-10 transition-all duration-300 ease-out md:grid-cols-2 md:gap-8 xl:grid-cols-3">
+              {displayEvents?.map((event) => {
+                return (
+                  <EventCard
+                    event={event}
+                    key={event.id}
+                    openEventId={openEventId}
+                    setOpenEventId={setOpenEventId}
+                    allEvents={allEvents}
+                    showStructuredData={
+                      !showFeaturedSections ||
+                      !featuredEventIds.has(normalizeEventId(event.id))
+                    }
+                  />
+                );
+              })}
+            </div>
+
+            {/* Show pagination only when not filtering */}
+            {!filterVisible && (
+              <EventsPagination
+                currentPage={currentPage}
+                totalEvents={visibleEventsCount}
+                eventsPerPage={eventsPerPage}
+                onPageChange={handlePageChange}
+                locationSlug={locationSlug}
+                selectedGenre={selectedGenre}
+              />
+            )}
+          </div>
         </section>
       </div>
     </>

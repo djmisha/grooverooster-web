@@ -7,7 +7,13 @@ import EventDetails from "@/components/EventDetails/EventDetails";
 import EventStructuredData from "@/components/SEO/EventStructuredData";
 import EventPills from "@/components/EventPills/EventPills";
 import { useEventModal } from "@/hooks/useEventModal";
-import { FaRegCalendar, FaRegBuilding, FaUsers, FaVideo } from "react-icons/fa";
+import {
+  FaRegCalendar,
+  FaRegBuilding,
+  FaUsers,
+  FaVideo,
+  FaExternalLinkAlt,
+} from "react-icons/fa";
 import { Event } from "@/types";
 import { getFirstArtistImageId } from "@/utils/artistImageLookup";
 
@@ -17,6 +23,7 @@ interface EventCardProps {
   setOpenEventId: (id: string | number | null) => void;
   locationSlug?: string;
   allEvents?: Event[];
+  showStructuredData?: boolean;
 }
 
 /**
@@ -28,6 +35,7 @@ export const EventCard = ({
   setOpenEventId,
   locationSlug,
   allEvents,
+  showStructuredData = true,
 }: EventCardProps) => {
   const {
     date,
@@ -39,10 +47,20 @@ export const EventCard = ({
     festivalind,
     livestreamind,
     image,
+    link,
+    ticketUrl,
   } = event;
   // Support both old and new field names during transition
   const artistList = artistlist || event.artistList || [];
   const eventSource = source || event.eventSource;
+  const ticketHref = ticketUrl || link;
+  const eventLabel =
+    artistList
+      .map((artist) => artist.name)
+      .filter((artistName) => typeof artistName === "string")
+      .join(", ") ||
+    name ||
+    "this event";
   const festivalInd =
     festivalind !== undefined ? festivalind : event.festivalInd;
   const livestreamInd =
@@ -125,10 +143,12 @@ export const EventCard = ({
 
   return (
     <>
-      <EventStructuredData
-        event={event}
-        currentUrl={typeof window !== "undefined" ? window.location.href : ""}
-      />
+      {showStructuredData && (
+        <EventStructuredData
+          event={event}
+          currentUrl={typeof window !== "undefined" ? window.location.href : ""}
+        />
+      )}
       <div
         className={`relative transition-all duration-100 ease-out text-left mx-3 mb-6 md:m-0 bg-white dark:bg-gray-800 top-0 flex flex-col overflow-hidden border border-gray-200 dark:border-gray-700 cursor-pointer shadow-md dark:shadow-[0_4px_6px_-1px_rgba(0,0,0,0.3)] transform-none rounded-lg h-auto ${
           !isVisible ? "hidden" : ""
@@ -210,6 +230,25 @@ export const EventCard = ({
           <div className="mt-4">
             <EventPills event={event} />
           </div>
+
+          {eventSource === "ticketmaster" && ticketHref && (
+            <a
+              href={ticketHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(clickEvent) => clickEvent.stopPropagation()}
+              onKeyDown={(keyEvent) => {
+                if (keyEvent.key === "Enter" || keyEvent.key === " ") {
+                  keyEvent.stopPropagation();
+                }
+              }}
+              className="inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-pink transition-colors hover:text-pink/80 focus:outline-none focus:ring-2 focus:ring-pink focus:ring-offset-2 dark:focus:ring-offset-gray-800"
+              aria-label={`Get tickets for ${eventLabel}`}
+            >
+              Get Tickets
+              <FaExternalLinkAlt aria-hidden className="text-xs" />
+            </a>
+          )}
         </div>
       </div>
       {isModalOpen && (

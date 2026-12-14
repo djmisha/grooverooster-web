@@ -1,0 +1,68 @@
+import { Event, EventId } from "@/types";
+import EventCarousel from "@/components/EventCarousel/EventCarousel";
+
+interface FeaturedEventsSectionProps {
+  id: string;
+  title: string;
+  events: Event[];
+  openEventId: EventId | null;
+  setOpenEventId: (id: EventId | null) => void;
+  allEvents: Event[];
+  showStructuredData?: boolean;
+  ctaLabel?: string;
+  onCtaClick?: () => void;
+}
+
+/**
+ * Page-1 featured event section with a heading and horizontal carousel.
+ *
+ * Returns null when there are no events so the page never renders an empty
+ * heading.
+ */
+const FeaturedEventsSection = ({
+  id,
+  title,
+  events,
+  openEventId,
+  setOpenEventId,
+  allEvents,
+  showStructuredData = true,
+  ctaLabel,
+  onCtaClick,
+}: FeaturedEventsSectionProps) => {
+  if (events.length === 0) return null;
+
+  const headingId = `${id}-heading`;
+
+  return (
+    <section aria-labelledby={headingId} className="mb-8 md:mb-10">
+      <div className="flex flex-col gap-2 px-2.5 sm:flex-row sm:items-end sm:justify-between">
+        <h2
+          id={headingId}
+          className="text-lg font-semibold leading-tight text-gray-700 dark:text-gray-200 md:text-xl"
+        >
+          {title}
+        </h2>
+        {ctaLabel && onCtaClick && (
+          <button
+            type="button"
+            onClick={onCtaClick}
+            className="self-start text-sm font-semibold text-pink transition-colors hover:text-pink/80 focus:outline-none focus:ring-2 focus:ring-pink focus:ring-offset-2 sm:self-auto dark:focus:ring-offset-gray-900"
+          >
+            {ctaLabel}
+          </button>
+        )}
+      </div>
+      <EventCarousel
+        events={events}
+        openEventId={openEventId}
+        setOpenEventId={setOpenEventId}
+        allEvents={allEvents}
+        showStructuredData={showStructuredData}
+        ariaLabel={title}
+      />
+    </section>
+  );
+};
+
+export default FeaturedEventsSection;
