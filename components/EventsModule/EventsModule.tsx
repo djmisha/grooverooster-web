@@ -278,7 +278,7 @@ const EventsModule = ({
           )}
 
           <div id="all-events" className="scroll-mt-24">
-            <h2 className="mt-2 px-2.5 text-[18px] font-semibold leading-tight text-gray-600 dark:text-gray-300 md:mb-4 md:text-[22px]">
+            <h2 className="mt-4 text-[16px] pl-2 text-gray-500 text-left font-normal md:mt-4 md:mb-6 md:block md:text-[20px]">
               All Music Events in {cityOrState(city, state)}
             </h2>
             <EventsFiltered events={events} setSearchTerm={setSearchTerm} />
@@ -300,6 +300,9 @@ const EventsModule = ({
             )}
             <div className="grid grid-cols-1 gap-4 p-0 px-2.5 pb-10 pt-4 md:pt-10 transition-all duration-300 ease-out md:grid-cols-2 md:gap-8 xl:grid-cols-3">
               {displayEvents?.map((event) => {
+                const isFeaturedEvent =
+                  showFeaturedSections &&
+                  featuredEventIds.has(normalizeEventId(event.id));
                 return (
                   <EventCard
                     event={event}
@@ -307,10 +310,8 @@ const EventsModule = ({
                     openEventId={openEventId}
                     setOpenEventId={setOpenEventId}
                     allEvents={allEvents}
-                    showStructuredData={
-                      !showFeaturedSections ||
-                      !featuredEventIds.has(normalizeEventId(event.id))
-                    }
+                    showStructuredData={!isFeaturedEvent}
+                    renderModal={!isFeaturedEvent}
                   />
                 );
               })}

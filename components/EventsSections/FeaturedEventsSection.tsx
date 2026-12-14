@@ -36,10 +36,10 @@ const FeaturedEventsSection = ({
 
   return (
     <section aria-labelledby={headingId} className="mb-8 md:mb-10">
-      <div className="flex flex-col gap-2 px-2.5 sm:flex-row sm:items-end sm:justify-between">
+      <div className="flex flex-col gap-2 pl-2 pr-2.5 sm:flex-row sm:items-end sm:justify-between">
         <h2
           id={headingId}
-          className="text-lg font-semibold leading-tight text-gray-700 dark:text-gray-200 md:text-xl"
+          className="text-[16px] text-left font-normal leading-tight text-gray-500 md:block md:text-[20px]"
         >
           {title}
         </h2>

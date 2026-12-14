@@ -69,6 +69,12 @@ const EventCarousel = ({
   }, [emblaApi, updateCarouselState]);
 
   const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (
+      !(event.target instanceof Node) ||
+      !event.currentTarget.contains(event.target)
+    ) {
+      return;
+    }
     pointerStartX.current = event.clientX;
     didDrag.current = false;
   };
@@ -92,6 +98,12 @@ const EventCarousel = ({
   };
 
   const handleClickCapture = (event: ReactMouseEvent<HTMLDivElement>) => {
+    if (
+      !(event.target instanceof Node) ||
+      !event.currentTarget.contains(event.target)
+    ) {
+      return;
+    }
     if (!didDrag.current) return;
     event.preventDefault();
     event.stopPropagation();

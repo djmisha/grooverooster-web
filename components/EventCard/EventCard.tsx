@@ -24,6 +24,7 @@ interface EventCardProps {
   locationSlug?: string;
   allEvents?: Event[];
   showStructuredData?: boolean;
+  renderModal?: boolean;
 }
 
 /**
@@ -36,6 +37,7 @@ export const EventCard = ({
   locationSlug,
   allEvents,
   showStructuredData = true,
+  renderModal = true,
 }: EventCardProps) => {
   const {
     date,
@@ -251,7 +253,7 @@ export const EventCard = ({
           )}
         </div>
       </div>
-      {isModalOpen && (
+      {isModalOpen && renderModal && (
         <Modal
           component={() => <EventDetails event={event} allEvents={allEvents} />}
           onClose={handleModalClose}
