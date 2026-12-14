@@ -1,5 +1,6 @@
 import React from "react";
 import { scrollToPageTop } from "@/utils/scrollUtils";
+import { getEventsPageHref } from "@/utils/pagination";
 import {
   Pagination,
   PaginationContent,
@@ -17,11 +18,17 @@ interface EventsPaginationProps {
   currentPage: number;
   totalEvents: number;
   eventsPerPage: number;
+  locationSlug: string;
   onPageChange: (pageNumber: number) => void;
 }
 
 /**
- * EventsPagination component renders pagination controls for events list
+ * EventsPagination component renders pagination controls for events list.
+ *
+ * Each control is a real anchor with a crawlable path-based href. Normal
+ * clicks are intercepted so navigation stays client-side, while middle/cmd
+ * clicks keep the default browser behavior (open in a new tab).
+ *
  * @param {EventsPaginationProps} props - Component props
  * @returns {JSX.Element|null} Pagination controls or null if only one page
  */
@@ -29,6 +36,7 @@ const EventsPagination: React.FC<EventsPaginationProps> = ({
   currentPage,
   totalEvents,
   eventsPerPage,
+  locationSlug,
   onPageChange,
 }) => {
   const totalPages = Math.ceil(totalEvents / eventsPerPage);
@@ -36,7 +44,25 @@ const EventsPagination: React.FC<EventsPaginationProps> = ({
   // Don't show pagination if there's only one page or no events
   if (totalPages <= 1) return null;
 
-  const handlePageClick = (pageNumber: number) => {
+  const buildHref = (pageNumber: number) =>
+    getEventsPageHref(locationSlug, pageNumber);
+
+  const handlePageClick = (
+    event: React.MouseEvent<HTMLAnchorElement>,
+    pageNumber: number
+  ) => {
+    // Let the browser handle new-tab/new-window clicks.
+    if (
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey ||
+      event.button !== 0
+    ) {
+      return;
+    }
+
+    event.preventDefault();
     onPageChange(pageNumber);
     scrollToPageTop();
   };
@@ -98,7 +124,8 @@ const EventsPagination: React.FC<EventsPaginationProps> = ({
           {currentPage > 1 && (
             <PaginationItem>
               <PaginationPrevious
-                onClick={() => handlePageClick(currentPage - 1)}
+                href={buildHref(currentPage - 1)}
+                onClick={(event) => handlePageClick(event, currentPage - 1)}
                 className="cursor-pointer"
               />
             </PaginationItem>
@@ -117,7 +144,8 @@ const EventsPagination: React.FC<EventsPaginationProps> = ({
             return (
               <PaginationItem key={page}>
                 <PaginationLink
-                  onClick={() => handlePageClick(page as number)}
+                  href={buildHref(page as number)}
+                  onClick={(event) => handlePageClick(event, page as number)}
                   isActive={currentPage === page}
                   className="cursor-pointer"
                 >
@@ -131,7 +159,8 @@ const EventsPagination: React.FC<EventsPaginationProps> = ({
           {currentPage < totalPages && (
             <PaginationItem>
               <PaginationNext
-                onClick={() => handlePageClick(currentPage + 1)}
+                href={buildHref(currentPage + 1)}
+                onClick={(event) => handlePageClick(event, currentPage + 1)}
                 className="cursor-pointer"
               />
             </PaginationItem>

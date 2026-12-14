@@ -14,6 +14,7 @@ import GenreNav from "@/components/GenreNav/GenreNav";
 import { useEventModalManager } from "@/hooks/useEventModal";
 import { Event, Location } from "@/types";
 import { filterPastEventsClientSide } from "@/utils/dateFilterHelpers";
+import { getEventsPageHref } from "@/utils/pagination";
 
 interface EventsModuleProps {
   locationData: Location;
@@ -50,6 +51,7 @@ const EventsModule = ({
   const [selectedGenre, setSelectedGenre] = useState<string | null>(null); // Track selected genre
   const eventsPerPage = 21;
   const { city, state, id } = locationData;
+  const locationSlug = locationData.slug ?? "";
   const title = makePageHeadline(city, state);
   const [searchTerm, setSearchTerm] = useState<string | undefined>();
   const dataFetchedRef = useRef<string | number | undefined>(undefined);
@@ -64,6 +66,12 @@ const EventsModule = ({
     setLastPageBeforeFilter(initialPage);
     setAllEvents(filteredInitialEvents); // Update stored original events (already filtered)
   }, [id, filteredInitialEvents, initialPage]);
+
+  // Keep the client page in sync with the route (back/forward, direct loads,
+  // and paginated URL changes) without resetting active filters or genre.
+  useEffect(() => {
+    setCurrentPage(initialPage);
+  }, [initialPage]);
 
   useEffect(() => {
     if (searchTerm && allEvents) {
@@ -128,11 +136,13 @@ const EventsModule = ({
       setSelectedGenre(genre);
       if (currentPage !== 1) {
         setCurrentPage(1);
-        router.replace(`/events/${locationData.slug}`, { scroll: false });
+        router.replace(getEventsPageHref(locationSlug, 1), {
+          scroll: false,
+        });
       }
       scrollToPageTop();
     },
-    [currentPage, locationData.slug, router]
+    [currentPage, locationSlug, router]
   );
 
   /** Handles pagination page changes */
@@ -140,13 +150,11 @@ const EventsModule = ({
     (pageNumber: number) => {
       setCurrentPage(pageNumber);
       scrollToPageTop();
-      const newUrl =
-        pageNumber === 1
-          ? `/events/${locationData.slug}`
-          : `/events/${locationData.slug}?page=${pageNumber}`;
-      router.replace(newUrl, { scroll: false });
+      router.push(getEventsPageHref(locationSlug, pageNumber), {
+        scroll: false,
+      });
     },
-    [locationData.slug, router]
+    [locationSlug, router]
   );
 
   /** Clears active search/date filter and restores the previous page */
@@ -154,12 +162,10 @@ const EventsModule = ({
     setFilterVisible(false);
     setCurrentPage(lastPageBeforeFilter);
     scrollToPageTop();
-    const newUrl =
-      lastPageBeforeFilter === 1
-        ? `/events/${locationData.slug}`
-        : `/events/${locationData.slug}?page=${lastPageBeforeFilter}`;
-    router.replace(newUrl, { scroll: false });
-  }, [lastPageBeforeFilter, locationData.slug, router]);
+    router.replace(getEventsPageHref(locationSlug, lastPageBeforeFilter), {
+      scroll: false,
+    });
+  }, [lastPageBeforeFilter, locationSlug, router]);
 
   return (
     <>
@@ -215,6 +221,7 @@ const EventsModule = ({
               totalEvents={visibleEventsCount}
               eventsPerPage={eventsPerPage}
               onPageChange={handlePageChange}
+              locationSlug={locationSlug}
             />
           )}
         </section>

@@ -1,3 +1,4 @@
+import { cache } from "react";
 import setDates from "./setDates";
 import { authenticatedFetch } from "./authenticatedFetch";
 import { Event } from "@/types";
@@ -28,55 +29,61 @@ export const processSDHMEvents = (
 };
 
 /**
- * Fetch and process events from SDHM API for a specific location
+ * Fetch and process events from SDHM API for a specific location.
+ *
+ * Throws on failure so callers (and the Next data cache) can distinguish a
+ * real error from an empty event list.
  */
-export const getSDHMEvents = async (
+const loadSDHMEvents = async (
   locationId: number,
   city: string
 ): Promise<Event[]> => {
-  try {
-    // Check if we're running on the server-side (Node.js environment)
-    const isServerSide = typeof window === "undefined";
+  // Check if we're running on the server-side (Node.js environment)
+  const isServerSide = typeof window === "undefined";
 
-    if (isServerSide) {
-      // Server-side: Use authenticated fetch with internal token
-      const apiUrl = `/api/sdhm/${locationId}/${city}`;
-      const data = await authenticatedFetch<SDHMEventData>(apiUrl);
+  if (isServerSide) {
+    // Server-side: Use authenticated fetch with internal token
+    const apiUrl = `/api/sdhm/${locationId}/${city}`;
+    const data = await authenticatedFetch<SDHMEventData>(apiUrl);
 
-      // Events are already processed on the API side
-      const processedEvents = data.data || [];
+    // Events are already processed on the API side
+    const processedEvents = data.data || [];
 
-      // Use the wrapper function for consistency (events already processed)
-      return processSDHMEvents(processedEvents, city);
-    } else {
-      // Client-side: This shouldn't happen in normal usage, but handle gracefully
-      console.warn(
-        "getSDHMEvents called from client-side - this may not work due to authentication requirements"
-      );
+    // Use the wrapper function for consistency (events already processed)
+    return processSDHMEvents(processedEvents, city);
+  }
 
-      const protocol = window.location.protocol;
-      const host = window.location.host;
-      const apiUrl = `${protocol}//${host}/api/sdhm/${locationId}/${city}`;
+  // Client-side: This shouldn't happen in normal usage, but handle gracefully
+  console.warn(
+    "getSDHMEvents called from client-side - this may not work due to authentication requirements"
+  );
 
-      const response = await fetch(apiUrl);
-      if (!response.ok) {
-        console.error(`SDHM API error: ${response.status}`);
-        return [];
-      }
+  const protocol = window.location.protocol;
+  const host = window.location.host;
+  const apiUrl = `${protocol}//${host}/api/sdhm/${locationId}/${city}`;
 
-      const data: SDHMEventData = await response.json();
-
-      // Events are already processed on the API side
-      const processedEvents = data.data || [];
-
-      // Use the wrapper function for consistency (events already processed)
-      return processSDHMEvents(processedEvents, city);
-    }
-  } catch (error) {
-    console.error("Error fetching SDHM events:", error);
+  const response = await fetch(apiUrl);
+  if (!response.ok) {
+    console.error(`SDHM API error: ${response.status}`);
     return [];
   }
+
+  const data: SDHMEventData = await response.json();
+
+  // Events are already processed on the API side
+  const processedEvents = data.data || [];
+
+  // Use the wrapper function for consistency (events already processed)
+  return processSDHMEvents(processedEvents, city);
 };
+
+/**
+ * Server-side, request-deduplicated SDHM events fetcher.
+ *
+ * Wrapped in React's `cache` so multiple callers within the same server
+ * render share a single request.
+ */
+export const getSDHMEvents = cache(loadSDHMEvents);
 
 /**
  * Frontend-safe version of getSDHMEvents that uses the proxy endpoint
