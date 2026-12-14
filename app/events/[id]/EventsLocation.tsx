@@ -18,6 +18,7 @@ import BreadcrumbStructuredData from "@/components/SEO/BreadcrumbStructuredData"
 interface EventsLocationProps {
   slug: string;
   initialPage: number;
+  initialGenre?: string | null;
 }
 
 /**
@@ -117,6 +118,7 @@ export function buildLocationMetadata(slug: string, page: number): Metadata {
 export default async function EventsLocation({
   slug,
   initialPage,
+  initialGenre,
 }: EventsLocationProps) {
   const headersList = await headers();
   const host = headersList.get("host") || "";
@@ -204,6 +206,7 @@ export default async function EventsLocation({
           }}
           events={events}
           initialPage={initialPage}
+          initialGenre={initialGenre}
         />
       </Layout>
     );
@@ -260,6 +263,7 @@ export default async function EventsLocation({
         locationData={locationData}
         events={events}
         initialPage={initialPage}
+        initialGenre={initialGenre}
       />
     </Layout>
   );

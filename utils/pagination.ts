@@ -6,10 +6,17 @@
  *
  * @param slug - The location slug
  * @param page - The one-based page number
+ * @param genre - Optional genre filter to preserve across pages
  * @returns The path for the requested page
  */
-export const getEventsPageHref = (slug: string, page: number): string =>
-  page <= 1 ? `/events/${slug}` : `/events/${slug}/page-${page}`;
+export const getEventsPageHref = (
+  slug: string,
+  page: number,
+  genre?: string | null
+): string => {
+  const path = page <= 1 ? `/events/${slug}` : `/events/${slug}/page-${page}`;
+  return genre ? `${path}?genre=${encodeURIComponent(genre)}` : path;
+};
 
 /**
  * Parse a numeric page value (e.g. from a `?page=2` query string).

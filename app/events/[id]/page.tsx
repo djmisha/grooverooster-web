@@ -5,7 +5,7 @@ import { getEventsPageHref, parsePageNumber } from "@/utils/pagination";
 
 interface LocationPageProps {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ page?: string }>;
+  searchParams: Promise<{ page?: string; genre?: string }>;
 }
 
 export async function generateMetadata({
@@ -20,14 +20,16 @@ export default async function Location({
   searchParams,
 }: LocationPageProps) {
   const { id: slug } = await params;
-  const { page } = await searchParams;
+  const { page, genre } = await searchParams;
 
   // Preserve old query-string bookmarks by redirecting them to the
   // crawlable path-based pagination URLs.
   if (page !== undefined) {
     const parsedPage = parsePageNumber(page);
-    permanentRedirect(getEventsPageHref(slug, parsedPage ?? 1));
+    permanentRedirect(getEventsPageHref(slug, parsedPage ?? 1, genre));
   }
 
-  return <EventsLocation slug={slug} initialPage={1} />;
+  return (
+    <EventsLocation slug={slug} initialPage={1} initialGenre={genre ?? null} />
+  );
 }

@@ -19,6 +19,7 @@ interface EventsPaginationProps {
   totalEvents: number;
   eventsPerPage: number;
   locationSlug: string;
+  selectedGenre?: string | null;
   onPageChange: (pageNumber: number) => void;
 }
 
@@ -37,6 +38,7 @@ const EventsPagination: React.FC<EventsPaginationProps> = ({
   totalEvents,
   eventsPerPage,
   locationSlug,
+  selectedGenre,
   onPageChange,
 }) => {
   const totalPages = Math.ceil(totalEvents / eventsPerPage);
@@ -45,7 +47,7 @@ const EventsPagination: React.FC<EventsPaginationProps> = ({
   if (totalPages <= 1) return null;
 
   const buildHref = (pageNumber: number) =>
-    getEventsPageHref(locationSlug, pageNumber);
+    getEventsPageHref(locationSlug, pageNumber, selectedGenre);
 
   const handlePageClick = (
     event: React.MouseEvent<HTMLAnchorElement>,
