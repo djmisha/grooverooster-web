@@ -3,6 +3,7 @@ import Artists from "@/components/Artists/Artists";
 import ArtistImage from "@/components/Artists/ArtistImage";
 import setDates from "@/utils/setDates";
 import Modal from "@/components/Modal/Modal";
+import Button from "@/components/Button/Button";
 import EventDetails from "@/components/EventDetails/EventDetails";
 import EventStructuredData from "@/components/SEO/EventStructuredData";
 import EventPills from "@/components/EventPills/EventPills";
@@ -234,22 +235,28 @@ export const EventCard = ({
           </div>
 
           {eventSource === "ticketmaster" && ticketHref && (
-            <a
-              href={ticketHref}
-              target="_blank"
-              rel="noopener noreferrer"
+            <div
+              className="w-fit"
               onClick={(clickEvent) => clickEvent.stopPropagation()}
               onKeyDown={(keyEvent) => {
                 if (keyEvent.key === "Enter" || keyEvent.key === " ") {
                   keyEvent.stopPropagation();
                 }
               }}
-              className="inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-pink transition-colors hover:text-pink/80 focus:outline-none focus:ring-2 focus:ring-pink focus:ring-offset-2 dark:focus:ring-offset-gray-800"
-              aria-label={`Get tickets for ${eventLabel}`}
             >
-              Get Tickets
-              <FaExternalLinkAlt aria-hidden className="text-xs" />
-            </a>
+              <Button
+                href={ticketHref}
+                variant="primary"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Get tickets for ${eventLabel}`}
+              >
+                <span className="flex items-center gap-2">
+                  Get Tickets
+                  <FaExternalLinkAlt aria-hidden className="text-sm" />
+                </span>
+              </Button>
+            </div>
           )}
         </div>
       </div>
