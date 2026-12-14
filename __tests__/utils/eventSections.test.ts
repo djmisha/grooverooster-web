@@ -159,6 +159,88 @@ describe("eventSections", () => {
       const result = selectTicketmasterConcerts(events, new Set(["1"]));
       expect(result.map((event) => event.id)).toEqual([2, 5]);
     });
+
+    it("orders events by preferred genre priority before remaining slots", () => {
+      const events = [
+        makeEvent({
+          id: 1,
+          date: futureDate(30),
+          source: "ticketmaster",
+          genres: [makeGenre("Pop")],
+        }),
+        makeEvent({
+          id: 2,
+          date: futureDate(1),
+          source: "ticketmaster",
+          genres: [makeGenre("Rock")],
+        }),
+        makeEvent({
+          id: 3,
+          date: futureDate(2),
+          source: "ticketmaster",
+          genres: [makeGenre("Country")],
+        }),
+        makeEvent({
+          id: 4,
+          date: futureDate(3),
+          source: "ticketmaster",
+          genres: [makeGenre("Latin")],
+        }),
+        makeEvent({
+          id: 5,
+          date: futureDate(4),
+          source: "ticketmaster",
+          genres: [makeGenre("Hip-Hop/Rap")],
+        }),
+        makeEvent({
+          id: 6,
+          date: futureDate(5),
+          source: "ticketmaster",
+          genres: [makeGenre("R&B")],
+        }),
+        makeEvent({
+          id: 7,
+          date: futureDate(31),
+          source: "ticketmaster",
+          genres: [makeGenre("Pop")],
+        }),
+        makeEvent({
+          id: 8,
+          date: futureDate(6),
+          source: "ticketmaster",
+          genres: [makeGenre("Rock")],
+        }),
+      ];
+
+      const result = selectTicketmasterConcerts(events, new Set());
+      expect(result.map((event) => event.id)).toEqual([1, 2, 3, 4, 5, 6]);
+    });
+
+    it("fills remaining slots round-robin when fewer priority genres exist", () => {
+      const events = [
+        makeEvent({
+          id: 1,
+          date: futureDate(2),
+          source: "ticketmaster",
+          genres: [makeGenre("Pop")],
+        }),
+        makeEvent({
+          id: 2,
+          date: futureDate(4),
+          source: "ticketmaster",
+          genres: [makeGenre("Pop")],
+        }),
+        makeEvent({
+          id: 3,
+          date: futureDate(1),
+          source: "ticketmaster",
+          genres: [makeGenre("Rock")],
+        }),
+      ];
+
+      const result = selectTicketmasterConcerts(events, new Set(), 4);
+      expect(result.map((event) => event.id)).toEqual([1, 3, 2]);
+    });
   });
 
   describe("buildConcertSectionTitle", () => {
@@ -182,7 +264,7 @@ describe("eventSections", () => {
       );
     });
 
-    it("orders genres by event count and formats up to four", () => {
+    it("orders genres by priority before event count", () => {
       const events = [
         makeEvent({ id: 1, genres: [makeGenre("Pop")] }),
         makeEvent({ id: 2, genres: [makeGenre("Pop")] }),
@@ -202,7 +284,50 @@ describe("eventSections", () => {
       ];
 
       expect(buildConcertSectionTitle(events)).toBe(
-        "Upcoming Concerts in Pop, R&B, Rock & Hip-Hop/Rap"
+        "Upcoming Concerts in Pop, Rock, Country, Hip-Hop/Rap & R&B"
+      );
+    });
+
+    it("orders the preferred genres as Pop, Rock, Country, Latin, Hip-Hop/Rap and R&B", () => {
+      const events = [
+        makeEvent({
+          genres: [
+            makeGenre("R&B"),
+            makeGenre("Hip-Hop/Rap"),
+            makeGenre("Latin"),
+            makeGenre("Country"),
+            makeGenre("Rock"),
+            makeGenre("Pop"),
+          ],
+        }),
+      ];
+
+      expect(buildConcertSectionTitle(events)).toBe(
+        "Upcoming Concerts in Pop, Rock, Country, Latin, Hip-Hop/Rap & R&B"
+      );
+    });
+
+    it("fills remaining title slots with other genres after the preferred genres", () => {
+      const events = [
+        makeEvent({ id: 1, genres: [makeGenre("Pop")] }),
+        makeEvent({ id: 2, genres: [makeGenre("Rock")] }),
+        makeEvent({ id: 3, genres: [makeGenre("Country")] }),
+        ...Array.from({ length: 5 }, (_, index) =>
+          makeEvent({ id: 10 + index, genres: [makeGenre("House")] })
+        ),
+        ...Array.from({ length: 4 }, (_, index) =>
+          makeEvent({ id: 20 + index, genres: [makeGenre("Techno")] })
+        ),
+        ...Array.from({ length: 3 }, (_, index) =>
+          makeEvent({ id: 30 + index, genres: [makeGenre("Jazz")] })
+        ),
+        ...Array.from({ length: 2 }, (_, index) =>
+          makeEvent({ id: 40 + index, genres: [makeGenre("Blues")] })
+        ),
+      ];
+
+      expect(buildConcertSectionTitle(events)).toBe(
+        "Upcoming Concerts in Pop, Rock, Country, House, Techno & Jazz"
       );
     });
 
