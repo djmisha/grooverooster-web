@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
 
 interface ModalProps {
@@ -120,7 +121,9 @@ const Modal = ({ component: Component, onClose }: ModalProps) => {
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [onClose]);
 
-  return (
+  if (typeof document === "undefined") return null;
+
+  return createPortal(
     <div
       className="fixed inset-0 bg-black bg-opacity-80 flex justify-center items-center z-[30000] p-0 md:p-4"
       onClick={onClose}
@@ -145,7 +148,8 @@ const Modal = ({ component: Component, onClose }: ModalProps) => {
           <Component />
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
 

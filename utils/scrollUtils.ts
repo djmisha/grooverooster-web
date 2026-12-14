@@ -25,3 +25,23 @@
 export const scrollToPageTop = (): void => {
   window.location.href = "#top";
 };
+
+/**
+ * Scrolls to the start of the all-events directory.
+ *
+ * Used when filters hide the page-1 featured sections so the user stays at the
+ * directory instead of being left mid-page after the content above collapses.
+ * On the next frame, after React has committed the collapsed layout, so the
+ * target position is measured correctly.
+ */
+export const scrollToAllEvents = (): void => {
+  if (typeof window === "undefined") return;
+  window.requestAnimationFrame(() => {
+    const target = document.getElementById("all-events");
+    if (target) {
+      target.scrollIntoView({ block: "start" });
+      return;
+    }
+    window.location.href = "#all-events";
+  });
+};

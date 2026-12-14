@@ -3,11 +3,18 @@ import Artists from "@/components/Artists/Artists";
 import ArtistImage from "@/components/Artists/ArtistImage";
 import setDates from "@/utils/setDates";
 import Modal from "@/components/Modal/Modal";
+import Button from "@/components/Button/Button";
 import EventDetails from "@/components/EventDetails/EventDetails";
 import EventStructuredData from "@/components/SEO/EventStructuredData";
 import EventPills from "@/components/EventPills/EventPills";
 import { useEventModal } from "@/hooks/useEventModal";
-import { FaRegCalendar, FaRegBuilding, FaUsers, FaVideo } from "react-icons/fa";
+import {
+  FaRegCalendar,
+  FaRegBuilding,
+  FaUsers,
+  FaVideo,
+  FaExternalLinkAlt,
+} from "react-icons/fa";
 import { Event } from "@/types";
 import { getFirstArtistImageId } from "@/utils/artistImageLookup";
 
@@ -17,6 +24,8 @@ interface EventCardProps {
   setOpenEventId: (id: string | number | null) => void;
   locationSlug?: string;
   allEvents?: Event[];
+  showStructuredData?: boolean;
+  renderModal?: boolean;
 }
 
 /**
@@ -28,6 +37,8 @@ export const EventCard = ({
   setOpenEventId,
   locationSlug,
   allEvents,
+  showStructuredData = true,
+  renderModal = true,
 }: EventCardProps) => {
   const {
     date,
@@ -39,10 +50,20 @@ export const EventCard = ({
     festivalind,
     livestreamind,
     image,
+    link,
+    ticketUrl,
   } = event;
   // Support both old and new field names during transition
   const artistList = artistlist || event.artistList || [];
   const eventSource = source || event.eventSource;
+  const ticketHref = ticketUrl || link;
+  const eventLabel =
+    artistList
+      .map((artist) => artist.name)
+      .filter((artistName) => typeof artistName === "string")
+      .join(", ") ||
+    name ||
+    "this event";
   const festivalInd =
     festivalind !== undefined ? festivalind : event.festivalInd;
   const livestreamInd =
@@ -125,10 +146,12 @@ export const EventCard = ({
 
   return (
     <>
-      <EventStructuredData
-        event={event}
-        currentUrl={typeof window !== "undefined" ? window.location.href : ""}
-      />
+      {showStructuredData && (
+        <EventStructuredData
+          event={event}
+          currentUrl={typeof window !== "undefined" ? window.location.href : ""}
+        />
+      )}
       <div
         className={`relative transition-all duration-100 ease-out text-left mx-3 mb-6 md:m-0 bg-white dark:bg-gray-800 top-0 flex flex-col overflow-hidden border border-gray-200 dark:border-gray-700 cursor-pointer shadow-md dark:shadow-[0_4px_6px_-1px_rgba(0,0,0,0.3)] transform-none rounded-lg h-auto ${
           !isVisible ? "hidden" : ""
@@ -210,9 +233,34 @@ export const EventCard = ({
           <div className="mt-4">
             <EventPills event={event} />
           </div>
+
+          {eventSource === "ticketmaster" && ticketHref && (
+            <div
+              className="w-fit"
+              onClick={(clickEvent) => clickEvent.stopPropagation()}
+              onKeyDown={(keyEvent) => {
+                if (keyEvent.key === "Enter" || keyEvent.key === " ") {
+                  keyEvent.stopPropagation();
+                }
+              }}
+            >
+              <Button
+                href={ticketHref}
+                variant="primary"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Get tickets for ${eventLabel}`}
+              >
+                <span className="flex items-center gap-2">
+                  Get Tickets
+                  <FaExternalLinkAlt aria-hidden className="text-sm" />
+                </span>
+              </Button>
+            </div>
+          )}
         </div>
       </div>
-      {isModalOpen && (
+      {isModalOpen && renderModal && (
         <Modal
           component={() => <EventDetails event={event} allEvents={allEvents} />}
           onClose={handleModalClose}

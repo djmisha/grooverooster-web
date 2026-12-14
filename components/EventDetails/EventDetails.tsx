@@ -40,7 +40,10 @@ const EventDetails = ({ event, allEvents }: EventDetailsProps) => {
     starttime,
     endtime,
     ages,
+    ticketUrl,
   } = event;
+
+  const ticketHref = ticketUrl || link;
 
   // Support both old and new field names during transition
   const artistList = artistlist || event.artistList || [];
@@ -173,7 +176,7 @@ const EventDetails = ({ event, allEvents }: EventDetailsProps) => {
 
         <div className="mt-8">
           <Button
-            href={link}
+            href={ticketHref}
             variant="primary"
             target="_blank"
             rel="noreferrer"
