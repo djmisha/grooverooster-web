@@ -19,6 +19,13 @@ const nextConfig = {
   async headers() {
     return [
       {
+        // Keep non-canonical hosts (Vercel preview/production aliases, localhost)
+        // out of search indexes. The apex domain 301s to www in vercel.json.
+        source: "/:path*",
+        missing: [{ type: "host", value: "www.grooverooster.com" }],
+        headers: [{ key: "X-Robots-Tag", value: "noindex" }],
+      },
+      {
         // Apply security headers to all routes
         source: "/:path*",
         headers: [
