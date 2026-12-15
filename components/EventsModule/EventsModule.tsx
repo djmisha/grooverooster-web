@@ -16,20 +16,22 @@ import CityIntro from "@/components/CityIntro/CityIntro";
 import { useEventModalManager } from "@/hooks/useEventModal";
 import { Event, Location } from "@/types";
 import { CityIntro as CityIntroData } from "@/utils/cityIntro";
-import { filterPastEventsClientSide } from "@/utils/dateFilterHelpers";
-import { EVENTS_PER_PAGE, getEventsPageHref } from "@/utils/pagination";
+import { getEventsPageHref } from "@/utils/pagination";
+import {
+  buildListFacets,
+  EVENTS_PER_PAGE,
+  ListPayload,
+} from "@/utils/listPayload";
 import {
   buildConcertSectionTitle,
-  countEventGenres,
   normalizeEventId,
-  selectEdmSpotlight,
-  selectTicketmasterConcerts,
 } from "@/utils/eventSections";
+import { loadLocationEvents } from "@/app/events/[id]/actions";
 
 interface EventsModuleProps {
   locationData: Location;
   isHome: boolean;
-  events: Event[];
+  payload: ListPayload;
   initialPage?: number;
   initialGenre?: string | null;
   eventId?: string;
@@ -42,7 +44,7 @@ interface EventsModuleProps {
 const EventsModule = ({
   locationData,
   isHome: _isHome,
-  events: initialEvents,
+  payload,
   initialPage = 1,
   initialGenre = null,
   eventId: _eventId,
@@ -52,14 +54,8 @@ const EventsModule = ({
   const { openEventId, setOpenEventId } = useEventModalManager(); // Use the hook
   const [filterVisible, setFilterVisible] = useState(false);
 
-  // Filter out past events based on user's local timezone
-  const filteredInitialEvents = useMemo(
-    () => filterPastEventsClientSide(initialEvents),
-    [initialEvents]
-  );
-
-  const [events, setEvents] = useState(filteredInitialEvents);
-  const [allEvents, setAllEvents] = useState(filteredInitialEvents); // Store original events
+  const [fullEvents, setFullEvents] = useState<Event[] | null>(null);
+  const [events, setEvents] = useState<Event[]>([]); // search/filter results only
   const [currentPage, setCurrentPage] = useState(initialPage);
   const [lastPageBeforeFilter, setLastPageBeforeFilter] = useState(initialPage); // Remember page before filtering
   const [selectedGenre, setSelectedGenre] = useState<string | null>(
@@ -73,6 +69,13 @@ const EventsModule = ({
   const dataFetchedRef = useRef<string | number | undefined>(undefined);
   const searchTermRef = useRef<string>("");
 
+  const ensureFullEvents = useCallback(async () => {
+    if (fullEvents) return fullEvents;
+    const loaded = await loadLocationEvents(locationSlug);
+    setFullEvents(loaded);
+    return loaded;
+  }, [fullEvents, locationSlug]);
+
   useEffect(() => {
     if (dataFetchedRef.current === id) return;
     dataFetchedRef.current = id;
@@ -80,8 +83,8 @@ const EventsModule = ({
     setSelectedGenre(initialGenre ?? null); // Use genre from the URL on location change
     setCurrentPage(initialPage); // Use initial page from props
     setLastPageBeforeFilter(initialPage);
-    setAllEvents(filteredInitialEvents); // Update stored original events (already filtered)
-  }, [id, filteredInitialEvents, initialPage, initialGenre]);
+    setFullEvents(null);
+  }, [id, initialPage, initialGenre]);
 
   // Keep the client page in sync with the route (back/forward, direct loads,
   // and paginated URL changes) without resetting active filters or genre.
@@ -96,8 +99,13 @@ const EventsModule = ({
   }, [initialGenre]);
 
   useEffect(() => {
-    if (searchTerm && allEvents) {
-      const filteredEvents = searchFilter(searchTerm, allEvents);
+    if (!searchTerm) return;
+    let cancelled = false;
+
+    const runSearch = async () => {
+      const all = await ensureFullEvents();
+      if (cancelled) return;
+      const filteredEvents = searchFilter(searchTerm, all);
       if (filteredEvents) {
         // Store current page before filtering
         if (!filterVisible) {
@@ -109,41 +117,22 @@ const EventsModule = ({
         setSearchTerm("");
         scrollToAllEvents();
       }
+    };
+
+    void runSearch();
+    return () => {
+      cancelled = true;
+    };
+  }, [searchTerm, ensureFullEvents, currentPage, filterVisible]);
+
+  useEffect(() => {
+    if (openEventId != null) {
+      void ensureFullEvents();
     }
-  }, [searchTerm, allEvents, currentPage, filterVisible]);
+  }, [openEventId, ensureFullEvents]);
 
-  /** Filters an event list by the given genre */
-  const filterEventsByGenre = useCallback(
-    (eventsToFilter: Event[], genre: string | null): Event[] => {
-      if (!genre) return eventsToFilter;
-      return eventsToFilter.filter(
-        (event) =>
-          Array.isArray(event.genres) &&
-          event.genres.some((g) => g.name === genre)
-      );
-    },
-    []
-  );
-
-  /** Events matching the active genre across the entire dataset */
-  const genreFilteredEvents = useMemo(
-    () => filterEventsByGenre(allEvents, selectedGenre),
-    [allEvents, selectedGenre, filterEventsByGenre]
-  );
-
-  /** Upcoming dance/electronic events for the page-1 spotlight carousel */
-  const edmSpotlight = useMemo(
-    () => selectEdmSpotlight(allEvents),
-    [allEvents]
-  );
-
-  /** Upcoming Ticketmaster events not already shown in the EDM spotlight */
-  const ticketmasterConcerts = useMemo(() => {
-    const edmSpotlightIds = new Set(
-      edmSpotlight.map((event) => normalizeEventId(event.id))
-    );
-    return selectTicketmasterConcerts(allEvents, edmSpotlightIds);
-  }, [allEvents, edmSpotlight]);
+  const edmSpotlight = payload.edmSpotlight;
+  const ticketmasterConcerts = payload.ticketmasterConcerts;
 
   /** Dynamic heading describing the genres in the Ticketmaster carousel */
   const ticketmasterTitle = useMemo(
@@ -157,9 +146,9 @@ const EventsModule = ({
       buildEventsHeading({
         city,
         state,
-        genres: countEventGenres(allEvents),
+        genres: payload.facets.genreCounts,
       }),
-    [city, state, allEvents]
+    [city, state, payload.facets.genreCounts]
   );
 
   /** IDs shown in page-1 featured sections, used to avoid duplicate JSON-LD */
@@ -175,20 +164,19 @@ const EventsModule = ({
   const showFeaturedSections =
     currentPage === 1 && !filterVisible && !selectedGenre;
 
+  const facets = useMemo(
+    () =>
+      filterVisible && fullEvents ? buildListFacets(events) : payload.facets,
+    [filterVisible, fullEvents, events, payload.facets]
+  );
+
   /** Returns the slice of events to display on the current page */
-  const displayEvents = useMemo(() => {
-    if (filterVisible) return events;
-    const startIndex = (currentPage - 1) * eventsPerPage;
-    return genreFilteredEvents.slice(startIndex, startIndex + eventsPerPage);
-  }, [filterVisible, events, currentPage, eventsPerPage, genreFilteredEvents]);
+  const displayEvents = filterVisible ? events : payload.pageEvents;
 
   /** Total number of events used by the pagination widget */
-  const visibleEventsCount = useMemo(() => {
-    if (filterVisible) {
-      return events.filter((event) => event.isVisible !== false).length;
-    }
-    return genreFilteredEvents.length;
-  }, [filterVisible, events, genreFilteredEvents]);
+  const visibleEventsCount = filterVisible
+    ? events.filter((event) => event.isVisible !== false).length
+    : payload.filteredCount;
 
   // Clamp to the last available page when a filter reduces page count
   // (e.g. a direct link to a genre page that no longer exists).
@@ -282,7 +270,7 @@ const EventsModule = ({
                 events={edmSpotlight}
                 openEventId={openEventId}
                 setOpenEventId={setOpenEventId}
-                allEvents={allEvents}
+                allEvents={fullEvents ?? payload.pageEvents}
                 ctaLabel="See all Dance/Electronic"
                 onCtaClick={() => handleGenreSelect("Dance/Electronic")}
               />
@@ -292,7 +280,7 @@ const EventsModule = ({
                 events={ticketmasterConcerts}
                 openEventId={openEventId}
                 setOpenEventId={setOpenEventId}
-                allEvents={allEvents}
+                allEvents={fullEvents ?? payload.pageEvents}
               />
             </>
           )}
@@ -301,7 +289,7 @@ const EventsModule = ({
             <h2 className="mt-4 text-[16px] pl-2 text-gray-500 text-left font-normal md:mt-4 md:mb-6 md:block md:text-[20px]">
               {allEventsHeading}
             </h2>
-            <EventsFiltered events={events} setSearchTerm={setSearchTerm} />
+            <EventsFiltered facets={facets} setSearchTerm={setSearchTerm} />
             <Filter
               events={events}
               setEvents={setEvents}
@@ -311,9 +299,9 @@ const EventsModule = ({
               onClearFilter={handleClearFilter}
             />
             {/* Genre Navigation - shown below filters, above event listings */}
-            {!filterVisible && allEvents.length > 0 && (
+            {!filterVisible && payload.facets.genres.length > 0 && (
               <GenreNav
-                events={allEvents}
+                genres={payload.facets.genres}
                 selectedGenre={selectedGenre}
                 onGenreSelect={handleGenreSelect}
               />
@@ -329,7 +317,7 @@ const EventsModule = ({
                     key={event.id}
                     openEventId={openEventId}
                     setOpenEventId={setOpenEventId}
-                    allEvents={allEvents}
+                    allEvents={fullEvents ?? payload.pageEvents}
                     showStructuredData={!isFeaturedEvent}
                     renderModal={!isFeaturedEvent}
                   />

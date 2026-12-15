@@ -1,17 +1,16 @@
 import { useState, useMemo } from "react";
 import { Calendar } from "@/components/ui/calendar";
 import { format, parse, startOfDay, endOfDay } from "date-fns";
-import { Event } from "@/types";
 import { DateRange } from "react-day-picker";
 
 interface DatePickerFilterProps {
-  events: Event[];
+  dates: string[];
   setSearchTerm: (term: string) => void;
   onClose: () => void;
 }
 
 const DatePickerFilter = ({
-  events,
+  dates,
   setSearchTerm,
   onClose,
 }: DatePickerFilterProps) => {
@@ -19,19 +18,19 @@ const DatePickerFilter = ({
 
   // Get dates that have events for visual feedback
   const eventDates = useMemo(() => {
-    const dates = new Set();
-    events.forEach((event) => {
-      if (event.date) {
+    const parsedDates = new Set<number>();
+    dates.forEach((date) => {
+      if (date) {
         try {
-          const eventDate = parse(event.date, "yyyy-MM-dd", new Date());
-          dates.add(startOfDay(eventDate).getTime());
+          const eventDate = parse(date, "yyyy-MM-dd", new Date());
+          parsedDates.add(startOfDay(eventDate).getTime());
         } catch (error) {
           console.error("Error parsing date:", error);
         }
       }
     });
-    return dates;
-  }, [events]);
+    return parsedDates;
+  }, [dates]);
 
   // Handle date range selection (works for both single date and range)
   const handleRangeSelect = (range: DateRange | undefined) => {
