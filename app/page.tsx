@@ -46,7 +46,7 @@ export const metadata: Metadata = {
     images: ["/images/housemusic.png"],
   },
   other: {
-    "impact-site-verification": "5cfd0d65-e35f-46d0-888f-cd6252e7d10c",
+    "impact-site-verification": "4526d940-7029-478f-a357-69a9a16f3d0f",
   },
 };
 
