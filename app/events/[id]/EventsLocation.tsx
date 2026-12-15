@@ -10,6 +10,7 @@ import { buildEventsSeo } from "@/utils/utilities";
 import { filterPastEventsClientSide } from "@/utils/dateFilterHelpers";
 import { countEventGenres } from "@/utils/eventSections";
 import { buildCityIntro } from "@/utils/cityIntro";
+import { buildListPayload } from "@/utils/listPayload";
 import type { GenreCount } from "@/utils/utilities";
 import EventsModule from "@/components/EventsModule/EventsModule";
 import StateLandingPage from "@/components/StateLandingPage/StateLandingPage";
@@ -231,14 +232,22 @@ export default async function EventsLocation({
       events = [];
     }
 
+    const upcomingStateEvents = filterPastEventsClientSide(events);
+
     // Out-of-range page-N is a real 404, but only when the list actually loaded
     // (an upstream outage must not turn valid pages into 404s).
     if (
       eventsLoaded &&
-      initialPage > getTotalPages(filterPastEventsClientSide(events).length)
+      initialPage > getTotalPages(upcomingStateEvents.length)
     ) {
       notFound();
     }
+
+    const statePayload = buildListPayload(
+      upcomingStateEvents,
+      initialPage,
+      initialGenre ?? null
+    );
 
     return (
       <Layout home={false} canonicalUrl={canonicalUrl}>
@@ -260,7 +269,7 @@ export default async function EventsLocation({
             state: stateInfo.name,
             slug: stateInfo.slug,
           }}
-          events={events}
+          payload={statePayload}
           initialPage={initialPage}
           initialGenre={initialGenre}
           intro={null}
@@ -291,17 +300,21 @@ export default async function EventsLocation({
     events = [];
   }
 
+  const upcomingEvents = filterPastEventsClientSide(events);
+
   // Out-of-range page-N is a real 404 (page 1 always renders).
-  if (
-    eventsLoaded &&
-    initialPage > getTotalPages(filterPastEventsClientSide(events).length)
-  ) {
+  if (eventsLoaded && initialPage > getTotalPages(upcomingEvents.length)) {
     notFound();
   }
 
+  const payload = buildListPayload(
+    upcomingEvents,
+    initialPage,
+    initialGenre ?? null
+  );
   const intro =
     initialPage === 1 && !initialGenre
-      ? buildCityIntro(filterPastEventsClientSide(events), locationData.slug)
+      ? buildCityIntro(upcomingEvents, locationData.slug)
       : null;
 
   const canonicalUrl = getCanonicalUrl(
@@ -331,7 +344,7 @@ export default async function EventsLocation({
         isHome={false}
         key={locationData.id}
         locationData={locationData}
-        events={events}
+        payload={payload}
         initialPage={initialPage}
         initialGenre={initialGenre}
         intro={intro}

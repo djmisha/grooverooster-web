@@ -1,0 +1,135 @@
+import React, { act } from "react";
+import { createRoot, Root } from "react-dom/client";
+import { Event, Location } from "@/types";
+import { buildListFacets } from "@/utils/listPayload";
+
+let mockSearch: ((term: string) => void) | undefined;
+
+const mockLoadLocationEvents = jest.fn();
+const mockReplace = jest.fn();
+const mockPush = jest.fn();
+
+jest.mock("next/navigation", () => ({
+  useRouter: () => ({ replace: mockReplace, push: mockPush }),
+}));
+
+jest.mock("@/app/events/[id]/actions", () => ({
+  loadLocationEvents: (...args: unknown[]) => mockLoadLocationEvents(...args),
+}));
+
+jest.mock("@/components/Navigation/NavigataionBar", () => ({
+  __esModule: true,
+  default: () => null,
+}));
+
+jest.mock("@/components/EventsSections/FeaturedEventsSection", () => ({
+  __esModule: true,
+  default: () => null,
+}));
+
+jest.mock("@/components/EventCard/EventCard", () => ({
+  __esModule: true,
+  default: ({ event }: { event: Event }) => {
+    const React = require("react");
+    return React.createElement("div", null, event.name);
+  },
+}));
+
+jest.mock("@/components/Filter/EventsFilter", () => ({
+  __esModule: true,
+  default: ({ setSearchTerm }: { setSearchTerm: (term: string) => void }) => {
+    mockSearch = setSearchTerm;
+    const React = require("react");
+    return React.createElement(
+      "button",
+      { onClick: () => setSearchTerm("Venue B") },
+      "Filter venue B"
+    );
+  },
+}));
+
+import EventsModule from "@/components/EventsModule/EventsModule";
+
+(
+  globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
+).IS_REACT_ACT_ENVIRONMENT = true;
+
+const venueA = { name: "Venue A", city: "San Diego" };
+const venueB = { name: "Venue B", city: "San Diego" };
+
+const makeEvent = (id: number, name: string, venue: typeof venueA): Event => ({
+  id,
+  location_id: 81,
+  name,
+  date: "2099-01-01",
+  venue,
+  artistlist: [{ id, name: `Artist ${id}` }],
+  genres: [{ id: "1", name: "Rock", normalized_name: "rock" }],
+});
+
+const locationData: Location = {
+  id: 81,
+  city: "San Diego",
+  state: "California",
+  slug: "san-diego",
+};
+
+describe("EventsModule lazy loading", () => {
+  let container: HTMLDivElement;
+  let root: Root;
+
+  beforeEach(() => {
+    mockSearch = undefined;
+    mockLoadLocationEvents.mockReset();
+    mockReplace.mockReset();
+    mockPush.mockReset();
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+  });
+
+  afterEach(() => {
+    act(() => {
+      root.unmount();
+    });
+    container.remove();
+    document.body.innerHTML = "";
+  });
+
+  it("loads the full list once when searching and filters its result", async () => {
+    const eventA = makeEvent(1, "Event A", venueA);
+    const eventB = makeEvent(2, "Event B", venueB);
+    mockLoadLocationEvents.mockResolvedValue([eventA, eventB]);
+
+    const payload = {
+      pageEvents: [eventA],
+      edmSpotlight: [],
+      ticketmasterConcerts: [],
+      filteredCount: 2,
+      facets: buildListFacets([eventA, eventB]),
+    };
+
+    await act(async () => {
+      root.render(
+        <EventsModule
+          locationData={locationData}
+          isHome={false}
+          payload={payload}
+        />
+      );
+    });
+
+    expect(container.textContent).toContain("Event A");
+    expect(container.textContent).not.toContain("Event B");
+    expect(mockLoadLocationEvents).not.toHaveBeenCalled();
+
+    await act(async () => {
+      mockSearch?.("Venue B");
+      await Promise.resolve();
+    });
+
+    expect(mockLoadLocationEvents).toHaveBeenCalledTimes(1);
+    expect(mockLoadLocationEvents).toHaveBeenCalledWith("san-diego");
+    expect(container.textContent).toContain("Event B");
+  });
+});

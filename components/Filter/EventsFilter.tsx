@@ -1,14 +1,4 @@
 import {
-  makeVenues,
-  makeSeries,
-  makeArtists,
-  makeVenuesWithCounts,
-  makeSeriesWithCounts,
-  makeArtistsWithCounts,
-  makeFestivals,
-  makeFestivalsWithCounts,
-} from "@/utils/utilities";
-import {
   FaCalendarAlt,
   FaMapMarkerAlt,
   FaUser,
@@ -20,17 +10,17 @@ import { useState, useRef, useEffect } from "react";
 import MenuOverlay from "@/components/ui/MenuOverlay";
 import MenuList from "@/components/Navigation/MenuList";
 import DatePickerFilter from "./DatePickerFilter";
-import { Event } from "@/types";
+import { ListFacets } from "@/utils/listPayload";
 
 interface EventsFilterProps {
-  events: Event[];
+  facets: ListFacets;
   setSearchTerm: (term: string) => void;
 }
 
 /**
  * EventsFilter component provides filtering UI for events by venue, artist, date, and series
  */
-const EventsFilter = ({ events, setSearchTerm }: EventsFilterProps) => {
+const EventsFilter = ({ facets, setSearchTerm }: EventsFilterProps) => {
   const [isDateMenuOpen, setIsDateMenuOpen] = useState(false);
   const [isVenueMenuOpen, setIsVenueMenuOpen] = useState(false);
   const [isArtistMenuOpen, setIsArtistMenuOpen] = useState(false);
@@ -43,16 +33,18 @@ const EventsFilter = ({ events, setSearchTerm }: EventsFilterProps) => {
   const [startX, setStartX] = useState(0);
   const [scrollLeft, setScrollLeft] = useState(0);
 
-  const venues = makeVenues(events ?? []);
-  const artists = makeArtists(events ?? []);
-  const series = makeSeries(events ?? []);
-  const festivals = makeFestivals(events ?? []);
-
-  // Get items with counts for display
-  const venuesWithCounts = makeVenuesWithCounts(events ?? []);
-  const artistsWithCounts = makeArtistsWithCounts(events ?? []);
-  const seriesWithCounts = makeSeriesWithCounts(events ?? []);
-  const festivalsWithCounts = makeFestivalsWithCounts(events ?? []);
+  const {
+    venues,
+    venuesWithCounts,
+    artists,
+    artistsWithCounts,
+    series,
+    seriesWithCounts,
+    festivals,
+    festivalsWithCounts,
+    dates,
+    stats,
+  } = facets;
 
   // Mouse drag handlers for smooth scrolling
   const handleMouseDown = (e: React.MouseEvent) => {
@@ -108,56 +100,13 @@ const EventsFilter = ({ events, setSearchTerm }: EventsFilterProps) => {
     };
   }, []);
 
-  // Calculate statistics from events data
-  const getStatistics = () => {
-    if (!events || events.length === 0) {
-      return {
-        totalEvents: 0,
-        totalVenues: 0,
-        totalArtists: 0,
-        totalSeries: 0,
-        totalFestivals: 0,
-      };
-    }
-
-    // Get visible events (when filtering is active)
-    const visibleEvents = events.filter((event) => event.isVisible !== false);
-
-    // Count unique venues
-    const uniqueVenues = new Set();
-    const uniqueArtists = new Set();
-
-    visibleEvents.forEach((event) => {
-      // Count unique venues
-      if (event.venue && event.venue.name) {
-        uniqueVenues.add(event.venue.name);
-      }
-
-      // Count unique artists
-      const artistList = event.artistlist || event.artistList || [];
-      artistList.forEach((artist) => {
-        if (artist.name) {
-          uniqueArtists.add(artist.name);
-        }
-      });
-    });
-
-    return {
-      totalEvents: visibleEvents.length,
-      totalVenues: uniqueVenues.size,
-      totalArtists: uniqueArtists.size,
-      totalSeries: series.length,
-      totalFestivals: festivals.length,
-    };
-  };
-
   const {
     totalEvents,
     totalVenues,
     totalArtists,
     totalSeries,
     totalFestivals,
-  } = getStatistics();
+  } = stats;
 
   return (
     <>
@@ -268,91 +217,101 @@ const EventsFilter = ({ events, setSearchTerm }: EventsFilterProps) => {
         isOpen={isDateMenuOpen}
         onClose={() => setIsDateMenuOpen(false)}
       >
-        <DatePickerFilter
-          events={events}
-          setSearchTerm={setSearchTerm}
-          onClose={() => setIsDateMenuOpen(false)}
-        />
+        {isDateMenuOpen && (
+          <DatePickerFilter
+            dates={dates}
+            setSearchTerm={setSearchTerm}
+            onClose={() => setIsDateMenuOpen(false)}
+          />
+        )}
       </MenuOverlay>
       <MenuOverlay
         isOpen={isVenueMenuOpen}
         onClose={() => setIsVenueMenuOpen(false)}
       >
-        <div className="max-h-[80vh] overflow-y-auto p-4">
-          <h2 className="m-0 mb-4 mt-10 text-xl font-semibold text-gray-600 dark:text-gray-300 md:inline-block">
-            Venues
-          </h2>
-          <MenuList
-            navItems={venues}
-            navItemsWithCounts={venuesWithCounts}
-            text="venue"
-            isOpen={isVenueMenuOpen}
-            title="Venues"
-            setSearchTerm={setSearchTerm}
-            onClose={() => setIsVenueMenuOpen(false)}
-            showCounts={true}
-          />
-        </div>
+        {isVenueMenuOpen && (
+          <div className="max-h-[80vh] overflow-y-auto p-4">
+            <h2 className="m-0 mb-4 mt-10 text-xl font-semibold text-gray-600 dark:text-gray-300 md:inline-block">
+              Venues
+            </h2>
+            <MenuList
+              navItems={venues}
+              navItemsWithCounts={venuesWithCounts}
+              text="venue"
+              isOpen={isVenueMenuOpen}
+              title="Venues"
+              setSearchTerm={setSearchTerm}
+              onClose={() => setIsVenueMenuOpen(false)}
+              showCounts={true}
+            />
+          </div>
+        )}
       </MenuOverlay>
       <MenuOverlay
         isOpen={isArtistMenuOpen}
         onClose={() => setIsArtistMenuOpen(false)}
       >
-        <div className="max-h-[80vh] overflow-y-auto p-4">
-          <h2 className="m-0 mb-4 mt-10 text-xl font-semibold text-gray-600 dark:text-gray-300 md:inline-block">
-            Artists
-          </h2>
-          <MenuList
-            navItems={artists}
-            navItemsWithCounts={artistsWithCounts}
-            text="artist"
-            isOpen={isArtistMenuOpen}
-            title="Artists"
-            setSearchTerm={setSearchTerm}
-            onClose={() => setIsArtistMenuOpen(false)}
-            showCounts={false}
-          />
-        </div>
+        {isArtistMenuOpen && (
+          <div className="max-h-[80vh] overflow-y-auto p-4">
+            <h2 className="m-0 mb-4 mt-10 text-xl font-semibold text-gray-600 dark:text-gray-300 md:inline-block">
+              Artists
+            </h2>
+            <MenuList
+              navItems={artists}
+              navItemsWithCounts={artistsWithCounts}
+              text="artist"
+              isOpen={isArtistMenuOpen}
+              title="Artists"
+              setSearchTerm={setSearchTerm}
+              onClose={() => setIsArtistMenuOpen(false)}
+              showCounts={false}
+            />
+          </div>
+        )}
       </MenuOverlay>
       <MenuOverlay
         isOpen={isSeriesMenuOpen}
         onClose={() => setIsSeriesMenuOpen(false)}
       >
-        <div className="max-h-[80vh] overflow-y-auto p-4">
-          <h2 className="m-0 mb-4 mt-10 text-xl font-semibold text-gray-600 dark:text-gray-300 md:inline-block">
-            Series
-          </h2>
-          <MenuList
-            navItems={series}
-            navItemsWithCounts={seriesWithCounts}
-            text="series"
-            title="Series"
-            isOpen={isSeriesMenuOpen}
-            setSearchTerm={setSearchTerm}
-            onClose={() => setIsSeriesMenuOpen(false)}
-            showCounts={true}
-          />
-        </div>
+        {isSeriesMenuOpen && (
+          <div className="max-h-[80vh] overflow-y-auto p-4">
+            <h2 className="m-0 mb-4 mt-10 text-xl font-semibold text-gray-600 dark:text-gray-300 md:inline-block">
+              Series
+            </h2>
+            <MenuList
+              navItems={series}
+              navItemsWithCounts={seriesWithCounts}
+              text="series"
+              title="Series"
+              isOpen={isSeriesMenuOpen}
+              setSearchTerm={setSearchTerm}
+              onClose={() => setIsSeriesMenuOpen(false)}
+              showCounts={true}
+            />
+          </div>
+        )}
       </MenuOverlay>
       <MenuOverlay
         isOpen={isFestivalMenuOpen}
         onClose={() => setIsFestivalMenuOpen(false)}
       >
-        <div className="max-h-[80vh] overflow-y-auto p-4">
-          <h2 className="m-0 mb-4 mt-10 text-xl font-semibold text-gray-600 dark:text-gray-300 md:inline-block">
-            Festivals
-          </h2>
-          <MenuList
-            navItems={festivals}
-            navItemsWithCounts={festivalsWithCounts}
-            text="festival"
-            title="Festivals"
-            isOpen={isFestivalMenuOpen}
-            setSearchTerm={setSearchTerm}
-            onClose={() => setIsFestivalMenuOpen(false)}
-            showCounts={true}
-          />
-        </div>
+        {isFestivalMenuOpen && (
+          <div className="max-h-[80vh] overflow-y-auto p-4">
+            <h2 className="m-0 mb-4 mt-10 text-xl font-semibold text-gray-600 dark:text-gray-300 md:inline-block">
+              Festivals
+            </h2>
+            <MenuList
+              navItems={festivals}
+              navItemsWithCounts={festivalsWithCounts}
+              text="festival"
+              title="Festivals"
+              isOpen={isFestivalMenuOpen}
+              setSearchTerm={setSearchTerm}
+              onClose={() => setIsFestivalMenuOpen(false)}
+              showCounts={true}
+            />
+          </div>
+        )}
       </MenuOverlay>
     </>
   );

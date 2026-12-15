@@ -1,10 +1,9 @@
 "use client";
 
 import { useRef, useEffect, useState } from "react";
-import { Event } from "@/types";
 
 interface GenreNavProps {
-  events: Event[];
+  genres: string[];
   selectedGenre: string | null;
   onGenreSelect: (genre: string | null) => void;
 }
@@ -13,41 +12,11 @@ interface GenreNavProps {
  * GenreNav component provides horizontal pill-based genre navigation
  * for filtering events by genre
  */
-const GenreNav = ({ events, selectedGenre, onGenreSelect }: GenreNavProps) => {
+const GenreNav = ({ genres, selectedGenre, onGenreSelect }: GenreNavProps) => {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [startX, setStartX] = useState(0);
   const [scrollLeft, setScrollLeft] = useState(0);
-
-  // Extract unique genres from events, sorted alphabetically
-  // Dance/Electronic should be first after "All"
-  const getGenres = (): string[] => {
-    const genreSet = new Set<string>();
-    events.forEach((event) => {
-      if (event.genres && Array.isArray(event.genres)) {
-        event.genres.forEach((genre) => {
-          if (genre.name) {
-            genreSet.add(genre.name);
-          }
-        });
-      }
-    });
-
-    const genres = Array.from(genreSet).sort();
-
-    // Move Dance/Electronic to the front if it exists
-    const danceElectronicIndex = genres.findIndex(
-      (g) => g.toLowerCase() === "dance/electronic"
-    );
-    if (danceElectronicIndex > -1) {
-      const [danceElectronic] = genres.splice(danceElectronicIndex, 1);
-      genres.unshift(danceElectronic);
-    }
-
-    return genres;
-  };
-
-  const genres = getGenres();
 
   // Mouse drag handlers for smooth scrolling
   const handleMouseDown = (e: React.MouseEvent) => {
