@@ -1,0 +1,214 @@
+import { Metadata } from "next";
+import { notFound, permanentRedirect } from "next/navigation";
+import dayjs from "dayjs";
+import Layout from "@/components/layout";
+import EventDetails from "@/components/EventDetails/EventDetails";
+import EventStructuredData from "@/components/SEO/EventStructuredData";
+import BreadcrumbStructuredData from "@/components/SEO/BreadcrumbStructuredData";
+import { getLocationData } from "@/utils/getLocations";
+import { getSDHMEventsCached } from "@/utils/getEvents.server";
+import { getCanonicalUrl } from "@/utils/canonicalUrl";
+import { Event } from "@/types";
+import {
+  getEventPath,
+  isIndexableEvent,
+  isPastEvent,
+  todayPacific,
+} from "@/utils/eventUrl";
+
+const TITLE_MAX = 44; // + " | GrooveRooster" (app/layout.tsx title.template) = 60
+const DESCRIPTION_MAX = 155;
+
+/** Finds the event in the same cached list the city page renders. */
+const loadEvent = async (citySlug: string, eventId: string) => {
+  const location = getLocationData(citySlug);
+  if (!location?.city) return null;
+  const events: Event[] = await getSDHMEventsCached(
+    Number(location.id),
+    location.city
+  );
+  return {
+    location,
+    events,
+    event: events.find((e) => String(e.id) === eventId),
+  };
+};
+
+const headlineOf = (event: Event): string =>
+  (event.artistlist ?? event.artistList ?? [])[0]?.name ||
+  event.name?.trim() ||
+  "Live music";
+
+const clip = (text: string, max: number) =>
+  text.length <= max ? text : `${text.slice(0, max - 1).trimEnd()}…`;
+
+const buildTitle = (event: Event): string => {
+  const date = dayjs(event.date.slice(0, 10)).format("MMM D, YYYY");
+  const full = `${headlineOf(event)} at ${event.venue?.name?.trim()} – ${date}`;
+  if (full.length <= TITLE_MAX) return full;
+  return `${clip(headlineOf(event), TITLE_MAX - date.length - 3)} – ${date}`;
+};
+
+const buildDescription = (event: Event, city: string): string => {
+  const date = dayjs(event.date.slice(0, 10)).format("dddd, MMMM D, YYYY");
+  const lineup = (event.artistlist ?? event.artistList ?? [])
+    .slice(0, 4)
+    .map((a) => a.name)
+    .join(", ");
+  return clip(
+    `${headlineOf(event)} at ${event.venue?.name?.trim()} in ${city} on ${date}.${
+      lineup ? ` Lineup: ${lineup}.` : ""
+    } Tickets and details on GrooveRooster.`,
+    DESCRIPTION_MAX
+  );
+};
+
+export async function buildEventMetadata(
+  citySlug: string,
+  eventId: string
+): Promise<Metadata> {
+  const found = await loadEvent(citySlug, eventId);
+  if (!found?.event) return {};
+  const { event, location } = found;
+  const title = buildTitle(event);
+  const description = buildDescription(event, location.city as string);
+  const canonical = getCanonicalUrl(getEventPath(event, citySlug) as string);
+  const indexable = isIndexableEvent(event) && !isPastEvent(event);
+  return {
+    title,
+    description,
+    alternates: { canonical },
+    robots: indexable
+      ? undefined
+      : {
+          index: false,
+          follow: true,
+          googleBot: { index: false, follow: true },
+        },
+    openGraph: {
+      title,
+      description,
+      url: canonical,
+      type: "website",
+      ...(event.image ? { images: [{ url: event.image }] } : {}),
+    },
+  };
+}
+
+const EventLinkList = ({
+  title,
+  events,
+  citySlug,
+}: {
+  title: string;
+  events: Event[];
+  citySlug: string;
+}) => {
+  if (events.length === 0) return null;
+  return (
+    <section className="border-t border-gray-200 dark:border-gray-700 px-4 py-6">
+      <h2 className="mb-3 text-lg font-normal text-pink">{title}</h2>
+      <ul className="flex flex-col gap-2">
+        {events.map((e) => (
+          <li key={e.id}>
+            <a
+              href={getEventPath(e, citySlug) as string}
+              className="text-sm text-gray-700 dark:text-gray-300 hover:underline"
+            >
+              {dayjs(e.date.slice(0, 10)).format("ddd, MMM D")} ·{" "}
+              {headlineOf(e)} at {e.venue?.name}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+};
+
+interface EventPageProps {
+  citySlug: string;
+  segment: string;
+  eventId: string;
+}
+
+export default async function EventPage({
+  citySlug,
+  segment,
+  eventId,
+}: EventPageProps) {
+  const found = await loadEvent(citySlug, eventId);
+  if (!found) notFound();
+  const { location, events, event } = found;
+
+  // Not in the city list any more (past the API date window, deduped or cancelled).
+  if (!event) permanentRedirect(`/events/${citySlug}`);
+
+  const path = getEventPath(event, citySlug) as string;
+  if (segment !== path.split("/").pop()) permanentRedirect(path);
+
+  const city = location.city as string;
+  const today = todayPacific();
+  const weekEnd = dayjs(today).add(7, "day").format("YYYY-MM-DD");
+  const venueName = event.venue?.name?.trim().toLowerCase();
+  const genre = event.primary_genre?.name;
+  const upcoming = events.filter(
+    (e) => String(e.id) !== eventId && e.date.slice(0, 10) >= today
+  );
+  const atVenue = upcoming
+    .filter((e) => e.venue?.name?.trim().toLowerCase() === venueName)
+    .slice(0, 6);
+  const thisWeek = upcoming
+    .filter(
+      (e) =>
+        e.date.slice(0, 10) <= weekEnd &&
+        !atVenue.includes(e) &&
+        (!genre || e.primary_genre?.name === genre)
+    )
+    .slice(0, 6);
+  const canonicalUrl = getCanonicalUrl(path);
+
+  return (
+    <Layout home={false} canonicalUrl={canonicalUrl}>
+      <BreadcrumbStructuredData
+        items={[
+          { name: "Home", url: "https://www.grooverooster.com" },
+          {
+            name: `Events in ${city}, ${location.state}`,
+            url: getCanonicalUrl(`/events/${citySlug}`),
+          },
+          { name: buildTitle(event), url: canonicalUrl },
+        ]}
+      />
+      <EventStructuredData event={event} url={canonicalUrl} />
+      <div className="flex justify-center p-0 md:p-4">
+        <article className="bg-white dark:bg-gray-800 rounded-none md:rounded-lg max-w-lg w-full md:p-6">
+          <a
+            href={`/events/${citySlug}`}
+            className="block px-4 pt-4 text-sm text-gray-600 dark:text-gray-400 hover:underline"
+          >
+            ← All events in {city}
+          </a>
+          <h1 className="px-4 pt-4 text-xl font-semibold text-gray-800 dark:text-gray-100">
+            {headlineOf(event)} at {event.venue?.name}
+          </h1>
+          {isPastEvent(event) && (
+            <p className="mx-4 mt-4 rounded-md bg-gray-100 dark:bg-gray-700 p-3 text-sm text-gray-700 dark:text-gray-200">
+              This event has already happened.
+            </p>
+          )}
+          <EventDetails event={event} />
+          <EventLinkList
+            title={`More at ${event.venue?.name}`}
+            events={atVenue}
+            citySlug={citySlug}
+          />
+          <EventLinkList
+            title={`Similar shows this week in ${city}`}
+            events={thisWeek}
+            citySlug={citySlug}
+          />
+        </article>
+      </div>
+    </Layout>
+  );
+}

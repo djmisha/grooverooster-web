@@ -41,6 +41,7 @@ export interface Venue {
 // Event Types
 export interface Event {
   id: string | number;
+  location_id?: number;
   name: string;
   date: string;
   formattedDate?: string;

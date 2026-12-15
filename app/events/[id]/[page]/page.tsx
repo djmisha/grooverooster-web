@@ -1,8 +1,13 @@
 import { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import EventsLocation, { buildLocationMetadata } from "../EventsLocation";
+import EventPage, { buildEventMetadata } from "./EventPage";
 import { getEventsPageHref, parsePageSegment } from "@/utils/pagination";
+import { parseEventSegment } from "@/utils/eventUrl";
 import { getStateInfo, isStateLandingPage } from "@/utils/getLocations";
+
+// Event pages must never be served from a full-route cache after the event leaves the list.
+export const dynamic = "force-dynamic";
 
 interface PaginatedLocationProps {
   params: Promise<{ id: string; page: string }>;
@@ -14,7 +19,10 @@ export async function generateMetadata({
 }: PaginatedLocationProps): Promise<Metadata> {
   const { id, page } = await params;
   const parsedPage = parsePageSegment(page);
-  return buildLocationMetadata(id, parsedPage ?? 1);
+  if (parsedPage) return buildLocationMetadata(id, parsedPage);
+  const eventId = parseEventSegment(page);
+  if (eventId) return buildEventMetadata(id, eventId);
+  return buildLocationMetadata(id, 1);
 }
 
 export default async function PaginatedLocation({
@@ -25,9 +33,11 @@ export default async function PaginatedLocation({
   const { genre } = await searchParams;
   const parsedPage = parsePageSegment(page);
 
-  // Only `page-{N}` segments are valid pagination URLs.
+  // Event URLs: /events/{city}/{slug}-{id}. Anything else that isn't page-{N} is a 404.
   if (!parsedPage) {
-    notFound();
+    const eventId = parseEventSegment(page);
+    if (!eventId) notFound();
+    return <EventPage citySlug={id} segment={page} eventId={eventId} />;
   }
 
   // Page 1 has a single canonical URL at the location root.

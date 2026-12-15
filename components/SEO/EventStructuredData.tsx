@@ -1,3 +1,5 @@
+"use client";
+
 import { useMemo } from "react";
 import setDates from "@/utils/setDates";
 import { Event } from "@/types";
@@ -5,12 +7,13 @@ import { getFirstArtistImageId } from "@/utils/artistImageLookup";
 
 interface EventStructuredDataProps {
   event: Event;
+  url?: string;
 }
 
 /**
  * EventStructuredData component renders JSON-LD structured data for event SEO
  */
-const EventStructuredData = ({ event }: EventStructuredDataProps) => {
+const EventStructuredData = ({ event, url }: EventStructuredDataProps) => {
   const structuredData = useMemo(() => {
     if (!event?.date) return null;
 
@@ -97,6 +100,7 @@ const EventStructuredData = ({ event }: EventStructuredDataProps) => {
       "@context": "https://schema.org",
       "@type": "Event",
       name: generateEventName(),
+      url,
       startDate: generateStartDate(),
       location: generateLocation(),
       image: generateImageUrl(),
@@ -111,7 +115,7 @@ const EventStructuredData = ({ event }: EventStructuredDataProps) => {
     };
 
     return schema;
-  }, [event]);
+  }, [event, url]);
 
   if (!structuredData) return null;
 
