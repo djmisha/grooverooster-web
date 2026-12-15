@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import { notFound, permanentRedirect } from "next/navigation";
 import Layout from "@/components/layout";
 import {
   getArtistData,
@@ -21,8 +22,10 @@ export async function generateMetadata({
 }: ArtistPageProps): Promise<Metadata> {
   const { id } = await params;
 
+  const artistData = await getArtistData(id);
+  if (artistData.id == null || !artistData.name) notFound();
+
   try {
-    const artistData = await getArtistData(id);
     const title = `${artistData.name} - Upcoming Events & Artist Information`;
     const description = `${artistData.name} tour dates, shows, DJ sets & live streams. Find tickets and upcoming events for ${artistData.name} near you.`;
     const canonicalUrl = getCanonicalUrl(`/artist/${artistData.slug}`);
@@ -62,8 +65,12 @@ export async function generateMetadata({
 export default async function Artist({ params }: ArtistPageProps) {
   const { id } = await params;
 
+  const artistData = await getArtistData(id);
+  if (artistData.id == null || !artistData.name) notFound();
+  // Mixed-case URL of a real artist: send it to the lowercase canonical.
+  if (id !== artistData.slug) permanentRedirect(`/artist/${artistData.slug}`);
+
   try {
-    const artistData = await getArtistData(id);
     const events = await getArtistEvents(artistData.id);
     const lastFMdata = await getArtistLastFM(artistData.name);
     const { name, slug } = artistData;

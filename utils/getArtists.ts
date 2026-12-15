@@ -153,14 +153,16 @@ export const getArtistsCounts = (array: ArtistEvent[]): ArtistCount[] => {
 
 // get data for each artist
 export const getArtistData = async (slug: string): Promise<any> => {
+  const wanted = slug.toLowerCase();
   let data: any;
   (artistDB as Artist[]).map((artist) => {
     const { name } = artist;
-    if (slug === ToSlugArtist(name)) data = artist;
+    if (wanted === ToSlugArtist(name)) data = artist;
   });
 
+  // Unknown artist: no id/name. Callers must treat this as not found.
   return {
-    slug,
+    slug: wanted,
     ...data,
   };
 };
