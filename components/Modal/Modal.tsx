@@ -1,6 +1,5 @@
 import React, { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
-import { usePathname } from "next/navigation";
 
 interface ModalProps {
   component: React.ComponentType;
@@ -15,35 +14,12 @@ let storedOverflow = "";
 let storedPaddingRight = "";
 
 /**
- * Resets body scroll state - used both in cleanup and on navigation
- */
-const resetBodyScroll = () => {
-  document.body.style.overflow = storedOverflow || "";
-  document.body.style.paddingRight = storedPaddingRight || "";
-  modalCount = 0;
-  storedOverflow = "";
-  storedPaddingRight = "";
-};
-
-/**
  * Modal component that displays content in an overlay with scroll lock
  * Handles nested modals by using a counter to track open modal count
- * Ensures scroll is restored on route changes
  */
 const Modal = ({ component: Component, onClose }: ModalProps) => {
   const modalRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
-  const pathname = usePathname();
-
-  // Reset scroll on route change (handles navigation while modal is open)
-  useEffect(() => {
-    // When pathname changes while modal is mounted, reset and close
-    return () => {
-      if (modalCount > 0) {
-        resetBodyScroll();
-      }
-    };
-  }, [pathname]);
 
   // Disable body scroll when modal is open, handle nested modals
   useEffect(() => {

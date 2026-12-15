@@ -17,12 +17,13 @@ import {
 } from "react-icons/fa";
 import { Event } from "@/types";
 import { getFirstArtistImageId } from "@/utils/artistImageLookup";
+import { getEventPath } from "@/utils/eventUrl";
+import { getCanonicalUrl } from "@/utils/canonicalUrl";
 
 interface EventCardProps {
   event: Event;
   openEventId: string | number | null;
   setOpenEventId: (id: string | number | null) => void;
-  locationSlug?: string;
   allEvents?: Event[];
   showStructuredData?: boolean;
   renderModal?: boolean;
@@ -35,7 +36,6 @@ export const EventCard = ({
   event,
   openEventId,
   setOpenEventId,
-  locationSlug,
   allEvents,
   showStructuredData = true,
   renderModal = true,
@@ -57,6 +57,7 @@ export const EventCard = ({
   const artistList = artistlist || event.artistList || [];
   const eventSource = source || event.eventSource;
   const ticketHref = ticketUrl || link;
+  const eventPath = getEventPath(event);
   const eventLabel =
     artistList
       .map((artist) => artist.name)
@@ -76,7 +77,7 @@ export const EventCard = ({
     event.id,
     openEventId,
     setOpenEventId,
-    locationSlug
+    eventPath
   );
 
   /**
@@ -101,6 +102,17 @@ export const EventCard = ({
       e.preventDefault();
       handleModalOpen();
     }
+  };
+
+  /**
+   * Plain clicks open the modal (via the card's onClick); modified clicks open the real page.
+   */
+  const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+      e.stopPropagation();
+      return;
+    }
+    e.preventDefault();
   };
 
   /**
@@ -146,7 +158,12 @@ export const EventCard = ({
 
   return (
     <>
-      {showStructuredData && <EventStructuredData event={event} />}
+      {showStructuredData && (
+        <EventStructuredData
+          event={event}
+          url={eventPath ? getCanonicalUrl(eventPath) : undefined}
+        />
+      )}
       <div
         className={`relative transition-all duration-100 ease-out text-left mx-3 mb-6 md:m-0 bg-white dark:bg-gray-800 top-0 flex flex-col overflow-hidden border border-gray-200 dark:border-gray-700 cursor-pointer shadow-md dark:shadow-[0_4px_6px_-1px_rgba(0,0,0,0.3)] transform-none rounded-lg h-auto ${
           !isVisible ? "hidden" : ""
@@ -170,7 +187,17 @@ export const EventCard = ({
             )}
 
             <div className="break-anywhere font-semibold text-xl leading-tight text-left">
-              <Artists data={truncatedArtistList} />
+              {eventPath ? (
+                <a
+                  href={eventPath}
+                  onClick={handleLinkClick}
+                  className="hover:underline"
+                >
+                  <Artists data={truncatedArtistList} />
+                </a>
+              ) : (
+                <Artists data={truncatedArtistList} />
+              )}
             </div>
 
             <div className="flex gap-2">

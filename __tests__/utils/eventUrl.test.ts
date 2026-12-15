@@ -59,6 +59,27 @@ describe("getEventPath", () => {
     );
   });
 
+  it("falls back to the venue city when location_id is missing", () => {
+    expect(
+      getEventPath(
+        makeEvent({
+          location_id: undefined,
+          venue: { name: "Petco Park", city: "San Diego" },
+        })
+      )
+    ).toBe(
+      "/events/san-diego/calvin-harris-live-petco-park-dec-20-2026-1003289205"
+    );
+    expect(
+      getEventPath(
+        makeEvent({
+          location_id: undefined,
+          venue: { name: "Some Venue", city: "Not A Real City" },
+        })
+      )
+    ).toBeNull();
+  });
+
   it("returns null when no city can be resolved", () => {
     expect(
       getEventPath(makeEvent({ location_id: undefined, venue: {} as never }))

@@ -71,7 +71,6 @@ const Locator = () => {
             key={event.id}
             openEventId={openEventId}
             setOpenEventId={setOpenEventId}
-            locationSlug={locationSlug}
           />
         ))}
       </div>
