@@ -204,6 +204,43 @@ describe("buildEventsSeo", () => {
     );
   });
 
+  it("adds Page N to title and description for pages after the first", () => {
+    const p1 = buildEventsSeo({
+      city: "San Diego",
+      state: "California",
+      eventCount: 126,
+    });
+    const p2 = buildEventsSeo({
+      city: "San Diego",
+      state: "California",
+      eventCount: 126,
+      page: 2,
+    });
+    expect(p2.title).toBe(
+      "EDM, Pop, Rock & Country Events in San Diego - Page 2"
+    );
+    expect(p2.description.endsWith(" Page 2.")).toBe(true);
+    expect(p2.title).not.toBe(p1.title);
+    expect(p2.description).not.toBe(p1.description);
+  });
+
+  it("gives every page of a location a unique title and description", () => {
+    const titles = new Set<string>();
+    const descriptions = new Set<string>();
+    for (let page = 1; page <= 24; page++) {
+      const { title, description } = buildEventsSeo({
+        city: "New York City",
+        state: "New York",
+        eventCount: 489,
+        page,
+      });
+      titles.add(title);
+      descriptions.add(description);
+    }
+    expect(titles.size).toBe(24);
+    expect(descriptions.size).toBe(24);
+  });
+
   it("omits the count when unknown or under 10", () => {
     expect(
       buildEventsSeo({ city: "Miami", state: "Florida" }).description
