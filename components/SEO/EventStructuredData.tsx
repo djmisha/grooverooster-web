@@ -80,10 +80,7 @@ const EventStructuredData = ({ event, url }: EventStructuredDataProps) => {
       if (event.image) return event.image;
       const artistImageId = getFirstArtistImageId(artistList);
       if (!artistImageId) return undefined;
-      const imageUrl = getArtistImageUrl(artistImageId);
-      return imageUrl.startsWith("http")
-        ? imageUrl
-        : `https://www.grooverooster.com${imageUrl}`;
+      return getArtistImageUrl(artistImageId);
     };
 
     const generateLocation = () => ({
