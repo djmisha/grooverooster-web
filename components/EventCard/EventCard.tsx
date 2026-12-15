@@ -69,7 +69,7 @@ export const EventCard = ({
   const livestreamInd =
     livestreamind !== undefined ? livestreamind : event.livestreamInd;
   const { name: venueName } = venue;
-  const { dayOfWeek, dayMonth, daySchema } = setDates(date);
+  const { dayOfWeek, dayMonth } = setDates(date);
 
   // Use the custom hook for modal management
   const { isModalOpen, openModal, closeModal } = useEventModal(
@@ -146,20 +146,13 @@ export const EventCard = ({
 
   return (
     <>
-      {showStructuredData && (
-        <EventStructuredData
-          event={event}
-          currentUrl={typeof window !== "undefined" ? window.location.href : ""}
-        />
-      )}
+      {showStructuredData && <EventStructuredData event={event} />}
       <div
         className={`relative transition-all duration-100 ease-out text-left mx-3 mb-6 md:m-0 bg-white dark:bg-gray-800 top-0 flex flex-col overflow-hidden border border-gray-200 dark:border-gray-700 cursor-pointer shadow-md dark:shadow-[0_4px_6px_-1px_rgba(0,0,0,0.3)] transform-none rounded-lg h-auto ${
           !isVisible ? "hidden" : ""
         } ${
           eventSource === "ticketmaster" ? "border-2 border-pink-500" : ""
         } md:hover:-translate-y-0.5 md:hover:scale-[1.005] md:hover:shadow-lg dark:md:hover:shadow-[0_10px_15px_-3px_rgba(0,0,0,0.4)]`}
-        itemScope
-        itemType="http://schema.org/Event"
         onClick={handleModalOpen}
         onKeyDown={handleKeyDown}
         role="button"
@@ -171,18 +164,12 @@ export const EventCard = ({
           <ArtistImageWrapper />
           <div className="flex-1 p-2 pr-4 pl-4 flex flex-col justify-center gap-2">
             {name && !shouldHideEventName() && (
-              <span
-                className="text-gray-400 dark:text-gray-400 block text-sm font-medium leading-tight"
-                itemProp="name"
-              >
+              <span className="text-gray-400 dark:text-gray-400 block text-sm font-medium leading-tight">
                 {name}
               </span>
             )}
 
-            <div
-              className="break-anywhere font-semibold text-xl leading-tight text-left"
-              itemProp="name"
-            >
+            <div className="break-anywhere font-semibold text-xl leading-tight text-left">
               <Artists data={truncatedArtistList} />
             </div>
 
@@ -209,25 +196,16 @@ export const EventCard = ({
 
         {/* Bottom Section - Date, Venue, Tags */}
         <div className="px-4 py-6 flex flex-col gap-3">
-          <div
-            className="text-sm leading-7 font-medium flex items-center gap-2 text-gray-600 dark:text-gray-400"
-            itemProp="startDate"
-            content={daySchema}
-          >
+          <div className="text-sm leading-7 font-medium flex items-center gap-2 text-gray-600 dark:text-gray-400">
             <FaRegCalendar className="text-gray-600 dark:text-gray-400" />
             <div>
               {dayOfWeek}, {dayMonth}
             </div>
           </div>
 
-          <div
-            className="flex items-center gap-2 text-sm leading-4 text-gray-600 dark:text-gray-400 font-medium"
-            itemProp="location"
-            itemScope
-            itemType="http://schema.org/Place"
-          >
+          <div className="flex items-center gap-2 text-sm leading-4 text-gray-600 dark:text-gray-400 font-medium">
             <FaRegBuilding className="text-gray-600 dark:text-gray-400" />
-            <span itemProp="name">{venueName}</span>
+            <span>{venueName}</span>
           </div>
 
           <div className="mt-4">
