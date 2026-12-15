@@ -1,5 +1,6 @@
 import { HiMusicalNote } from "react-icons/hi2";
 import { FaTicketAlt } from "react-icons/fa"; // Importing a solid ticket icon
+import { getArtistImageUrl } from "@/utils/artistImageUrl";
 
 interface ArtistImageProps {
   id?: number;
@@ -18,8 +19,8 @@ const ArtistImage = ({ id, image, large = false }: ArtistImageProps) => {
     // If image is provided, use it
     finalUrl = image;
   } else if (id) {
-    // If ID is provided, use the local image path with fallback
-    finalUrl = `/images/artists/${id}.jpg`;
+    // Missing images fall back to the icon rendered underneath
+    finalUrl = getArtistImageUrl(id);
   } else {
     // No image or ID, show only the icon
     finalUrl = "";
