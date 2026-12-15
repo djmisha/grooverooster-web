@@ -17,7 +17,7 @@ import {
 } from "react-icons/fa";
 import { Event } from "@/types";
 import { getFirstArtistImageId } from "@/utils/artistImageLookup";
-import { getEventPath } from "@/utils/eventUrl";
+import { getEventPath, isIndexableEvent } from "@/utils/eventUrl";
 import { getCanonicalUrl } from "@/utils/canonicalUrl";
 
 interface EventCardProps {
@@ -158,11 +158,8 @@ export const EventCard = ({
 
   return (
     <>
-      {showStructuredData && (
-        <EventStructuredData
-          event={event}
-          url={eventPath ? getCanonicalUrl(eventPath) : undefined}
-        />
+      {showStructuredData && eventPath && isIndexableEvent(event) && (
+        <EventStructuredData event={event} url={getCanonicalUrl(eventPath)} />
       )}
       <div
         className={`relative transition-all duration-100 ease-out text-left mx-3 mb-6 md:m-0 bg-white dark:bg-gray-800 top-0 flex flex-col overflow-hidden border border-gray-200 dark:border-gray-700 cursor-pointer shadow-md dark:shadow-[0_4px_6px_-1px_rgba(0,0,0,0.3)] transform-none rounded-lg h-auto ${
