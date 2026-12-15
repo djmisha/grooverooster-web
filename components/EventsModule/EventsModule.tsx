@@ -6,7 +6,7 @@ import { scrollToAllEvents, scrollToPageTop } from "@/utils/scrollUtils";
 import EventCard from "@/components/EventCard/EventCard";
 import NavigationBar from "@/components/Navigation/NavigataionBar";
 import { searchFilter } from "@/utils/searchFilter";
-import { cityOrState, makePageHeadline } from "@/utils/utilities";
+import { buildEventsHeading, makePageHeadline } from "@/utils/utilities";
 import Filter from "@/components/Filter/Filter";
 import EventsFiltered from "@/components/Filter/EventsFilter";
 import EventsPagination from "@/components/EventsPagination/EventsPagination";
@@ -18,6 +18,7 @@ import { filterPastEventsClientSide } from "@/utils/dateFilterHelpers";
 import { EVENTS_PER_PAGE, getEventsPageHref } from "@/utils/pagination";
 import {
   buildConcertSectionTitle,
+  countEventGenres,
   normalizeEventId,
   selectEdmSpotlight,
   selectTicketmasterConcerts,
@@ -144,6 +145,17 @@ const EventsModule = ({
   const ticketmasterTitle = useMemo(
     () => buildConcertSectionTitle(ticketmasterConcerts),
     [ticketmasterConcerts]
+  );
+
+  /** H2 above the full list; same ranked genres as the page <title> */
+  const allEventsHeading = useMemo(
+    () =>
+      buildEventsHeading({
+        city,
+        state,
+        genres: countEventGenres(allEvents),
+      }),
+    [city, state, allEvents]
   );
 
   /** IDs shown in page-1 featured sections, used to avoid duplicate JSON-LD */
@@ -279,7 +291,7 @@ const EventsModule = ({
 
           <div id="all-events" className="scroll-mt-24">
             <h2 className="mt-4 text-[16px] pl-2 text-gray-500 text-left font-normal md:mt-4 md:mb-6 md:block md:text-[20px]">
-              All Music Events in {cityOrState(city, state)}
+              {allEventsHeading}
             </h2>
             <EventsFiltered events={events} setSearchTerm={setSearchTerm} />
             <Filter

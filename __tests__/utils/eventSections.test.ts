@@ -1,5 +1,6 @@
 import {
   buildConcertSectionTitle,
+  countEventGenres,
   isDanceElectronicEvent,
   isTicketmasterEvent,
   normalizeEventId,
@@ -344,6 +345,40 @@ describe("eventSections", () => {
     it("ignores generic genre names", () => {
       const events = [makeEvent({ genres: [makeGenre("Other")] })];
       expect(buildConcertSectionTitle(events)).toBe("Upcoming Concerts");
+    });
+  });
+
+  describe("countEventGenres", () => {
+    const toMap = (events: Event[]) =>
+      Object.fromEntries(
+        countEventGenres(events).map((g) => [g.name, g.count])
+      );
+
+    it("counts each genre once per event, including the primary genre", () => {
+      const events = [
+        makeEvent({
+          genres: [makeGenre("Rock"), makeGenre("Pop")],
+          primary_genre: makeGenre("Rock"),
+        }),
+        makeEvent({ id: 2, genres: [makeGenre("Rock")] }),
+      ];
+      expect(toMap(events)).toEqual({ Rock: 2, Pop: 1 });
+    });
+
+    it("counts electronicgenreind events and normalizes Dance/Electronic", () => {
+      const events = [
+        makeEvent({ genres: [makeGenre("Pop")], electronicgenreind: true }),
+        makeEvent({ id: 2, genres: [makeGenre("dance/electronic")] }),
+      ];
+      expect(toMap(events)).toEqual({
+        Pop: 1,
+        "Dance/Electronic": 2,
+      });
+    });
+
+    it("returns [] for no events or events without genres", () => {
+      expect(countEventGenres([])).toEqual([]);
+      expect(countEventGenres([makeEvent({ genres: [] })])).toEqual([]);
     });
   });
 });

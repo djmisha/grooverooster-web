@@ -87,13 +87,69 @@ export const makePageHeadline = (
 };
 
 export const MAX_TITLE_LENGTH = 60;
-export const MAX_DESCRIPTION_LENGTH = 155;
+export const MAX_DESCRIPTION_LENGTH = 160;
+export const MAX_HEADING_LENGTH = 60;
+
+/** Name of the Ticketmaster genre that is shown as "EDM". */
+export const EDM_GENRE_NAME = "Dance/Electronic";
+/** A city needs at least this many Dance/Electronic events to lead with "EDM". */
+export const EDM_MIN_EVENTS = 5;
+const MAX_SEO_GENRES = 3;
+const EXCLUDED_SEO_GENRES = new Set(["other", "undefined"]);
+const SEO_GENRE_LABELS: Record<string, string> = {
+  "dance/electronic": "EDM",
+  "hip-hop/rap": "Hip-Hop",
+};
+
+export interface GenreCount {
+  name: string;
+  /** Number of upcoming events tagged with this genre. */
+  count: number;
+}
+
+const isEdmGenre = (genre: GenreCount): boolean =>
+  genre.name.trim().toLowerCase() === EDM_GENRE_NAME.toLowerCase();
+
+/**
+ * Picks the genre labels used in the title, description and H2.
+ *
+ * "EDM" leads when the city has 5+ Dance/Electronic events and is
+ * dropped otherwise. The rest are ordered by event count (ties by name),
+ * skipping "Other" and "Undefined". At most three labels are returned.
+ *
+ * @param genres - Upcoming event count per genre name
+ * @returns Up to three display labels, e.g. ["EDM", "Rock", "Pop"]
+ */
+export const rankSeoGenres = (genres: GenreCount[] = []): string[] => {
+  const usable = genres.filter(
+    (genre) =>
+      genre.count > 0 &&
+      !EXCLUDED_SEO_GENRES.has(genre.name.trim().toLowerCase())
+  );
+  const edm = usable.find(isEdmGenre);
+  const others = usable
+    .filter((genre) => !isEdmGenre(genre))
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+  const ranked = edm && edm.count >= EDM_MIN_EVENTS ? [edm, ...others] : others;
+  return ranked.slice(0, MAX_SEO_GENRES).map((genre) => {
+    const name = genre.name.trim();
+    return SEO_GENRE_LABELS[name.toLowerCase()] ?? name;
+  });
+};
+
+/** Joins labels as "A", "A & B" or "A, B & C". */
+const joinGenres = (labels: string[]): string =>
+  labels.length <= 1
+    ? labels.join("")
+    : `${labels.slice(0, -1).join(", ")} & ${labels[labels.length - 1]}`;
 
 interface EventsSeoInput {
   city?: string;
   state: string;
   /** Upcoming event count; omit when unknown. */
   eventCount?: number;
+  /** Upcoming event count per genre; omit when unknown. */
+  genres?: GenreCount[];
   /** One-based page number; defaults to 1. */
   page?: number;
 }
@@ -105,30 +161,33 @@ const firstThatFits = (candidates: string[], max: number): string =>
 /**
  * Builds the <title> and meta description for a location events page.
  *
- * One template serves every city and state. "EDM" stays first to protect
- * existing rankings while the copy reflects the all-music event lineup.
- * Candidates are ordered from most to least descriptive and the first that
- * fits the search-result limit wins, so long place names stay within bounds.
+ * Title: "Music Events in {City}: {G1}, {G2} & {G3}", dropping G3, then all
+ * genres, until it fits 60 chars. The description lists the same genres and
+ * drops its trailing sentences until it fits 160 chars. The page suffix is
+ * part of every candidate, so long place names and page numbers still fit.
+ * The brand name is never included.
  *
- * @param input - Location, optional upcoming event count, and page number
+ * @param input - Location, optional count and genres, and page number
  * @returns Title and description kept within SEO length limits
  */
 export const buildEventsSeo = ({
   city,
   state,
   eventCount,
+  genres,
   page = 1,
 }: EventsSeoInput): { title: string; description: string } => {
   const place = city ?? state;
   const fullPlace = cityOrState(city, state);
+  const labels = rankSeoGenres(genres);
+  const hasEdm = labels[0] === "EDM";
 
   const titleSuffix = page > 1 ? ` - Page ${page}` : "";
   const title = firstThatFits(
-    [
-      `EDM, Pop, Rock & Country Events in ${place}${titleSuffix}`,
-      `EDM & Live Music Events in ${place}${titleSuffix}`,
-      `EDM Events in ${place}${titleSuffix}`,
-    ],
+    [labels, labels.slice(0, 2), []].map(
+      (list) =>
+        `Music Events in ${place}${list.length ? `: ${joinGenres(list)}` : ""}${titleSuffix}`
+    ),
     MAX_TITLE_LENGTH
   );
 
@@ -137,16 +196,48 @@ export const buildEventsSeo = ({
       ? `${Math.floor(eventCount / 10) * 10}+ upcoming`
       : "Upcoming";
   const descriptionSuffix = page > 1 ? ` Page ${page}.` : "";
+  const intro = `${lead} ${labels.length ? joinGenres(labels) : "music"} events in ${fullPlace}.`;
+  const kinds = hasEdm ? "DJ sets, raves & shows." : "Concerts & shows.";
   const description = firstThatFits(
     [
-      `${lead} EDM, house, pop, rock & country events in ${fullPlace}. Nightclub DJ sets, concerts, raves & shows. Find lineups & tickets.${descriptionSuffix}`,
-      `${lead} EDM, house, pop, rock & country events in ${fullPlace}. DJ sets, concerts, raves & shows.${descriptionSuffix}`,
-      `EDM, pop, rock & country events in ${fullPlace}.${descriptionSuffix}`,
+      `${intro} ${kinds} Browse dates, venues and lineups, then get tickets.${descriptionSuffix}`,
+      `${intro} ${kinds}${descriptionSuffix}`,
+      `${intro}${descriptionSuffix}`,
     ],
     MAX_DESCRIPTION_LENGTH
   );
 
   return { title, description };
+};
+
+/**
+ * Builds the H2 above the full event list.
+ *
+ * "All {City} Events by Genre: {G1}, {G2} & {G3}", dropping G3, then falling
+ * back to "All {City} Events" when no genres are known or it is too long.
+ *
+ * @param input - Location and upcoming event count per genre
+ * @returns Heading text of at most 60 chars (for realistic place names)
+ */
+export const buildEventsHeading = ({
+  city,
+  state,
+  genres,
+}: {
+  city?: string;
+  state: string;
+  genres?: GenreCount[];
+}): string => {
+  const place = city ?? state;
+  const labels = rankSeoGenres(genres);
+  return firstThatFits(
+    [labels, labels.slice(0, 2), []].map((list) =>
+      list.length
+        ? `All ${place} Events by Genre: ${joinGenres(list)}`
+        : `All ${place} Events`
+    ),
+    MAX_HEADING_LENGTH
+  );
 };
 
 export const urlBigData = (lat: number, long: number): string => {

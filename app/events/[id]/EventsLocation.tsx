@@ -8,6 +8,8 @@ import {
 } from "@/utils/getLocations";
 import { buildEventsSeo } from "@/utils/utilities";
 import { filterPastEventsClientSide } from "@/utils/dateFilterHelpers";
+import { countEventGenres } from "@/utils/eventSections";
+import type { GenreCount } from "@/utils/utilities";
 import EventsModule from "@/components/EventsModule/EventsModule";
 import StateLandingPage from "@/components/StateLandingPage/StateLandingPage";
 import { getSDHMEventsCached } from "@/utils/getEvents.server";
@@ -24,25 +26,27 @@ interface EventsLocationProps {
 }
 
 /**
- * Counts upcoming events for metadata copy.
+ * Counts upcoming events and genres for metadata copy.
  *
- * Reuses the same cached fetch as the page body, so the count costs no extra
+ * Reuses the same cached fetch as the page body, so this costs no extra
  * upstream request. Returns undefined when the fetch fails so the metadata
- * falls back to copy without a count.
+ * falls back to copy without a count or genres.
  *
  * @param locationId - Location id from `locations.json`
  * @param city - City name used by the SDHM API
- * @returns Number of upcoming events, or undefined when unavailable
+ * @returns Upcoming event count and per-genre counts, or undefined when unavailable
  */
-async function getUpcomingEventCount(
+async function getUpcomingEventStats(
   locationId: string | number,
   city?: string
-): Promise<number | undefined> {
+): Promise<{ eventCount: number; genres: GenreCount[] } | undefined> {
   try {
     const id =
       typeof locationId === "string" ? parseInt(locationId) : locationId;
-    const events = await getSDHMEventsCached(id, city || "");
-    return filterPastEventsClientSide(events).length;
+    const events = filterPastEventsClientSide(
+      await getSDHMEventsCached(id, city || "")
+    );
+    return { eventCount: events.length, genres: countEventGenres(events) };
   } catch {
     return undefined;
   }
@@ -67,7 +71,7 @@ export async function buildLocationMetadata(
     if (stateInfo) {
       // State landing pages that list cities are never paginated.
       const canonicalPage = stateInfo.hasCities ? 1 : page;
-      // State landing pages are not fetched here; omit the event count.
+      // State landing pages are not fetched here; omit the event count and genres.
       const { title, description } = buildEventsSeo({
         state: stateInfo.name,
         page: canonicalPage,
@@ -106,14 +110,15 @@ export async function buildLocationMetadata(
   const locationData = getLocationData(slug);
   if (locationData?.id) {
     const { city, state } = locationData;
-    const eventCount = await getUpcomingEventCount(
+    const stats = await getUpcomingEventStats(
       locationData.id,
       city ?? undefined
     );
     const { title, description } = buildEventsSeo({
       city: city ?? undefined,
       state,
-      eventCount,
+      eventCount: stats?.eventCount,
+      genres: stats?.genres,
       page,
     });
     const canonicalUrl = getCanonicalUrl(
