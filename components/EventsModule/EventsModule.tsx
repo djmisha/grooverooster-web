@@ -12,8 +12,10 @@ import EventsFiltered from "@/components/Filter/EventsFilter";
 import EventsPagination from "@/components/EventsPagination/EventsPagination";
 import GenreNav from "@/components/GenreNav/GenreNav";
 import FeaturedEventsSection from "@/components/EventsSections/FeaturedEventsSection";
+import CityIntro from "@/components/CityIntro/CityIntro";
 import { useEventModalManager } from "@/hooks/useEventModal";
 import { Event, Location } from "@/types";
+import { CityIntro as CityIntroData } from "@/utils/cityIntro";
 import { filterPastEventsClientSide } from "@/utils/dateFilterHelpers";
 import { EVENTS_PER_PAGE, getEventsPageHref } from "@/utils/pagination";
 import {
@@ -31,6 +33,7 @@ interface EventsModuleProps {
   initialPage?: number;
   initialGenre?: string | null;
   eventId?: string;
+  intro?: CityIntroData | null;
 }
 
 /**
@@ -43,6 +46,7 @@ const EventsModule = ({
   initialPage = 1,
   initialGenre = null,
   eventId: _eventId,
+  intro = null,
 }: EventsModuleProps) => {
   const router = useRouter();
   const { openEventId, setOpenEventId } = useEventModalManager(); // Use the hook
@@ -265,6 +269,10 @@ const EventsModule = ({
           <h1 className="mt-4 text-[16px] pl-2 text-gray-500 text-left font-normal  md:mt-4 md:mb-6 md:block md:text-[20px]">
             {title}
           </h1>
+
+          {showFeaturedSections && intro && intro.eventCount > 0 && city && (
+            <CityIntro city={city} intro={intro} />
+          )}
 
           {showFeaturedSections && (
             <>
