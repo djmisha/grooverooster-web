@@ -17,7 +17,7 @@ import StateLandingPage from "@/components/StateLandingPage/StateLandingPage";
 import { getSDHMEventsCached } from "@/utils/getEvents.server";
 import { getCanonicalUrl } from "@/utils/canonicalUrl";
 import { getEventsPageHref, getTotalPages } from "@/utils/pagination";
-import { headers } from "next/headers";
+import { stateRobots } from "@/utils/stateRobots";
 import { notFound } from "next/navigation";
 import BreadcrumbStructuredData from "@/components/SEO/BreadcrumbStructuredData";
 
@@ -73,7 +73,7 @@ export async function buildLocationMetadata(
     if (stateInfo) {
       // State landing pages that list cities are never paginated.
       const canonicalPage = stateInfo.hasCities ? 1 : page;
-      // State landing pages are not fetched here; omit the event count and genres.
+      // State landing pages that list cities are not fetched here.
       const { title, description } = buildEventsSeo({
         state: stateInfo.name,
         page: canonicalPage,
@@ -81,10 +81,20 @@ export async function buildLocationMetadata(
       const canonicalUrl = getCanonicalUrl(
         getEventsPageHref(stateInfo.slug, canonicalPage)
       );
+      // No-city states: noindex when the state's own upcoming list is empty.
+      // Same cached call and arguments as the page body below, so React cache
+      // and the 6 h data cache make this free within the request.
+      // undefined = fetch failed: leave robots unset rather than noindex on an outage.
+      let robots: Metadata["robots"];
+      if (!stateInfo.hasCities) {
+        const stats = await getUpcomingEventStats(stateInfo.id, stateInfo.name);
+        robots = stateRobots(stateInfo.hasCities, stats?.eventCount);
+      }
       return {
         title: { absolute: title },
         description,
         alternates: { canonical: canonicalUrl },
+        ...(robots ? { robots } : {}),
         openGraph: {
           title,
           description,
@@ -168,9 +178,6 @@ export default async function EventsLocation({
   initialPage,
   initialGenre,
 }: EventsLocationProps) {
-  const headersList = await headers();
-  const host = headersList.get("host") || "";
-
   // Check if this is a state landing page
   if (isStateLandingPage(slug)) {
     const stateInfo = getStateInfo(slug);
@@ -212,23 +219,18 @@ export default async function EventsLocation({
       );
     }
 
-    // If state has no cities, fetch events directly via EDM TRAIN API
+    // If state has no cities, use the same cached server-side fetch as city pages.
     let events: any[] = [];
     let eventsLoaded = false;
     try {
-      const apiUrl = `http://${host}/api/events/${stateInfo.id}`;
-      const response = await fetch(apiUrl, { cache: "no-store" });
-
-      if (response.ok) {
-        const data = await response.json();
-        events = data.data || [];
-        eventsLoaded = true;
-      } else {
-        console.error(`API response error: ${response.status}`);
-        events = [];
-      }
+      const stateId =
+        typeof stateInfo.id === "string"
+          ? parseInt(stateInfo.id)
+          : stateInfo.id;
+      events = await getSDHMEventsCached(stateId, stateInfo.name);
+      eventsLoaded = true;
     } catch (error) {
-      console.error("Error fetching events from local API for state:", error);
+      console.error("Error fetching events for state:", error);
       events = [];
     }
 
