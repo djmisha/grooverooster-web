@@ -671,17 +671,6 @@
     "link": "https://edmtrain.com/saint-louis-mo?utm_source=90&utm_medium=api"
   },
   {
-    "id": 5278,
-    "city": "St. Louis",
-    "state": "Missouri",
-    "stateCode": "MO",
-    "country": "United States",
-    "countryCode": "US",
-    "latitude": 38.625,
-    "longitude": -90.185,
-    "link": "https://edmtrain.com/st.-louis-mo?utm_source=90&utm_medium=api"
-  },
-  {
     "id": 32,
     "city": null,
     "state": "Montana",

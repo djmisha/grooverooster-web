@@ -13,6 +13,21 @@ const nextConfig = {
   // Put <title>, description, canonical and robots in the initial <head> for
   // every user agent (fully disables streaming metadata; Next >= 15.2).
   htmlLimitedBots: /.*/,
+  async redirects() {
+    return [
+      // Duplicate "St. Louis" (id 5278, 0 events) merged into "Saint Louis" (id 105).
+      {
+        source: "/events/st.-louis",
+        destination: "/events/saint-louis",
+        permanent: true,
+      },
+      {
+        source: "/events/st.-louis/:path*",
+        destination: "/events/saint-louis/:path*",
+        permanent: true,
+      },
+    ];
+  },
   // Note: exportPathMap is not supported with App Router
   // If you need to exclude routes from static export, use route.js with { dynamic: 'force-static' }
 
