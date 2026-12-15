@@ -9,6 +9,7 @@ import {
 import { buildEventsSeo } from "@/utils/utilities";
 import { filterPastEventsClientSide } from "@/utils/dateFilterHelpers";
 import { countEventGenres } from "@/utils/eventSections";
+import { buildCityIntro } from "@/utils/cityIntro";
 import type { GenreCount } from "@/utils/utilities";
 import EventsModule from "@/components/EventsModule/EventsModule";
 import StateLandingPage from "@/components/StateLandingPage/StateLandingPage";
@@ -262,6 +263,7 @@ export default async function EventsLocation({
           events={events}
           initialPage={initialPage}
           initialGenre={initialGenre}
+          intro={null}
         />
       </Layout>
     );
@@ -297,6 +299,11 @@ export default async function EventsLocation({
     notFound();
   }
 
+  const intro =
+    initialPage === 1 && !initialGenre
+      ? buildCityIntro(filterPastEventsClientSide(events), locationData.slug)
+      : null;
+
   const canonicalUrl = getCanonicalUrl(
     getEventsPageHref(locationData.slug, initialPage)
   );
@@ -327,6 +334,7 @@ export default async function EventsLocation({
         events={events}
         initialPage={initialPage}
         initialGenre={initialGenre}
+        intro={intro}
       />
     </Layout>
   );
