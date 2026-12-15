@@ -15,7 +15,7 @@ import FeaturedEventsSection from "@/components/EventsSections/FeaturedEventsSec
 import { useEventModalManager } from "@/hooks/useEventModal";
 import { Event, Location } from "@/types";
 import { filterPastEventsClientSide } from "@/utils/dateFilterHelpers";
-import { getEventsPageHref } from "@/utils/pagination";
+import { EVENTS_PER_PAGE, getEventsPageHref } from "@/utils/pagination";
 import {
   buildConcertSectionTitle,
   normalizeEventId,
@@ -60,7 +60,7 @@ const EventsModule = ({
   const [selectedGenre, setSelectedGenre] = useState<string | null>(
     initialGenre ?? null
   ); // Track selected genre
-  const eventsPerPage = 21;
+  const eventsPerPage = EVENTS_PER_PAGE;
   const { city, state, id } = locationData;
   const locationSlug = locationData.slug ?? "";
   const title = makePageHeadline(city, state);

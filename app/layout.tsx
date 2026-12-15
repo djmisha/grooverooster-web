@@ -60,14 +60,6 @@ export const metadata: Metadata = {
       "Find the best electronic music events, shows, and festivals in your city. Track your favorite artists and never miss a beat.",
     images: ["/images/housemusic.png"],
   },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-    },
-  },
 };
 
 /**
