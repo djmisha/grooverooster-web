@@ -2,37 +2,23 @@ import { useMemo } from "react";
 import setDates from "@/utils/setDates";
 import { Event } from "@/types";
 import { getFirstArtistImageId } from "@/utils/artistImageLookup";
-import { ToSlugArtist } from "@/utils/utilities";
 
 interface EventStructuredDataProps {
   event: Event;
-  currentUrl: string;
 }
 
 /**
  * EventStructuredData component renders JSON-LD structured data for event SEO
  */
-const EventStructuredData = ({
-  event,
-  currentUrl,
-}: EventStructuredDataProps) => {
+const EventStructuredData = ({ event }: EventStructuredDataProps) => {
   const structuredData = useMemo(() => {
-    if (!event) return null;
+    if (!event?.date) return null;
 
-    const {
-      id,
-      name: eventName,
-      artistlist,
-      venue,
-      date,
-      starttime,
-      link,
-    } = event;
+    const { name: eventName, artistlist, venue, date, starttime, link } = event;
     // Support both old and new field names during transition
     const artistList = artistlist || event.artistList || [];
-    const startTime = starttime;
 
-    const { dayOfWeek, dayMonth, daySchema: _daySchema } = setDates(date);
+    const { dayOfWeek, dayMonth } = setDates(date);
 
     // Generate event name
     const generateEventName = () => {
@@ -77,209 +63,55 @@ const EventStructuredData = ({
       return `See ${artistNames} perform at ${venueName} on ${readableDate}.`;
     };
 
-    // Generate event URL
-    const generateEventUrl = () => {
-      try {
-        // Use grooverooster.com as the base URL structure
-        const baseUrl = "https://www.grooverooster.com";
-
-        // Try to extract location from current URL first
-        let citySlug: string | null = null;
-        if (currentUrl) {
-          const urlMatch = currentUrl.match(/\/events\/([^\/\?#]+)/);
-          if (urlMatch) {
-            citySlug = urlMatch[1];
-          }
-        }
-
-        // If we couldn't extract city from URL (e.g., on homepage),
-        // try to get it from the venue's city or location field
-        if (!citySlug && venue) {
-          // Check venue.city first, then fall back to venue.location
-          const cityName =
-            venue.city ||
-            (typeof venue.location === "string"
-              ? venue.location.split(",")[0]?.trim()
-              : null);
-          if (cityName) {
-            citySlug = ToSlugArtist(cityName);
-          }
-        }
-
-        // Build the URL with city slug if available, otherwise use generic events path
-        const location = citySlug ? `events/${citySlug}` : "events";
-
-        return `${baseUrl}/${location}#event-${id}`;
-      } catch (error) {
-        console.warn("Could not generate event URL:", error);
-        return link || `https://www.grooverooster.com/events#event-${id}`;
-      }
+    // Date only when the start time is unknown; local time without an offset
+    // when it is known (Google then uses the venue's time zone).
+    const generateStartDate = () => {
+      const day = date.slice(0, 10);
+      const time = starttime?.match(/^(\d{1,2}):(\d{2})/);
+      return time ? `${day}T${time[1].padStart(2, "0")}:${time[2]}:00` : day;
     };
 
-    // Generate start date/time
-    const generateStartDateTime = () => {
-      if (!date) return null;
-
-      try {
-        // Create a proper date object from the event date
-        const eventDate = new Date(date);
-
-        // If we have a specific start time, parse and use it
-        if (startTime) {
-          // startTime could be in formats like "19:00:00", "19:00", or "7:00 PM"
-          const timeStr = startTime.replace(/[^\d:]/g, ""); // Remove non-digit/colon chars
-          const [hours, minutes = "00", seconds = "00"] = timeStr.split(":");
-          eventDate.setHours(
-            parseInt(hours) || 19,
-            parseInt(minutes) || 0,
-            parseInt(seconds) || 0,
-            0
-          );
-        } else {
-          // Default to 7 PM if no start time specified
-          eventDate.setHours(19, 0, 0, 0);
-        }
-
-        // Format as ISO string with proper timezone offset
-        // This follows Google's recommended format: "2025-07-21T19:00:00-05:00"
-        const year = eventDate.getFullYear();
-        const month = String(eventDate.getMonth() + 1).padStart(2, "0");
-        const day = String(eventDate.getDate()).padStart(2, "0");
-        const hour = String(eventDate.getHours()).padStart(2, "0");
-        const minute = String(eventDate.getMinutes()).padStart(2, "0");
-        const second = String(eventDate.getSeconds()).padStart(2, "0");
-
-        // Get timezone offset in format +/-HH:MM
-        const timezoneOffset = eventDate.getTimezoneOffset();
-        const offsetHours = String(
-          Math.floor(Math.abs(timezoneOffset) / 60)
-        ).padStart(2, "0");
-        const offsetMinutes = String(Math.abs(timezoneOffset) % 60).padStart(
-          2,
-          "0"
-        );
-        const offsetSign = timezoneOffset <= 0 ? "+" : "-";
-
-        return `${year}-${month}-${day}T${hour}:${minute}:${second}${offsetSign}${offsetHours}:${offsetMinutes}`;
-      } catch (error) {
-        console.warn("Error generating start date:", error);
-        // Fallback: just use the date without time if parsing fails
-        return new Date(date).toISOString().split("T")[0];
-      }
-    };
-
-    // Generate image URL
+    // Prefer the event's own image, then the artist image; omit when neither exists
     const generateImageUrl = () => {
-      const baseUrl = "https://www.grooverooster.com";
-
-      // Use the artist lookup utility to get the EDMTrain ID
+      if (event.image) return event.image;
       const artistImageId = getFirstArtistImageId(artistList);
-
-      if (artistImageId) {
-        return `${baseUrl}/images/artists/${artistImageId}.jpg`;
-      }
-      return `${baseUrl}/images/fallback-event.jpg`;
+      return artistImageId
+        ? `https://www.grooverooster.com/images/artists/${artistImageId}.jpg`
+        : undefined;
     };
 
-    // Generate performers array
-    const generatePerformers = () => {
-      return artistList.map((artist) => ({
-        "@type": "MusicGroup",
-        name: artist.name,
-      }));
-    };
+    const generateLocation = () => ({
+      "@type": "Place",
+      name: venue?.name || "TBA",
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: venue?.address?.split(",")[0]?.trim(),
+        addressLocality: venue?.city,
+        addressRegion: venue?.state,
+        postalCode: venue?.address?.match(/\b\d{5}\b/)?.[0],
+        addressCountry: venue?.country || "United States",
+      },
+    });
 
-    // Generate location object
-    const generateLocation = (): any => {
-      const location: any = {
-        "@type": "Place",
-        name: venue?.name || "TBA",
-      };
-
-      if (venue?.address) {
-        // Try to parse the address for better structured data
-        const addressParts = venue.address
-          .split(",")
-          .map((part) => part.trim());
-
-        location.address = {
-          "@type": "PostalAddress",
-          streetAddress: addressParts[0] || "",
-          addressLocality: venue.location?.split(",")[0]?.trim() || "",
-          addressRegion: venue.state || "",
-          addressCountry: venue.country || "United States",
-        };
-      }
-
-      if (venue?.latitude && venue?.longitude) {
-        location.geo = {
-          "@type": "GeoCoordinates",
-          latitude: venue.latitude,
-          longitude: venue.longitude,
-        };
-      }
-
-      return location;
-    };
-
-    const schema: any = {
+    const schema = {
       "@context": "https://schema.org",
       "@type": "Event",
       name: generateEventName(),
-      startDate: generateStartDateTime(),
+      startDate: generateStartDate(),
       location: generateLocation(),
-      url: generateEventUrl(),
-      image: [generateImageUrl()],
+      image: generateImageUrl(),
       description: generateDescription(),
-      performer: generatePerformers(),
+      performer: artistList.map((artist) => ({
+        "@type": "MusicGroup",
+        name: artist.name,
+      })),
       eventStatus: "https://schema.org/EventScheduled",
       eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+      offers: link ? { "@type": "Offer", url: link } : undefined,
     };
 
-    // Add end date if we can infer it (same day, late night)
-    if (date) {
-      try {
-        const eventDate = new Date(date);
-        // Assume most events end around 11 PM on the same day
-        eventDate.setHours(23, 0, 0, 0);
-
-        // Format end date with same timezone formatting as start date
-        const year = eventDate.getFullYear();
-        const month = String(eventDate.getMonth() + 1).padStart(2, "0");
-        const day = String(eventDate.getDate()).padStart(2, "0");
-        const hour = String(eventDate.getHours()).padStart(2, "0");
-        const minute = String(eventDate.getMinutes()).padStart(2, "0");
-        const second = String(eventDate.getSeconds()).padStart(2, "0");
-
-        // Get timezone offset in format +/-HH:MM
-        const timezoneOffset = eventDate.getTimezoneOffset();
-        const offsetHours = String(
-          Math.floor(Math.abs(timezoneOffset) / 60)
-        ).padStart(2, "0");
-        const offsetMinutes = String(Math.abs(timezoneOffset) % 60).padStart(
-          2,
-          "0"
-        );
-        const offsetSign = timezoneOffset <= 0 ? "+" : "-";
-
-        schema.endDate = `${year}-${month}-${day}T${hour}:${minute}:${second}${offsetSign}${offsetHours}:${offsetMinutes}`;
-      } catch (error) {
-        console.warn("Error generating end date:", error);
-        // Skip end date if there's an error
-      }
-    }
-
-    // Add offers/ticket info if available
-    if (link) {
-      schema.offers = {
-        "@type": "Offer",
-        url: generateEventUrl(),
-        availability: "https://schema.org/InStock",
-      };
-    }
-
     return schema;
-  }, [event, currentUrl]);
+  }, [event]);
 
   if (!structuredData) return null;
 
