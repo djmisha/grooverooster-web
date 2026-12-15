@@ -14,7 +14,19 @@ const nextConfig = {
   // every user agent (fully disables streaming metadata; Next >= 15.2).
   htmlLimitedBots: /.*/,
   async redirects() {
+    const artistImageBase = process.env.NEXT_PUBLIC_ARTIST_IMAGE_BASE;
+    const artistImageRedirects =
+      artistImageBase && artistImageBase.startsWith("http")
+        ? [
+            {
+              source: "/images/artists/:file",
+              destination: `${artistImageBase.replace(/\/+$/, "")}/:file`,
+              permanent: false, // 307 until R2 has been stable for a while
+            },
+          ]
+        : [];
     return [
+      ...artistImageRedirects,
       // Duplicate "St. Louis" (id 5278, 0 events) merged into "Saint Louis" (id 105).
       {
         source: "/events/st.-louis",

@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import setDates from "@/utils/setDates";
 import { Event } from "@/types";
 import { getFirstArtistImageId } from "@/utils/artistImageLookup";
+import { getArtistImageUrl } from "@/utils/artistImageUrl";
 
 interface EventStructuredDataProps {
   event: Event;
@@ -78,9 +79,11 @@ const EventStructuredData = ({ event, url }: EventStructuredDataProps) => {
     const generateImageUrl = () => {
       if (event.image) return event.image;
       const artistImageId = getFirstArtistImageId(artistList);
-      return artistImageId
-        ? `https://www.grooverooster.com/images/artists/${artistImageId}.jpg`
-        : undefined;
+      if (!artistImageId) return undefined;
+      const imageUrl = getArtistImageUrl(artistImageId);
+      return imageUrl.startsWith("http")
+        ? imageUrl
+        : `https://www.grooverooster.com${imageUrl}`;
     };
 
     const generateLocation = () => ({
