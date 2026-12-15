@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { EventId } from "@/types";
+import { parseEventSegment } from "@/utils/eventUrl";
 
 interface UseEventModalReturn {
   isModalOpen: boolean;
@@ -8,68 +9,30 @@ interface UseEventModalReturn {
 }
 
 /**
- * Custom hook for managing event modal state with URL hash integration
- * Handles opening/closing modals and syncing with URL hash fragments
- *
- * @param {number} eventId - The ID of the event this hook manages
- * @param {number|null} openEventId - The currently open event ID from parent
- * @param {function} setOpenEventId - Function to update the parent's open event ID
- * @returns {object} - Object containing modal state and handlers
+ * Opens the event modal at the event's real URL (history.pushState, no server request)
+ * and returns to the list URL on close (history.back).
  */
 export const useEventModal = (
   eventId: EventId,
   openEventId: EventId | null,
   setOpenEventId: (id: EventId | null) => void,
-  locationSlug?: string
+  eventPath: string | null
 ): UseEventModalReturn => {
-  // Update URL hash with event ID
-  const updateUrlHash = useCallback(
-    (id: EventId | null) => {
-      if (typeof window === "undefined") return;
-
-      try {
-        const currentUrl = new URL(window.location.href);
-
-        // If locationSlug is provided, update the path to include it
-        if (locationSlug && id) {
-          // Only update path if we're not already on an events page or if we want to force the location
-          // But for the Locator on homepage case, we want to change / to /events/slug
-          currentUrl.pathname = `/events/${locationSlug}`;
-        }
-
-        if (id) {
-          currentUrl.hash = `event-${id}`;
-        } else {
-          currentUrl.hash = "";
-        }
-        window.history.pushState(null, "", currentUrl.toString());
-      } catch (error) {
-        console.warn("Could not update URL hash:", error);
-      }
-    },
-    [locationSlug]
-  );
-
-  // Open modal for this event
   const openModal = useCallback(() => {
     setOpenEventId(eventId);
-    updateUrlHash(eventId);
-  }, [eventId, setOpenEventId, updateUrlHash]);
+    if (eventPath && window.location.pathname !== eventPath) {
+      window.history.pushState(null, "", eventPath);
+    }
+  }, [eventId, eventPath, setOpenEventId]);
 
-  // Close modal
   const closeModal = useCallback(() => {
     setOpenEventId(null);
-    updateUrlHash(null);
-  }, [setOpenEventId, updateUrlHash]);
+    if (eventPath && window.location.pathname === eventPath) {
+      window.history.back();
+    }
+  }, [eventPath, setOpenEventId]);
 
-  // Check if this specific event should be open
-  const isModalOpen = openEventId === eventId;
-
-  return {
-    isModalOpen,
-    openModal,
-    closeModal,
-  };
+  return { isModalOpen: openEventId === eventId, openModal, closeModal };
 };
 
 interface UseEventModalManagerReturn {
@@ -77,53 +40,31 @@ interface UseEventModalManagerReturn {
   setOpenEventId: (id: EventId | null) => void;
 }
 
-/**
- * Hook for managing multiple event modals (for parent components)
- * Handles the shared state across multiple EventCard components
- *
- * @returns Object containing shared modal state and handlers
- */
+/** Shared open-modal state. Follows Back/Forward and upgrades legacy #event-{id} links. */
 export const useEventModalManager = (): UseEventModalManagerReturn => {
   const [openEventId, setOpenEventId] = useState<EventId | null>(null);
 
-  // Parse hash from URL on mount
   useEffect(() => {
-    if (typeof window === "undefined") return;
-
-    const hash = window.location.hash;
-    const match = hash.match(/^#event-(.+)$/);
-    if (match) {
-      const eventIdStr = match[1];
-      const parsedEventId = parseInt(eventIdStr);
-      if (!isNaN(parsedEventId)) {
-        setOpenEventId(parsedEventId); // Store as number
-      }
+    // Legacy share links (/events/{city}#event-{id}): open the modal and drop the hash.
+    const legacy = window.location.hash.match(/^#event-(\d+)$/);
+    if (legacy) {
+      setOpenEventId(Number(legacy[1]));
+      window.history.replaceState(
+        null,
+        "",
+        window.location.pathname + window.location.search
+      );
     }
+
+    const syncWithUrl = () => {
+      const id = parseEventSegment(
+        window.location.pathname.split("/").pop() ?? ""
+      );
+      setOpenEventId(id ? Number(id) : null);
+    };
+    window.addEventListener("popstate", syncWithUrl);
+    return () => window.removeEventListener("popstate", syncWithUrl);
   }, []);
 
-  // Listen for hash changes
-  useEffect(() => {
-    const handleHashChange = () => {
-      const hash = window.location.hash;
-      const match = hash.match(/^#event-(.+)$/);
-      if (match) {
-        const eventIdStr = match[1];
-        const parsedEventId = parseInt(eventIdStr);
-        setOpenEventId(!isNaN(parsedEventId) ? parsedEventId : null); // Store as number
-      } else {
-        setOpenEventId(null);
-      }
-    };
-
-    window.addEventListener("hashchange", handleHashChange);
-
-    return () => {
-      window.removeEventListener("hashchange", handleHashChange);
-    };
-  }, []);
-
-  return {
-    openEventId,
-    setOpenEventId,
-  };
+  return { openEventId, setOpenEventId };
 };
