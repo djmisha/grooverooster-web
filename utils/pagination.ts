@@ -42,3 +42,15 @@ export const parsePageSegment = (segment?: string | null): number | null => {
   if (!segment || !segment.startsWith("page-")) return null;
   return parsePageNumber(segment.slice("page-".length));
 };
+
+/** Events shown per list page (city, state and page-N). */
+export const EVENTS_PER_PAGE = 21;
+
+/**
+ * Number of list pages for an event count (at least 1).
+ *
+ * @param count - Upcoming event count
+ * @returns Total pages
+ */
+export const getTotalPages = (count: number): number =>
+  Math.max(1, Math.ceil(count / EVENTS_PER_PAGE));

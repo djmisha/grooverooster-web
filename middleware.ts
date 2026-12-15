@@ -7,6 +7,14 @@ import { createServerClient } from "@supabase/ssr";
  * Protects authenticated routes and redirects unauthenticated users to login
  */
 export async function middleware(request: NextRequest) {
+  // Location and event slugs are lowercase; 308 any mixed-case /events/* URL.
+  const { pathname } = request.nextUrl;
+  if (pathname.startsWith("/events/") && pathname !== pathname.toLowerCase()) {
+    const url = request.nextUrl.clone();
+    url.pathname = pathname.toLowerCase();
+    return NextResponse.redirect(url, 308);
+  }
+
   // Create a response object that we can modify
   let response = NextResponse.next({
     request: {

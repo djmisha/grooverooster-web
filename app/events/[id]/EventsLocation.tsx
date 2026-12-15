@@ -12,8 +12,9 @@ import EventsModule from "@/components/EventsModule/EventsModule";
 import StateLandingPage from "@/components/StateLandingPage/StateLandingPage";
 import { getSDHMEventsCached } from "@/utils/getEvents.server";
 import { getCanonicalUrl } from "@/utils/canonicalUrl";
-import { getEventsPageHref } from "@/utils/pagination";
+import { getEventsPageHref, getTotalPages } from "@/utils/pagination";
 import { headers } from "next/headers";
+import { notFound } from "next/navigation";
 import BreadcrumbStructuredData from "@/components/SEO/BreadcrumbStructuredData";
 
 interface EventsLocationProps {
@@ -145,7 +146,7 @@ export async function buildLocationMetadata(
     };
   }
 
-  return { title: "Location Not Found" };
+  notFound();
 }
 
 /**
@@ -168,9 +169,7 @@ export default async function EventsLocation({
     const stateInfo = getStateInfo(slug);
 
     if (!stateInfo) {
-      const { notFound } = await import("next/navigation");
       notFound();
-      return null; // TypeScript doesn't know notFound() never returns
     }
 
     const canonicalUrl = getCanonicalUrl(
@@ -208,6 +207,7 @@ export default async function EventsLocation({
 
     // If state has no cities, fetch events directly via EDM TRAIN API
     let events: any[] = [];
+    let eventsLoaded = false;
     try {
       const apiUrl = `http://${host}/api/events/${stateInfo.id}`;
       const response = await fetch(apiUrl, { cache: "no-store" });
@@ -215,6 +215,7 @@ export default async function EventsLocation({
       if (response.ok) {
         const data = await response.json();
         events = data.data || [];
+        eventsLoaded = true;
       } else {
         console.error(`API response error: ${response.status}`);
         events = [];
@@ -222,6 +223,15 @@ export default async function EventsLocation({
     } catch (error) {
       console.error("Error fetching events from local API for state:", error);
       events = [];
+    }
+
+    // Out-of-range page-N is a real 404, but only when the list actually loaded
+    // (an upstream outage must not turn valid pages into 404s).
+    if (
+      eventsLoaded &&
+      initialPage > getTotalPages(filterPastEventsClientSide(events).length)
+    ) {
+      notFound();
     }
 
     return (
@@ -256,22 +266,30 @@ export default async function EventsLocation({
   const locationData = getLocationData(slug);
 
   if (!locationData?.id) {
-    const { notFound } = await import("next/navigation");
     notFound();
-    return null; // TypeScript doesn't know notFound() never returns
   }
 
   // Call the SDHM API and process events
   let events: any[] = [];
+  let eventsLoaded = false;
   try {
     const locationId =
       typeof locationData.id === "string"
         ? parseInt(locationData.id)
         : locationData.id;
     events = await getSDHMEventsCached(locationId, locationData.city || "");
+    eventsLoaded = true;
   } catch (error) {
     console.error("Error fetching events from SDHM API:", error);
     events = [];
+  }
+
+  // Out-of-range page-N is a real 404 (page 1 always renders).
+  if (
+    eventsLoaded &&
+    initialPage > getTotalPages(filterPastEventsClientSide(events).length)
+  ) {
+    notFound();
   }
 
   const canonicalUrl = getCanonicalUrl(

@@ -10,6 +10,9 @@ const nextConfig = {
     ],
   },
   reactStrictMode: true,
+  // Put <title>, description, canonical and robots in the initial <head> for
+  // every user agent (fully disables streaming metadata; Next >= 15.2).
+  htmlLimitedBots: /.*/,
   // Note: exportPathMap is not supported with App Router
   // If you need to exclude routes from static export, use route.js with { dynamic: 'force-static' }
 
