@@ -6,9 +6,8 @@ import {
   makeArtists,
   makeGenres,
   cityOrState,
-  makePageTitle,
+  buildEventsSeo,
   makePageHeadline,
-  makePageDescription,
   ToSlugArtist,
   filterSurpriseGuest,
   makeSeries,
@@ -19,6 +18,7 @@ import {
   makeFestivalsWithCounts,
   makeSeriesWithCounts,
 } from "@/utils/utilities";
+import locations from "@/utils/locations.json";
 import { Event, Artist } from "@/types";
 
 // ---------------------------------------------------------------------------
@@ -188,32 +188,59 @@ describe("cityOrState", () => {
 });
 
 // ---------------------------------------------------------------------------
-// makePageTitle / makePageHeadline / makePageDescription
+// buildEventsSeo / makePageHeadline
 // ---------------------------------------------------------------------------
 
-describe("makePageTitle", () => {
-  it("includes city and state in the title", () => {
-    const title = makePageTitle("San Diego", "CA");
-    expect(title).toContain("San Diego, CA");
+describe("buildEventsSeo", () => {
+  it("renders San Diego page 1 with rounded count", () => {
+    const { title, description } = buildEventsSeo({
+      city: "San Diego",
+      state: "California",
+      eventCount: 126,
+    });
+    expect(title).toBe("EDM, Pop, Rock & Country Events in San Diego");
+    expect(description).toBe(
+      "120+ upcoming EDM, house, pop, rock & country events in San Diego, California. Nightclub DJ sets, concerts, raves & shows. Find lineups & tickets."
+    );
   });
 
-  it("works with state only", () => {
-    const title = makePageTitle(undefined, "TX");
-    expect(title).toContain("TX");
-    expect(title).not.toContain("undefined");
+  it("omits the count when unknown or under 10", () => {
+    expect(
+      buildEventsSeo({ city: "Miami", state: "Florida" }).description
+    ).toMatch(/^Upcoming EDM, house/);
+    expect(
+      buildEventsSeo({ city: "Miami", state: "Florida", eventCount: 9 })
+        .description
+    ).toMatch(/^Upcoming EDM, house/);
+  });
+
+  it("uses the state name when there is no city", () => {
+    const { title, description } = buildEventsSeo({ state: "Texas" });
+    expect(title).toBe("EDM, Pop, Rock & Country Events in Texas");
+    expect(description).toContain("in Texas.");
+    expect(description).not.toContain("undefined");
+  });
+
+  it("never exceeds 60 / 155 chars for any location in locations.json, any page", () => {
+    for (const loc of locations as { city?: string | null; state: string }[]) {
+      for (const page of [1, 2, 24, 99999]) {
+        const { title, description } = buildEventsSeo({
+          city: loc.city ?? undefined,
+          state: loc.state,
+          eventCount: 99999,
+          page,
+        });
+        expect(title.length).toBeLessThanOrEqual(60);
+        expect(description.length).toBeLessThanOrEqual(155);
+        expect(title.startsWith("EDM")).toBe(true);
+      }
+    }
   });
 });
 
 describe("makePageHeadline", () => {
   it("includes location in headline", () => {
     expect(makePageHeadline("Miami", "FL")).toContain("Miami, FL");
-  });
-});
-
-describe("makePageDescription", () => {
-  it("includes location in description", () => {
-    const desc = makePageDescription("Chicago", "IL");
-    expect(desc).toContain("Chicago, IL");
   });
 });
 

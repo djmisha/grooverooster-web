@@ -6,7 +6,8 @@ import {
   getStateInfo,
   toSlug,
 } from "@/utils/getLocations";
-import { makePageTitle, makePageDescription } from "@/utils/utilities";
+import { buildEventsSeo } from "@/utils/utilities";
+import { filterPastEventsClientSide } from "@/utils/dateFilterHelpers";
 import EventsModule from "@/components/EventsModule/EventsModule";
 import StateLandingPage from "@/components/StateLandingPage/StateLandingPage";
 import { getSDHMEventsCached } from "@/utils/getEvents.server";
@@ -22,6 +23,31 @@ interface EventsLocationProps {
 }
 
 /**
+ * Counts upcoming events for metadata copy.
+ *
+ * Reuses the same cached fetch as the page body, so the count costs no extra
+ * upstream request. Returns undefined when the fetch fails so the metadata
+ * falls back to copy without a count.
+ *
+ * @param locationId - Location id from `locations.json`
+ * @param city - City name used by the SDHM API
+ * @returns Number of upcoming events, or undefined when unavailable
+ */
+async function getUpcomingEventCount(
+  locationId: string | number,
+  city?: string
+): Promise<number | undefined> {
+  try {
+    const id =
+      typeof locationId === "string" ? parseInt(locationId) : locationId;
+    const events = await getSDHMEventsCached(id, city || "");
+    return filterPastEventsClientSide(events).length;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
  * Builds the metadata for a location events page.
  *
  * Paginated pages are self-canonicalized so crawlers can index every page
@@ -31,19 +57,22 @@ interface EventsLocationProps {
  * @param page - The one-based page number
  * @returns Metadata for the requested location page
  */
-export function buildLocationMetadata(slug: string, page: number): Metadata {
+export async function buildLocationMetadata(
+  slug: string,
+  page: number
+): Promise<Metadata> {
   if (isStateLandingPage(slug)) {
     const stateInfo = getStateInfo(slug);
     if (stateInfo) {
-      const title = makePageTitle(undefined, stateInfo.name);
-      const description = makePageDescription(undefined, stateInfo.name);
+      // State landing pages are not fetched here; omit the event count.
+      const { title, description } = buildEventsSeo({ state: stateInfo.name });
       // State landing pages that list cities are never paginated.
       const canonicalPage = stateInfo.hasCities ? 1 : page;
       const canonicalUrl = getCanonicalUrl(
         getEventsPageHref(stateInfo.slug, canonicalPage)
       );
       return {
-        title,
+        title: { absolute: title },
         description,
         alternates: { canonical: canonicalUrl },
         openGraph: {
@@ -73,13 +102,20 @@ export function buildLocationMetadata(slug: string, page: number): Metadata {
   const locationData = getLocationData(slug);
   if (locationData?.id) {
     const { city, state } = locationData;
-    const title = makePageTitle(city ?? undefined, state);
-    const description = makePageDescription(city ?? undefined, state);
+    const eventCount = await getUpcomingEventCount(
+      locationData.id,
+      city ?? undefined
+    );
+    const { title, description } = buildEventsSeo({
+      city: city ?? undefined,
+      state,
+      eventCount,
+    });
     const canonicalUrl = getCanonicalUrl(
       getEventsPageHref(locationData.slug, page)
     );
     return {
-      title,
+      title: { absolute: title },
       description,
       alternates: { canonical: canonicalUrl },
       openGraph: {

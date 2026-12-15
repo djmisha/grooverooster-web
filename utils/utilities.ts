@@ -79,16 +79,6 @@ export const cityOrState = (
   return string;
 };
 
-export const makePageTitle = (
-  city: string | undefined,
-  state: string
-): string => {
-  return `EDM & House Music Events in ${cityOrState(
-    city,
-    state
-  )} - DJ Shows, Raves & Concerts`;
-};
-
 export const makePageHeadline = (
   city: string | undefined,
   state: string
@@ -96,15 +86,67 @@ export const makePageHeadline = (
   return `Music Events in ${cityOrState(city, state)}`;
 };
 
-export const makePageDescription = (
-  city: string | undefined,
-  state: string
-): string => {
-  const title = `Find electronic dance music (EDM) events in ${cityOrState(
-    city,
-    state
-  )}! From nightclub DJ sets to EDM concerts - experience live music at raves, parties and clubs near you.`;
-  return title;
+export const MAX_TITLE_LENGTH = 60;
+export const MAX_DESCRIPTION_LENGTH = 155;
+
+interface EventsSeoInput {
+  city?: string;
+  state: string;
+  /** Upcoming event count; omit when unknown. */
+  eventCount?: number;
+  /** One-based page number; defaults to 1. */
+  page?: number;
+}
+
+const firstThatFits = (candidates: string[], max: number): string =>
+  candidates.find((candidate) => candidate.length <= max) ??
+  candidates[candidates.length - 1];
+
+/**
+ * Builds the <title> and meta description for a location events page.
+ *
+ * One template serves every city and state. "EDM" stays first to protect
+ * existing rankings while the copy reflects the all-music event lineup.
+ * Candidates are ordered from most to least descriptive and the first that
+ * fits the search-result limit wins, so long place names stay within bounds.
+ *
+ * @param input - Location, optional upcoming event count, and page number
+ * @returns Title and description kept within SEO length limits
+ */
+export const buildEventsSeo = ({
+  city,
+  state,
+  eventCount,
+  page = 1,
+}: EventsSeoInput): { title: string; description: string } => {
+  const place = city ?? state;
+  const fullPlace = cityOrState(city, state);
+
+  const titleSuffix = page > 1 ? ` - Page ${page}` : "";
+  const title = firstThatFits(
+    [
+      `EDM, Pop, Rock & Country Events in ${place}${titleSuffix}`,
+      `EDM & Live Music Events in ${place}${titleSuffix}`,
+      `EDM Events in ${place}${titleSuffix}`,
+    ],
+    MAX_TITLE_LENGTH
+  );
+
+  const lead =
+    eventCount !== undefined && eventCount >= 10
+      ? `${Math.floor(eventCount / 10) * 10}+ upcoming`
+      : "Upcoming";
+  const descriptionSuffix = page > 1 ? ` Page ${page}.` : "";
+  const description = firstThatFits(
+    [
+      `${lead} EDM, house, pop, rock & country events in ${fullPlace}. Nightclub DJ sets, concerts, raves & shows. Find lineups & tickets.${descriptionSuffix}`,
+      `${lead} EDM, house, pop, rock & country events in ${fullPlace}. DJ sets, concerts, raves & shows.${descriptionSuffix}`,
+      `EDM, pop, rock & country events in ${fullPlace}.${descriptionSuffix}`,
+    ],
+    MAX_DESCRIPTION_LENGTH
+  );
+
+  return { title, description };
 };
 
 export const urlBigData = (lat: number, long: number): string => {
