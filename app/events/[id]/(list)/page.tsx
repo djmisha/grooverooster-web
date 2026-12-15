@@ -1,6 +1,6 @@
 import { Metadata } from "next";
 import { permanentRedirect } from "next/navigation";
-import EventsLocation, { buildLocationMetadata } from "./EventsLocation";
+import EventsLocation, { buildLocationMetadata } from "../EventsLocation";
 import { getEventsPageHref, parsePageNumber } from "@/utils/pagination";
 
 interface LocationPageProps {
