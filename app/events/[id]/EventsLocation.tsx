@@ -64,10 +64,13 @@ export async function buildLocationMetadata(
   if (isStateLandingPage(slug)) {
     const stateInfo = getStateInfo(slug);
     if (stateInfo) {
-      // State landing pages are not fetched here; omit the event count.
-      const { title, description } = buildEventsSeo({ state: stateInfo.name });
       // State landing pages that list cities are never paginated.
       const canonicalPage = stateInfo.hasCities ? 1 : page;
+      // State landing pages are not fetched here; omit the event count.
+      const { title, description } = buildEventsSeo({
+        state: stateInfo.name,
+        page: canonicalPage,
+      });
       const canonicalUrl = getCanonicalUrl(
         getEventsPageHref(stateInfo.slug, canonicalPage)
       );
@@ -110,6 +113,7 @@ export async function buildLocationMetadata(
       city: city ?? undefined,
       state,
       eventCount,
+      page,
     });
     const canonicalUrl = getCanonicalUrl(
       getEventsPageHref(locationData.slug, page)
