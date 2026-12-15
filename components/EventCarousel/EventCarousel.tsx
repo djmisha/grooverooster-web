@@ -12,12 +12,14 @@ import useEmblaCarousel from "embla-carousel-react";
 import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
 import EventCard from "@/components/EventCard/EventCard";
 import { Event, EventId } from "@/types";
+import type { Placement } from "@/utils/affiliateTracking";
 
 interface EventCarouselProps {
   events: Event[];
   openEventId: EventId | null;
   setOpenEventId: (id: EventId | null) => void;
   allEvents: Event[];
+  placement: Placement;
   showStructuredData?: boolean;
   ariaLabel: string;
 }
@@ -36,6 +38,7 @@ const EventCarousel = ({
   openEventId,
   setOpenEventId,
   allEvents,
+  placement,
   showStructuredData = true,
   ariaLabel,
 }: EventCarouselProps) => {
@@ -142,6 +145,8 @@ const EventCarousel = ({
                 setOpenEventId={setOpenEventId}
                 allEvents={allEvents}
                 showStructuredData={showStructuredData}
+                placement={placement}
+                listPosition={index + 1}
               />
             </div>
           ))}

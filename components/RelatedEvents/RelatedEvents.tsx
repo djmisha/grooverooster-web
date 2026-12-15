@@ -118,7 +118,16 @@ const RelatedEvents = ({ currentEvent, allEvents }: RelatedEventsProps) => {
       {selectedEvent && (
         <Modal
           component={() => (
-            <EventDetails event={selectedEvent} allEvents={allEvents} />
+            <EventDetails
+              event={selectedEvent}
+              allEvents={allEvents}
+              placement="related_events"
+              listPosition={
+                relatedEvents.findIndex(
+                  (related) => String(related.id) === String(selectedEvent.id)
+                ) + 1
+              }
+            />
           )}
           onClose={handleModalClose}
         />

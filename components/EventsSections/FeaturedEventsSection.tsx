@@ -1,5 +1,6 @@
 import { Event, EventId } from "@/types";
 import EventCarousel from "@/components/EventCarousel/EventCarousel";
+import type { Placement } from "@/utils/affiliateTracking";
 
 interface FeaturedEventsSectionProps {
   id: string;
@@ -8,6 +9,7 @@ interface FeaturedEventsSectionProps {
   openEventId: EventId | null;
   setOpenEventId: (id: EventId | null) => void;
   allEvents: Event[];
+  placement: Placement;
   showStructuredData?: boolean;
   ctaLabel?: string;
   onCtaClick?: () => void;
@@ -26,6 +28,7 @@ const FeaturedEventsSection = ({
   openEventId,
   setOpenEventId,
   allEvents,
+  placement,
   showStructuredData = true,
   ctaLabel,
   onCtaClick,
@@ -58,6 +61,7 @@ const FeaturedEventsSection = ({
         openEventId={openEventId}
         setOpenEventId={setOpenEventId}
         allEvents={allEvents}
+        placement={placement}
         showStructuredData={showStructuredData}
         ariaLabel={title}
       />

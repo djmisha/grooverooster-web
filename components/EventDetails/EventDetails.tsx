@@ -13,20 +13,28 @@ import {
   FaExternalLinkAlt,
   FaRegClock,
 } from "react-icons/fa";
-import Button from "@/components/Button/Button";
+import TicketButton from "@/components/TicketButton/TicketButton";
 import { Event } from "@/types";
 import { getFirstArtistImageId } from "@/utils/artistImageLookup";
 import RelatedEvents from "@/components/RelatedEvents/RelatedEvents";
+import { buildTicketTracking, type Placement } from "@/utils/affiliateTracking";
 
 interface EventDetailsProps {
   event: Event;
   allEvents?: Event[];
+  placement?: Placement;
+  listPosition?: number;
 }
 
 /**
  * EventDetails component displays detailed information about an event in a modal
  */
-const EventDetails = ({ event, allEvents }: EventDetailsProps) => {
+const EventDetails = ({
+  event,
+  allEvents,
+  placement,
+  listPosition,
+}: EventDetailsProps) => {
   const {
     date,
     artistlist,
@@ -175,17 +183,16 @@ const EventDetails = ({ event, allEvents }: EventDetailsProps) => {
         </div>
 
         <div className="mt-8">
-          <Button
+          <TicketButton
             href={ticketHref}
-            variant="primary"
-            target="_blank"
+            tracking={buildTicketTracking(event, placement, listPosition)}
             rel="noreferrer"
           >
             <span className="flex items-center gap-2">
               {buttonText}
               <FaExternalLinkAlt className="text-sm" />
             </span>
-          </Button>
+          </TicketButton>
         </div>
       </div>
 
