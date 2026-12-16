@@ -52,18 +52,22 @@ describe("CityIntro", () => {
     });
 
     expect(container.textContent).toContain(
-      "270+ upcoming events in San Diego from Dec 15, 2026 to Mar 1, 2027."
+      "There are 270+ upcoming events in San Diego from Dec 15, 2026 to Mar 1, 2027."
     );
     expect(container.textContent).toContain(
-      "Most listed genres: EDM and House."
+      "Most listed genres are EDM and House."
     );
     expect(container.textContent).toContain(
-      "Busiest venues: Petco Park (12 events)."
+      "The busiest venues are Petco Park (12 events)."
     );
     expect(container.textContent).toContain(
-      "Artists with the most San Diego dates: Kompany."
+      "The artists with the most San Diego dates are Kompany."
     );
-    expect(container.textContent).toContain("Nearby: Los Angeles (111 mi).");
+    expect(container.textContent).toContain(
+      "Events in nearby cities include Los Angeles (111 mi)."
+    );
+
+    expect(container.querySelectorAll("br")).toHaveLength(10);
 
     const hrefs = Array.from(container.querySelectorAll("a")).map((a) =>
       a.getAttribute("href")
@@ -95,7 +99,9 @@ describe("CityIntro", () => {
     });
 
     expect(container.querySelectorAll("p")).toHaveLength(1);
-    expect(container.textContent).toBe("1 upcoming events in Honolulu.");
+    expect(container.textContent).toBe(
+      "There are 1 upcoming events in Honolulu."
+    );
     expect(container.querySelectorAll("h1,h2,h3,h4,h5,h6")).toHaveLength(0);
   });
 });
