@@ -53,24 +53,84 @@ describe("EventCard structured data", () => {
     );
   });
 
-  it("renders JSON-LD with the leaf canonical url for an indexable event", () => {
+  const renderEventData = (event: Event) => {
     act(() => {
       root.render(
         <EventCard
-          event={makeEvent()}
+          event={event}
           openEventId={null}
           setOpenEventId={jest.fn()}
         />
       );
     });
-
-    const scripts = container.querySelectorAll(
+    const script = container.querySelector(
       'script[type="application/ld+json"]'
     );
-    expect(scripts).toHaveLength(1);
-    const data = JSON.parse(scripts[0].textContent ?? "{}");
+    return script ? JSON.parse(script.textContent ?? "{}") : null;
+  };
+
+  it("renders JSON-LD with the leaf canonical url for an indexable event", () => {
+    const data = renderEventData(makeEvent());
     expect(data.url).toBe(
       "https://www.grooverooster.com/events/san-diego/calvin-harris-live-petco-park-dec-20-2026-1003289205"
     );
+  });
+
+  it("omits endDate, organizer and offer extras when the data is absent", () => {
+    const data = renderEventData(makeEvent());
+    expect(data.endDate).toBeUndefined();
+    expect(data.organizer).toBeUndefined();
+    expect(data.offers.price).toBeUndefined();
+    expect(data.offers.priceCurrency).toBeUndefined();
+    expect(data.offers.availability).toBeUndefined();
+    expect(data.offers.validFrom).toBeUndefined();
+    expect(data.offers.url).toBe("https://www.ticketmaster.com/event");
+  });
+
+  it("emits real Ticketmaster values when present", () => {
+    const data = renderEventData(
+      makeEvent({
+        price_min: 35,
+        price_currency: "usd",
+        ticket_status: "onsale",
+        onsale_start: "2026-11-01T10:00:00Z",
+        organizer_name: "Goldenvoice",
+        end_date: "2026-12-21",
+        endtime: "23:00:00",
+      })
+    );
+    expect(data.endDate).toBe("2026-12-21T23:00:00");
+    expect(data.organizer).toEqual({
+      "@type": "Organization",
+      name: "Goldenvoice",
+    });
+    expect(data.offers.price).toBe(35);
+    expect(data.offers.priceCurrency).toBe("USD");
+    expect(data.offers.availability).toBe("https://schema.org/InStock");
+    expect(data.offers.validFrom).toBe("2026-11-01T10:00:00Z");
+  });
+
+  it("does not emit availability for offsale events", () => {
+    const data = renderEventData(
+      makeEvent({ ticket_status: "offsale", organizer_name: "  " })
+    );
+    expect(data.offers.availability).toBeUndefined();
+    expect(data.organizer).toBeUndefined();
+  });
+
+  it("does not emit priceCurrency without a price", () => {
+    const data = renderEventData(
+      makeEvent({ price_currency: "usd", ticket_status: "onsale" })
+    );
+    expect(data.offers.price).toBeUndefined();
+    expect(data.offers.priceCurrency).toBeUndefined();
+    expect(data.offers.availability).toBe("https://schema.org/InStock");
+  });
+
+  it("rolls an overnight endtime to the next day", () => {
+    const data = renderEventData(
+      makeEvent({ starttime: "23:00:00", endtime: "06:00:00" })
+    );
+    expect(data.endDate).toBe("2026-12-21T06:00:00");
   });
 });

@@ -68,6 +68,12 @@ export interface Event {
   othergenreind?: boolean;
   starttime?: string;
   endtime?: string;
+  end_date?: string | null;
+  price_min?: number | string | null;
+  price_currency?: string | null;
+  ticket_status?: string | null;
+  onsale_start?: string | null;
+  organizer_name?: string | null;
   createddate?: string;
   genres?: Genre[];
   primary_genre?: Genre;
