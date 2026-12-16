@@ -3,7 +3,7 @@
 import type { MouseEvent, ReactNode } from "react";
 import Button from "@/components/Button/Button";
 import {
-  trackAffiliateClick,
+  trackTicketClick,
   withPlacement,
   type TicketTracking,
 } from "@/utils/affiliateTracking";
@@ -28,7 +28,7 @@ const TicketButton = ({
   ariaLabel,
   children,
 }: TicketButtonProps) => {
-  const report = () => trackAffiliateClick(tracking, href);
+  const report = () => trackTicketClick(tracking, href);
 
   return (
     <Button

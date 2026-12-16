@@ -88,3 +88,41 @@ export const trackAffiliateClick = (
     transport_type: "beacon",
   });
 };
+
+/**
+ * Sends the GA4 outbound_click event for links that are not impact tracking
+ * links: EDM Train, an unwrapped gofevo.com link, any other direct URL. These
+ * never earn commission and must not be counted as affiliate_click.
+ */
+export const trackOutboundClick = (
+  tracking: TicketTracking,
+  href: string | undefined
+): void => {
+  if (typeof window === "undefined" || typeof window.gtag !== "function") {
+    return;
+  }
+  if (!href) return;
+  let outboundDomain: string;
+  try {
+    outboundDomain = new URL(href).hostname;
+  } catch {
+    return;
+  }
+  window.gtag("event", "outbound_click", {
+    ...tracking,
+    outbound_domain: outboundDomain,
+    transport_type: "beacon",
+  });
+};
+
+/** Impact links report affiliate_click; every other link reports outbound_click. */
+export const trackTicketClick = (
+  tracking: TicketTracking,
+  href: string | undefined
+): void => {
+  if (isImpactLink(href)) {
+    trackAffiliateClick(tracking, href);
+  } else {
+    trackOutboundClick(tracking, href);
+  }
+};

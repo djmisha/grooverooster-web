@@ -2,6 +2,8 @@ import {
   buildTicketTracking,
   isImpactLink,
   trackAffiliateClick,
+  trackOutboundClick,
+  trackTicketClick,
   withPlacement,
 } from "@/utils/affiliateTracking";
 import { Event } from "@/types";
@@ -102,5 +104,55 @@ describe("trackAffiliateClick", () => {
     expect(gtag).not.toHaveBeenCalled();
     delete window.gtag;
     expect(() => trackAffiliateClick(tracking, IMPACT)).not.toThrow();
+  });
+});
+
+describe("trackOutboundClick and trackTicketClick", () => {
+  afterEach(() => {
+    delete window.gtag;
+  });
+
+  it("sends outbound_click with the destination domain for EDM Train", () => {
+    const gtag = jest.fn();
+    window.gtag = gtag;
+    const tracking = buildTicketTracking(
+      makeEvent({ source: "edmtrain" }),
+      "event_page",
+      1
+    );
+    trackOutboundClick(
+      tracking,
+      "https://edmtrain.com/san-diego-ca/some-show-123?utm_source=90&utm_medium=api"
+    );
+    expect(gtag).toHaveBeenCalledWith("event", "outbound_click", {
+      ...tracking,
+      outbound_domain: "edmtrain.com",
+      transport_type: "beacon",
+    });
+  });
+
+  it("routes impact links to affiliate_click and other links to outbound_click", () => {
+    const gtag = jest.fn();
+    window.gtag = gtag;
+    const tracking = buildTicketTracking(makeEvent(), "main_list", 2);
+    trackTicketClick(tracking, IMPACT);
+    trackTicketClick(tracking, "https://www.gofevo.com/event/1");
+    expect(gtag.mock.calls.map((call) => call[1])).toEqual([
+      "affiliate_click",
+      "outbound_click",
+    ]);
+  });
+
+  it("ignores missing or malformed hrefs and a missing gtag", () => {
+    const gtag = jest.fn();
+    window.gtag = gtag;
+    const tracking = buildTicketTracking(makeEvent(), "main_list", 2);
+    trackOutboundClick(tracking, undefined);
+    trackOutboundClick(tracking, "not a url");
+    expect(gtag).not.toHaveBeenCalled();
+    delete window.gtag;
+    expect(() =>
+      trackOutboundClick(tracking, "https://edmtrain.com/x")
+    ).not.toThrow();
   });
 });
