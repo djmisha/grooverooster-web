@@ -41,7 +41,7 @@ export default function CityIntro({
   return (
     <section
       aria-label={`About live music in ${city}`}
-      className="max-w-3xl px-3 pb-4 text-left text-sm leading-relaxed text-gray-600 dark:text-gray-300 md:text-base"
+      className="max-w-3xl space-y-4 px-3 pb-4 text-left text-sm leading-relaxed text-gray-600 dark:text-gray-300 md:text-base"
     >
       <p>
         There are {roundedCount(eventCount)} upcoming events in {city}
@@ -49,60 +49,51 @@ export default function CityIntro({
           ? ` from ${fmt(firstDate)} to ${fmt(lastDate)}`
           : ""}
         .
-        {genres.length > 0 && (
-          <>
-            <br />
-            Most listed genres are {joinList(genres)}.
-          </>
-        )}
-        {topVenues.length > 0 && (
-          <>
-            <br />
-            The busiest venues are{" "}
-            {joinList(topVenues.map((v) => `${v.name} (${v.count} events)`))}.
-          </>
-        )}
-        {nextBigDates.length > 0 && (
-          <>
-            <br />
-            Next big dates include{" "}
-            {nextBigDates.map((d, i) => (
-              <span key={d.href}>
-                {i > 0 && "; "}
-                <Link href={d.href}>{d.title}</Link>, {fmtShort(d.date)}
-                {d.venue && ` at ${d.venue}`}
-              </span>
-            ))}
-            .
-          </>
-        )}
-        {topArtists.length > 0 && (
-          <>
-            <br />
-            The artists with the most {city} dates are{" "}
-            {topArtists.map((a, i) => (
-              <span key={a.href}>
-                {i > 0 && ", "}
-                <Link href={a.href}>{a.name}</Link>
-              </span>
-            ))}
-            .
-          </>
-        )}
-        {nearbyCities.length > 0 && (
-          <>
-            <br />
-            Events in nearby cities include{" "}
-            {nearbyCities.map((c, i) => (
-              <span key={c.href}>
-                {i > 0 && ", "}
-                <Link href={c.href}>{c.name}</Link> ({c.miles} mi)
-              </span>
-            ))}
-            .
-          </>
-        )}
       </p>
+      {genres.length > 0 && <p>Most listed genres are {joinList(genres)}.</p>}
+      {topVenues.length > 0 && (
+        <p>
+          The busiest venues are{" "}
+          {joinList(topVenues.map((v) => `${v.name} (${v.count} events)`))}.
+        </p>
+      )}
+      {nextBigDates.length > 0 && (
+        <p>
+          Next big dates include{" "}
+          {nextBigDates.map((d, i) => (
+            <span key={d.href}>
+              {i > 0 && "; "}
+              <Link href={d.href}>{d.title}</Link>, {fmtShort(d.date)}
+              {d.venue && ` at ${d.venue}`}
+            </span>
+          ))}
+          .
+        </p>
+      )}
+      {topArtists.length > 0 && (
+        <p>
+          The artists with the most {city} dates are{" "}
+          {topArtists.map((a, i) => (
+            <span key={a.href}>
+              {i > 0 && ", "}
+              <Link href={a.href}>{a.name}</Link>
+            </span>
+          ))}
+          .
+        </p>
+      )}
+      {nearbyCities.length > 0 && (
+        <p>
+          Events in nearby cities include{" "}
+          {nearbyCities.map((c, i) => (
+            <span key={c.href}>
+              {i > 0 && ", "}
+              <Link href={c.href}>{c.name}</Link> ({c.miles} mi)
+            </span>
+          ))}
+          .
+        </p>
+      )}
     </section>
   );
 }
