@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useAppContext } from "@/features/AppContext";
-import { User as UserIcon } from "lucide-react";
+import Icon from "@/components/Icon/Icon";
 
 const UserGreeting = () => {
   const { profile } = useAppContext();
@@ -34,7 +34,10 @@ const UserGreeting = () => {
         className="flex h-full flex-col justify-center items-center font-medium text-xs uppercase no-underline text-gray-700 dark:text-gray-300"
       >
         {iconType === "default" ? (
-          <UserIcon
+          <Icon
+            lib="lucide"
+            name="lucide-user"
+            lucideClass="lucide lucide-user"
             size={24}
             className="mt-1 text-gray-700 dark:text-gray-300"
           />
@@ -47,7 +50,10 @@ const UserGreeting = () => {
             className="mt-2 rounded-full"
           />
         ) : (
-          <UserIcon
+          <Icon
+            lib="lucide"
+            name="lucide-user"
+            lucideClass="lucide lucide-user"
             size={24}
             className="mt-2 text-gray-700 dark:text-gray-300"
           />

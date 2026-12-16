@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { Menu } from "lucide-react";
+import Icon from "@/components/Icon/Icon";
 import * as React from "react";
 
 interface DashboardHamburgerProps {
@@ -21,7 +21,12 @@ export function DashboardHamburger({ children }: DashboardHamburgerProps) {
             size="icon"
             className="lg:hidden fixed top-6 left-4 z-[70]"
           >
-            <Menu className="h-5 w-5" />
+            <Icon
+              lib="lucide"
+              name="lucide-menu"
+              lucideClass="lucide lucide-menu"
+              className="h-5 w-5"
+            />
             <span className="sr-only">Toggle navigation menu</span>
           </Button>
         </SheetTrigger>

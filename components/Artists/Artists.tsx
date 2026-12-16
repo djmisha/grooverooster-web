@@ -1,6 +1,6 @@
 import React, { ReactNode } from "react";
 import Link from "next/link";
-import { FiLink } from "react-icons/fi";
+import Icon from "@/components/Icon/Icon";
 import { getArtistSlug } from "@/utils/artistImageLookup";
 
 interface Artist {
@@ -45,7 +45,11 @@ const Artists = ({ data, showLinks = false }: ArtistsProps) => {
           style={{ color }}
         >
           {artist.name}
-          <FiLink className="w-3.5 h-3.5 text-gray-400 dark:text-gray-500" />
+          <Icon
+            lib="fa"
+            name="fi-link"
+            className="w-3.5 h-3.5 text-gray-400 dark:text-gray-500"
+          />
         </Link>
       </div>
     ) : (

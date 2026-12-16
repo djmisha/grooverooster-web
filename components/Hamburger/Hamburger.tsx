@@ -6,14 +6,7 @@ import { toSlug } from "@/utils/getLocations";
 import MenuOverlay from "@/components/ui/MenuOverlay";
 import MenuTrigger from "@/components/ui/MenuTrigger";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import {
-  Home,
-  Music,
-  Building2,
-  Map,
-  LogIn,
-  LayoutDashboard,
-} from "lucide-react";
+import Icon from "@/components/Icon/Icon";
 
 interface LocationLinkProps {
   city?: string;
@@ -57,7 +50,12 @@ const Hamburger = () => {
           onClick={handleClose}
           className="flex items-center gap-3 px-4 py-4 text-xl border-b border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-indigo-600/10 dark:hover:bg-indigo-400/10 transition-colors duration-200"
         >
-          <Home size={24} />
+          <Icon
+            lib="lucide"
+            name="lucide-home"
+            lucideClass="lucide lucide-home"
+            size={24}
+          />
           <span>Home</span>
         </Link>
         <Link
@@ -65,7 +63,12 @@ const Hamburger = () => {
           onClick={handleClose}
           className="flex items-center gap-3 px-4 py-4 text-xl border-b border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-indigo-600/10 dark:hover:bg-indigo-400/10 transition-colors duration-200"
         >
-          <Music size={24} />
+          <Icon
+            lib="lucide"
+            name="lucide-music"
+            lucideClass="lucide lucide-music"
+            size={24}
+          />
           <span>Top Artists</span>
         </Link>
         <Link
@@ -73,7 +76,12 @@ const Hamburger = () => {
           onClick={handleClose}
           className="flex items-center gap-3 px-4 py-4 text-xl border-b border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-indigo-600/10 dark:hover:bg-indigo-400/10 transition-colors duration-200"
         >
-          <Building2 size={24} />
+          <Icon
+            lib="lucide"
+            name="lucide-building-2"
+            lucideClass="lucide lucide-building-2"
+            size={24}
+          />
           <span>Events by City</span>
         </Link>
         <Link
@@ -81,7 +89,12 @@ const Hamburger = () => {
           onClick={handleClose}
           className="flex items-center gap-3 px-4 py-4 text-xl border-b border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-indigo-600/10 dark:hover:bg-indigo-400/10 transition-colors duration-200"
         >
-          <Map size={24} />
+          <Icon
+            lib="lucide"
+            name="lucide-map"
+            lucideClass="lucide lucide-map"
+            size={24}
+          />
           <span>Events by State</span>
         </Link>
         {context && context.isLoggedIn ? (
@@ -90,7 +103,12 @@ const Hamburger = () => {
             onClick={handleClose}
             className="flex items-center gap-3 px-4 py-4 text-xl border-b border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-indigo-600/10 dark:hover:bg-indigo-400/10 transition-colors duration-200"
           >
-            <LayoutDashboard size={24} />
+            <Icon
+              lib="lucide"
+              name="lucide-layout-dashboard"
+              lucideClass="lucide lucide-layout-dashboard"
+              size={24}
+            />
             <span>Dashboard</span>
           </Link>
         ) : (
@@ -99,7 +117,12 @@ const Hamburger = () => {
             onClick={handleClose}
             className="flex items-center gap-3 px-4 py-4 text-xl border-b border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-indigo-600/10 dark:hover:bg-indigo-400/10 transition-colors duration-200"
           >
-            <LogIn size={24} />
+            <Icon
+              lib="lucide"
+              name="lucide-log-in"
+              lucideClass="lucide lucide-log-in"
+              size={24}
+            />
             <span>Login / Sign Up</span>
           </Link>
         )}

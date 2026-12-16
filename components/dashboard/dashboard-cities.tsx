@@ -12,7 +12,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { MapPin, Plus, X, Star, GripVertical, Search } from "lucide-react";
+import Icon from "@/components/Icon/Icon";
 import { toast } from "sonner";
 import {
   DndContext,
@@ -73,7 +73,12 @@ function SortableLocationCard({
             {...listeners}
             className="cursor-grab active:cursor-grabbing touch-none"
           >
-            <GripVertical className="h-5 w-5 text-muted-foreground" />
+            <Icon
+              lib="lucide"
+              name="lucide-grip-vertical"
+              lucideClass="lucide lucide-grip-vertical"
+              className="h-5 w-5 text-muted-foreground"
+            />
           </div>
 
           <Link
@@ -81,7 +86,12 @@ function SortableLocationCard({
             className="flex items-center gap-3 flex-1 hover:opacity-80 transition-opacity"
           >
             <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 flex-shrink-0">
-              <MapPin className="h-6 w-6 text-primary" />
+              <Icon
+                lib="lucide"
+                name="lucide-map-pin"
+                lucideClass="lucide lucide-map-pin"
+                className="h-6 w-6 text-primary"
+              />
             </div>
 
             <div className="flex-1">
@@ -91,7 +101,12 @@ function SortableLocationCard({
                 </h3>
                 {location.isDefault && (
                   <Badge variant="secondary" className="text-xs">
-                    <Star className="h-3 w-3 mr-1" />
+                    <Icon
+                      lib="lucide"
+                      name="lucide-star"
+                      lucideClass="lucide lucide-star"
+                      className="h-3 w-3 mr-1"
+                    />
                     Default
                   </Badge>
                 )}
@@ -108,7 +123,12 @@ function SortableLocationCard({
                 onClick={() => onSetDefault(location.id)}
                 className="opacity-0 group-hover:opacity-100 transition-opacity"
               >
-                <Star className="h-4 w-4" />
+                <Icon
+                  lib="lucide"
+                  name="lucide-star"
+                  lucideClass="lucide lucide-star"
+                  className="h-4 w-4"
+                />
               </Button>
             )}
             <Button
@@ -117,7 +137,12 @@ function SortableLocationCard({
               onClick={() => onRemove(location.id)}
               className="opacity-0 group-hover:opacity-100 transition-opacity"
             >
-              <X className="h-4 w-4" />
+              <Icon
+                lib="lucide"
+                name="lucide-x"
+                lucideClass="lucide lucide-x"
+                className="h-4 w-4"
+              />
             </Button>
           </div>
         </CardContent>
@@ -327,7 +352,12 @@ export default function DashboardCities({
           </p>
         </div>
         <Button onClick={() => setShowSearch(!showSearch)}>
-          <Plus className="h-4 w-4 mr-2" />
+          <Icon
+            lib="lucide"
+            name="lucide-plus"
+            lucideClass="lucide lucide-plus"
+            className="h-4 w-4 mr-2"
+          />
           Add City
         </Button>
       </div>
@@ -343,7 +373,12 @@ export default function DashboardCities({
           </CardHeader>
           <CardContent>
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Icon
+                lib="lucide"
+                name="lucide-search"
+                lucideClass="lucide lucide-search"
+                className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+              />
               <Input
                 placeholder="Search cities or states..."
                 value={searchTerm}
@@ -360,7 +395,12 @@ export default function DashboardCities({
                     onClick={() => handleAddLocation(location)}
                   >
                     <div className="flex items-center gap-3">
-                      <MapPin className="h-5 w-5 text-muted-foreground" />
+                      <Icon
+                        lib="lucide"
+                        name="lucide-map-pin"
+                        lucideClass="lucide lucide-map-pin"
+                        className="h-5 w-5 text-muted-foreground"
+                      />
                       <div>
                         <p className="font-medium">
                           {location.city || location.state}
@@ -370,7 +410,12 @@ export default function DashboardCities({
                         </p>
                       </div>
                     </div>
-                    <Plus className="h-5 w-5" />
+                    <Icon
+                      lib="lucide"
+                      name="lucide-plus"
+                      lucideClass="lucide lucide-plus"
+                      className="h-5 w-5"
+                    />
                   </div>
                 ))}
               </div>
@@ -383,7 +428,12 @@ export default function DashboardCities({
       {locations.length === 0 ? (
         <Card>
           <CardContent className="flex flex-col items-center justify-center py-12">
-            <MapPin className="h-12 w-12 text-muted-foreground mb-4" />
+            <Icon
+              lib="lucide"
+              name="lucide-map-pin"
+              lucideClass="lucide lucide-map-pin"
+              className="h-12 w-12 text-muted-foreground mb-4"
+            />
             <h3 className="font-normal text-lg text-blue md:inline-block font-semibold text-lg mb-2 pt-0">
               No cities added yet
             </h3>
@@ -391,7 +441,12 @@ export default function DashboardCities({
               Add cities to track events in your favorite locations
             </p>
             <Button onClick={() => setShowSearch(true)}>
-              <Plus className="h-4 w-4 mr-2" />
+              <Icon
+                lib="lucide"
+                name="lucide-plus"
+                lucideClass="lucide lucide-plus"
+                className="h-4 w-4 mr-2"
+              />
               Add Your First City
             </Button>
           </CardContent>

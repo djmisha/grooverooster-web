@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { ExternalLink } from "lucide-react";
+import Icon from "@/components/Icon/Icon";
 
 /**
  * Footer component displays site navigation, data partners, and copyright information
@@ -67,7 +67,13 @@ const Footer = () => {
               className="text-gray-500 dark:text-gray-400 text-lg no-underline transition-colors hover:text-gray-800 dark:hover:text-gray-200 inline-flex items-center gap-1"
             >
               San Diego DJ
-              <ExternalLink className="w-3 h-3" aria-label="Opens in new tab" />
+              <Icon
+                lib="lucide"
+                name="lucide-external-link"
+                lucideClass="lucide lucide-external-link"
+                className="w-3 h-3"
+                aria-label="Opens in new tab"
+              />
             </Link>
             <Link
               href="https://edmtrain.com"
@@ -75,7 +81,13 @@ const Footer = () => {
               className="text-gray-500 dark:text-gray-400 text-lg no-underline transition-colors hover:text-gray-800 dark:hover:text-gray-200 inline-flex items-center gap-1"
             >
               EDM Train
-              <ExternalLink className="w-3 h-3" aria-label="Opens in new tab" />
+              <Icon
+                lib="lucide"
+                name="lucide-external-link"
+                lucideClass="lucide lucide-external-link"
+                className="w-3 h-3"
+                aria-label="Opens in new tab"
+              />
             </Link>
             <Link
               href="https://www.last.fm"
@@ -83,7 +95,13 @@ const Footer = () => {
               className="text-gray-500 dark:text-gray-400 text-lg no-underline transition-colors hover:text-gray-800 dark:hover:text-gray-200 inline-flex items-center gap-1"
             >
               Last Fm
-              <ExternalLink className="w-3 h-3" aria-label="Opens in new tab" />
+              <Icon
+                lib="lucide"
+                name="lucide-external-link"
+                lucideClass="lucide lucide-external-link"
+                className="w-3 h-3"
+                aria-label="Opens in new tab"
+              />
             </Link>
             <Link
               href="https://ticketmaster.evyy.net/c/5926009/264167/4272?u=https%3A%2F%2Fwww.ticketmaster.com&subId1=site&subId2=footer&sharedid=grooverooster"
@@ -91,7 +109,13 @@ const Footer = () => {
               className="text-gray-500 dark:text-gray-400 text-lg no-underline transition-colors hover:text-gray-800 dark:hover:text-gray-200 inline-flex items-center gap-1"
             >
               Ticketmaster
-              <ExternalLink className="w-3 h-3" aria-label="Opens in new tab" />
+              <Icon
+                lib="lucide"
+                name="lucide-external-link"
+                lucideClass="lucide lucide-external-link"
+                className="w-3 h-3"
+                aria-label="Opens in new tab"
+              />
             </Link>
           </div>
         </div>

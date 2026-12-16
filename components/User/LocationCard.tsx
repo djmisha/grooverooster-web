@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import { FaTimes } from "react-icons/fa";
+import Icon from "@/components/Icon/Icon";
 
 interface LocationCardProps {
   id: number;
@@ -58,7 +58,7 @@ const LocationCard: React.FC<LocationCardProps> = ({
           aria-label={`Remove ${city}, ${stateCode} from your locations`}
           title="Remove location"
         >
-          <FaTimes />
+          <Icon lib="fa" name="fa-times" />
         </button>
       </div>
     </div>

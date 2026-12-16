@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Music, Search, Plus, X, GripVertical } from "lucide-react";
+import Icon from "@/components/Icon/Icon";
 import { toast } from "sonner";
 import artistsData from "@/localArtistsDB.json";
 import ArtistImage from "@/components/Artists/ArtistImage";
@@ -70,7 +70,12 @@ function SortableArtistCard({
               {...listeners}
               className="cursor-grab active:cursor-grabbing touch-none flex-shrink-0"
             >
-              <GripVertical className="h-5 w-5 text-muted-foreground" />
+              <Icon
+                lib="lucide"
+                name="lucide-grip-vertical"
+                lucideClass="lucide lucide-grip-vertical"
+                className="h-5 w-5 text-muted-foreground"
+              />
             </div>
             <Link
               href={`/artist/${ToSlugArtist(artist.name)}`}
@@ -92,7 +97,12 @@ function SortableArtistCard({
               onClick={() => onRemove(artist.arrayIndex!)}
               className="opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0"
             >
-              <X className="h-4 w-4" />
+              <Icon
+                lib="lucide"
+                name="lucide-x"
+                lucideClass="lucide lucide-x"
+                className="h-4 w-4"
+              />
             </Button>
           </div>
         </CardHeader>
@@ -233,7 +243,12 @@ export default function DashboardArtists({
           </p>
         </div>
         <Button onClick={() => setShowSearch(!showSearch)}>
-          <Plus className="h-4 w-4 mr-2" />
+          <Icon
+            lib="lucide"
+            name="lucide-plus"
+            lucideClass="lucide lucide-plus"
+            className="h-4 w-4 mr-2"
+          />
           Add Artist
         </Button>
       </div>
@@ -249,7 +264,12 @@ export default function DashboardArtists({
           </CardHeader>
           <CardContent>
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Icon
+                lib="lucide"
+                name="lucide-search"
+                lucideClass="lucide lucide-search"
+                className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+              />
               <Input
                 placeholder="Search artists..."
                 value={searchTerm}
@@ -274,7 +294,12 @@ export default function DashboardArtists({
                         <p className="font-medium truncate">{artist.name}</p>
                       </div>
                     </div>
-                    <Plus className="h-5 w-5 flex-shrink-0" />
+                    <Icon
+                      lib="lucide"
+                      name="lucide-plus"
+                      lucideClass="lucide lucide-plus"
+                      className="h-5 w-5 flex-shrink-0"
+                    />
                   </div>
                 ))}
               </div>
@@ -287,7 +312,12 @@ export default function DashboardArtists({
       {favoriteArtists.length === 0 ? (
         <Card>
           <CardContent className="flex flex-col items-center justify-center py-12">
-            <Music className="h-12 w-12 text-muted-foreground mb-4" />
+            <Icon
+              lib="lucide"
+              name="lucide-music"
+              lucideClass="lucide lucide-music"
+              className="h-12 w-12 text-muted-foreground mb-4"
+            />
             <h3 className="font-normal text-lg text-blue md:inline-block font-semibold text-lg mb-2 pt-0">
               No artists added yet
             </h3>
@@ -295,7 +325,12 @@ export default function DashboardArtists({
               Add artists to track their shows and never miss a performance
             </p>
             <Button onClick={() => setShowSearch(true)}>
-              <Plus className="h-4 w-4 mr-2" />
+              <Icon
+                lib="lucide"
+                name="lucide-plus"
+                lucideClass="lucide lucide-plus"
+                className="h-4 w-4 mr-2"
+              />
               Add Your First Artist
             </Button>
           </CardContent>
