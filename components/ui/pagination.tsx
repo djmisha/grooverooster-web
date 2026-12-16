@@ -1,5 +1,5 @@
 import * as React from "react";
-import { ChevronLeft, ChevronRight, MoreHorizontal } from "lucide-react";
+import Icon from "@/components/Icon/Icon";
 
 import { cn } from "@/lib/utils";
 import { ButtonProps, buttonVariants } from "@/components/ui/button";
@@ -79,7 +79,12 @@ const PaginationPrevious = ({
     )}
     {...props}
   >
-    <ChevronLeft className="h-5 w-5" />
+    <Icon
+      lib="lucide"
+      name="lucide-chevron-left"
+      lucideClass="lucide lucide-chevron-left"
+      className="h-5 w-5"
+    />
     <span className="hidden sm:inline">Previous</span>
     <span className="sm:hidden">Prev</span>
   </PaginationLink>
@@ -101,7 +106,12 @@ const PaginationNext = ({
   >
     <span className="hidden sm:inline">Next</span>
     <span className="sm:hidden">Next</span>
-    <ChevronRight className="h-5 w-5" />
+    <Icon
+      lib="lucide"
+      name="lucide-chevron-right"
+      lucideClass="lucide lucide-chevron-right"
+      className="h-5 w-5"
+    />
   </PaginationLink>
 );
 PaginationNext.displayName = "PaginationNext";
@@ -118,7 +128,12 @@ const PaginationEllipsis = ({
     )}
     {...props}
   >
-    <MoreHorizontal className="h-5 w-5" />
+    <Icon
+      lib="lucide"
+      name="lucide-more-horizontal"
+      lucideClass="lucide lucide-more-horizontal"
+      className="h-5 w-5"
+    />
     <span className="sr-only">More pages</span>
   </span>
 );

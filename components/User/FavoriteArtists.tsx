@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useAppContext } from "@/features/AppContext";
 import artistsData from "@/localArtistsDB.json";
 import FavoriteArtistCard from "@/components/User/FavoriteArtistCard";
-import { FaArrowUp, FaArrowDown } from "react-icons/fa";
+import Icon from "@/components/Icon/Icon";
 
 interface Artist {
   id: string;
@@ -291,7 +291,7 @@ const FavoriteArtists = ({ userId }: FavoriteArtistsProps) => {
                   disabled={index === 0}
                   aria-label="Move artist up"
                 >
-                  <FaArrowUp />
+                  <Icon lib="fa" name="fa-arrow-up" />
                 </button>
                 <button
                   className="w-8 h-8 flex items-center justify-center rounded-full border border-gray-300 bg-gray-50 text-gray-600 cursor-pointer transition-all duration-200 mt-1 hover:bg-gray-200 hover:text-gray-900 focus:bg-gray-200 focus:text-gray-900 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-gray-50 disabled:hover:text-gray-600"
@@ -299,7 +299,7 @@ const FavoriteArtists = ({ userId }: FavoriteArtistsProps) => {
                   disabled={index === favoriteArtists.length - 1}
                   aria-label="Move artist down"
                 >
-                  <FaArrowDown />
+                  <Icon lib="fa" name="fa-arrow-down" />
                 </button>
               </div>
             )}

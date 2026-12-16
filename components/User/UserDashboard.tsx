@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback, useMemo } from "react";
-import { FaMapMarkerAlt, FaMusic, FaCog } from "react-icons/fa";
+import Icon from "@/components/Icon/Icon";
 import { useAppContext } from "@/features/AppContext";
 import FavoriteArtists from "@/components/User/FavoriteArtists";
 import ArtistSearch from "@/components/User/ArtistSearch";
@@ -343,7 +343,11 @@ export default function UserDashboard({
           }`}
           onClick={() => setActiveTab("location")}
         >
-          <FaMapMarkerAlt className="tabIcon w-6 h-6 mb-1 transition-all duration-300 ease md:w-5 md:h-5 max-[480px]:w-[18px] max-[480px]:h-[18px] max-[360px]:mb-0" />
+          <Icon
+            lib="fa"
+            name="fa-map-marker-alt"
+            className="tabIcon w-6 h-6 mb-1 transition-all duration-300 ease md:w-5 md:h-5 max-[480px]:w-[18px] max-[480px]:h-[18px] max-[360px]:mb-0"
+          />
           <span className="tabLabel font-medium whitespace-nowrap text-[11px] md:text-[10px] max-[480px]:text-[9px] max-[360px]:hidden">
             Locations
           </span>
@@ -356,7 +360,11 @@ export default function UserDashboard({
           }`}
           onClick={() => setActiveTab("artist")}
         >
-          <FaMusic className="tabIcon w-6 h-6 mb-1 transition-all duration-300 ease md:w-5 md:h-5 max-[480px]:w-[18px] max-[480px]:h-[18px] max-[360px]:mb-0" />
+          <Icon
+            lib="fa"
+            name="fa-music"
+            className="tabIcon w-6 h-6 mb-1 transition-all duration-300 ease md:w-5 md:h-5 max-[480px]:w-[18px] max-[480px]:h-[18px] max-[360px]:mb-0"
+          />
           <span className="tabLabel font-medium whitespace-nowrap text-[11px] md:text-[10px] max-[480px]:text-[9px] max-[360px]:hidden">
             Artists
           </span>
@@ -369,7 +377,11 @@ export default function UserDashboard({
           }`}
           onClick={() => setActiveTab("settings")}
         >
-          <FaCog className="tabIcon w-6 h-6 mb-1 transition-all duration-300 ease md:w-5 md:h-5 max-[480px]:w-[18px] max-[480px]:h-[18px] max-[360px]:mb-0" />
+          <Icon
+            lib="fa"
+            name="fa-cog"
+            className="tabIcon w-6 h-6 mb-1 transition-all duration-300 ease md:w-5 md:h-5 max-[480px]:w-[18px] max-[480px]:h-[18px] max-[360px]:mb-0"
+          />
           <span className="tabLabel font-medium whitespace-nowrap text-[11px] md:text-[10px] max-[480px]:text-[9px] max-[360px]:hidden">
             Settings
           </span>

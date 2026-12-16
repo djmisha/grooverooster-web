@@ -3,7 +3,7 @@
 import React from "react";
 import ArtistImage from "@/components/Artists/ArtistImage";
 import setDates from "@/utils/setDates";
-import { FaRegCalendar, FaRegBuilding } from "react-icons/fa";
+import Icon from "@/components/Icon/Icon";
 import { Event } from "@/types";
 import { getFirstArtistImageId } from "@/utils/artistImageLookup";
 
@@ -67,13 +67,21 @@ const RelatedEventCard = ({ event, onClick }: RelatedEventCardProps) => {
 
         {/* Date */}
         <div className="flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
-          <FaRegCalendar className="text-gray-400 dark:text-gray-500 text-[10px]" />
+          <Icon
+            lib="fa"
+            name="fa-reg-calendar"
+            className="text-gray-400 dark:text-gray-500 text-[10px]"
+          />
           <span>{dayMonth}</span>
         </div>
 
         {/* Venue */}
         <div className="flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
-          <FaRegBuilding className="text-gray-400 dark:text-gray-500 text-[10px]" />
+          <Icon
+            lib="fa"
+            name="fa-reg-building"
+            className="text-gray-400 dark:text-gray-500 text-[10px]"
+          />
           <span className="truncate">{venueName}</span>
         </div>
       </div>

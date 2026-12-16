@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { FaTicketAlt, FaMapMarkerAlt, FaTimes } from "react-icons/fa";
+import Icon from "@/components/Icon/Icon";
 import FavoriteArtistImage from "@/components/User/FavoriteArtistImage";
 import { ToSlugArtist } from "@/utils/utilities";
 
@@ -40,11 +40,19 @@ const FavoriteArtistCard = ({
           {showCounts && (
             <div className="flex gap-4 text-xs text-gray-600 dark:text-gray-400">
               <div className="flex items-center">
-                <FaTicketAlt className="mr-1.5 text-xs" />
+                <Icon
+                  lib="fa"
+                  name="fa-ticket-alt"
+                  className="mr-1.5 text-xs"
+                />
                 <span>{count} shows</span>
               </div>
               <div className="flex items-center">
-                <FaMapMarkerAlt className="mr-1.5 text-xs" />
+                <Icon
+                  lib="fa"
+                  name="fa-map-marker-alt"
+                  className="mr-1.5 text-xs"
+                />
                 <span>{locations} cities</span>
               </div>
             </div>
@@ -64,7 +72,7 @@ const FavoriteArtistCard = ({
             onClick={() => onRemove(arrayIndex)}
             aria-label="Remove artist"
           >
-            <FaTimes />
+            <Icon lib="fa" name="fa-times" />
           </button>
         )}
       </>

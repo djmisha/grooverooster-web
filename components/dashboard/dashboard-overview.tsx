@@ -7,7 +7,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { MapPin, Music, Calendar } from "lucide-react";
+import Icon from "@/components/Icon/Icon";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useAppContext } from "@/features/AppContext";
@@ -98,7 +98,12 @@ export default function DashboardOverview({
           <Card className="hover:bg-accent transition-colors cursor-pointer">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">My Cities</CardTitle>
-              <MapPin className="h-4 w-4 text-muted-foreground" />
+              <Icon
+                lib="lucide"
+                name="lucide-map-pin"
+                lucideClass="lucide lucide-map-pin"
+                className="h-4 w-4 text-muted-foreground"
+              />
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">{stats.citiesCount}</div>
@@ -113,7 +118,12 @@ export default function DashboardOverview({
           <Card className="hover:bg-accent transition-colors cursor-pointer">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">My Artists</CardTitle>
-              <Music className="h-4 w-4 text-muted-foreground" />
+              <Icon
+                lib="lucide"
+                name="lucide-music"
+                lucideClass="lucide lucide-music"
+                className="h-4 w-4 text-muted-foreground"
+              />
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">{stats.artistsCount}</div>
@@ -127,7 +137,12 @@ export default function DashboardOverview({
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Quick Stats</CardTitle>
-            <Calendar className="h-4 w-4 text-muted-foreground" />
+            <Icon
+              lib="lucide"
+              name="lucide-calendar"
+              lucideClass="lucide lucide-calendar"
+              className="h-4 w-4 text-muted-foreground"
+            />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">-</div>
@@ -150,7 +165,12 @@ export default function DashboardOverview({
               href="/dashboard/cities"
               className="flex items-center gap-3 rounded-lg p-3 hover:bg-accent transition-colors"
             >
-              <MapPin className="h-5 w-5" />
+              <Icon
+                lib="lucide"
+                name="lucide-map-pin"
+                lucideClass="lucide lucide-map-pin"
+                className="h-5 w-5"
+              />
               <div>
                 <p className="font-medium">Add Cities</p>
                 <p className="text-sm text-muted-foreground">
@@ -162,7 +182,12 @@ export default function DashboardOverview({
               href="/dashboard/artists"
               className="flex items-center gap-3 rounded-lg p-3 hover:bg-accent transition-colors"
             >
-              <Music className="h-5 w-5" />
+              <Icon
+                lib="lucide"
+                name="lucide-music"
+                lucideClass="lucide lucide-music"
+                className="h-5 w-5"
+              />
               <div>
                 <p className="font-medium">Follow Artists</p>
                 <p className="text-sm text-muted-foreground">
@@ -183,7 +208,12 @@ export default function DashboardOverview({
             <CardContent>
               <div className="flex items-center gap-3">
                 <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
-                  <MapPin className="h-6 w-6 text-primary" />
+                  <Icon
+                    lib="lucide"
+                    name="lucide-map-pin"
+                    lucideClass="lucide lucide-map-pin"
+                    className="h-6 w-6 text-primary"
+                  />
                 </div>
                 <div>
                   <p className="font-medium">

@@ -109,6 +109,40 @@ describe("buildCityIntro", () => {
     });
   });
 
+  describe("date range cap", () => {
+    beforeEach(() => {
+      jest.useFakeTimers().setSystemTime(new Date("2026-12-16T20:00:00Z"));
+    });
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    it("ignores events more than 365 days out for lastDate only", () => {
+      const intro = buildCityIntro(
+        [
+          makeEvent({ id: 1, date: "2026-12-16" }),
+          makeEvent({ id: 2, date: "2027-09-12" }),
+          makeEvent({ id: 3, date: "2027-12-16" }), // exactly today + 365: kept
+          makeEvent({ id: 4, date: "2027-12-31" }), // placeholder
+          makeEvent({ id: 5, date: "2037-12-13" }), // far future
+        ],
+        "san-francisco"
+      );
+      expect(intro.lastDate).toBe("2027-12-16");
+      expect(intro.firstDate).toBe("2026-12-16");
+      expect(intro.eventCount).toBe(5); // outliers still counted
+    });
+
+    it("hides the range when every event is beyond the cap", () => {
+      const intro = buildCityIntro(
+        [makeEvent({ id: 1, date: "2030-01-01" })],
+        "sacramento"
+      );
+      expect(intro.firstDate).toBe("2030-01-01");
+      expect(intro.lastDate).toBe(intro.firstDate);
+    });
+  });
+
   it("includes only indexable events in nextBigDates, at most 3", () => {
     const intro = buildCityIntro(
       [

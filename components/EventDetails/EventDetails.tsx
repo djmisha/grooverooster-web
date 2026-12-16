@@ -4,15 +4,7 @@ import ArtistImage from "@/components/Artists/ArtistImage";
 import setDates from "@/utils/setDates";
 import EventPills from "@/components/EventPills/EventPills";
 import { formatTimeRange } from "@/utils/formatEventTime";
-import {
-  FaRegCalendar,
-  FaRegBuilding,
-  FaMapMarkerAlt,
-  FaUsers,
-  FaVideo,
-  FaExternalLinkAlt,
-  FaRegClock,
-} from "react-icons/fa";
+import Icon from "@/components/Icon/Icon";
 import TicketButton from "@/components/TicketButton/TicketButton";
 import { Event } from "@/types";
 import { getFirstArtistImageId } from "@/utils/artistImageLookup";
@@ -129,14 +121,22 @@ const EventDetails = ({
           <div className="flex gap-2">
             {festivalInd && (
               <div className="flex items-center gap-1 text-gray-400 dark:text-gray-400 text-xs font-medium">
-                <FaUsers className="text-current text-xs" />
+                <Icon
+                  lib="fa"
+                  name="fa-users"
+                  className="text-current text-xs"
+                />
                 <span>Festival</span>
               </div>
             )}
 
             {livestreamInd && (
               <div className="flex items-center gap-1 text-gray-400 dark:text-gray-400 text-xs font-medium">
-                <FaVideo className="text-current text-xs" />
+                <Icon
+                  lib="fa"
+                  name="fa-video"
+                  className="text-current text-xs"
+                />
                 <span>Stream</span>
               </div>
             )}
@@ -147,12 +147,20 @@ const EventDetails = ({
       {/* Bottom Section - Date, Venue, Address, Tags, Button */}
       <div className="px-4 py-10 flex flex-col gap-4">
         <div className="text-sm leading-7 font-medium flex items-center gap-2 text-gray-600 dark:text-gray-400">
-          <FaRegCalendar className="text-gray-600 dark:text-gray-400" />
+          <Icon
+            lib="fa"
+            name="fa-reg-calendar"
+            className="text-gray-600 dark:text-gray-400"
+          />
           <div>
             {dayOfWeek}, {dayMonth}
             {eventTime && (
               <span className="ml-5">
-                <FaRegClock className="inline text-gray-600 dark:text-gray-400 mr-1" />
+                <Icon
+                  lib="fa"
+                  name="fa-reg-clock"
+                  className="inline text-gray-600 dark:text-gray-400 mr-1"
+                />
                 {eventTime}
               </span>
             )}
@@ -161,7 +169,11 @@ const EventDetails = ({
         </div>
 
         <div className="flex items-center gap-2 text-sm leading-4 text-gray-600 dark:text-gray-400 font-medium">
-          <FaRegBuilding className="text-gray-600 dark:text-gray-400" />
+          <Icon
+            lib="fa"
+            name="fa-reg-building"
+            className="text-gray-600 dark:text-gray-400"
+          />
           <span>{venueName}</span>
         </div>
 
@@ -172,9 +184,13 @@ const EventDetails = ({
             target="_blank"
             className="text-gray-600 dark:text-gray-400 flex items-center gap-2 no-underline hover:underline text-sm"
           >
-            <FaMapMarkerAlt className="text-gray-600 dark:text-gray-400" />
+            <Icon
+              lib="fa"
+              name="fa-map-marker-alt"
+              className="text-gray-600 dark:text-gray-400"
+            />
             <span className="block leading-5">{formatAddress(address)}</span>
-            <FaExternalLinkAlt className="text-xs" />
+            <Icon lib="fa" name="fa-external-link-alt" className="text-xs" />
           </a>
         )}
 
@@ -190,7 +206,7 @@ const EventDetails = ({
           >
             <span className="flex items-center gap-2">
               {buttonText}
-              <FaExternalLinkAlt className="text-sm" />
+              <Icon lib="fa" name="fa-external-link-alt" className="text-sm" />
             </span>
           </TicketButton>
         </div>

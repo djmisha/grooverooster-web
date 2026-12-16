@@ -41,22 +41,25 @@ export default function CityIntro({
   return (
     <section
       aria-label={`About live music in ${city}`}
-      className="mx-auto max-w-3xl px-3 pb-4 text-sm leading-relaxed text-gray-600 dark:text-gray-300 md:text-base"
+      className="max-w-3xl space-y-4 px-3 pb-4 text-left text-sm leading-relaxed text-gray-600 dark:text-gray-300 md:text-base"
     >
       <p>
-        {roundedCount(eventCount)} upcoming events in {city}
+        There are {roundedCount(eventCount)} upcoming events in {city}
         {firstDate && lastDate && firstDate !== lastDate
           ? ` from ${fmt(firstDate)} to ${fmt(lastDate)}`
           : ""}
-        .{genres.length > 0 && ` Most listed genres: ${joinList(genres)}.`}
-        {topVenues.length > 0 &&
-          ` Busiest venues: ${joinList(
-            topVenues.map((v) => `${v.name} (${v.count} events)`)
-          )}.`}
+        .
       </p>
+      {genres.length > 0 && <p>Most listed genres are {joinList(genres)}.</p>}
+      {topVenues.length > 0 && (
+        <p>
+          The busiest venues are{" "}
+          {joinList(topVenues.map((v) => `${v.name} (${v.count} events)`))}.
+        </p>
+      )}
       {nextBigDates.length > 0 && (
         <p>
-          Next big dates:{" "}
+          Next big dates include{" "}
           {nextBigDates.map((d, i) => (
             <span key={d.href}>
               {i > 0 && "; "}
@@ -69,7 +72,7 @@ export default function CityIntro({
       )}
       {topArtists.length > 0 && (
         <p>
-          Artists with the most {city} dates:{" "}
+          The artists with the most {city} dates are{" "}
           {topArtists.map((a, i) => (
             <span key={a.href}>
               {i > 0 && ", "}
@@ -81,7 +84,7 @@ export default function CityIntro({
       )}
       {nearbyCities.length > 0 && (
         <p>
-          Nearby:{" "}
+          Events in nearby cities include{" "}
           {nearbyCities.map((c, i) => (
             <span key={c.href}>
               {i > 0 && ", "}

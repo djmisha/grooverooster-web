@@ -1,5 +1,4 @@
-import { HiMusicalNote } from "react-icons/hi2";
-import { FaTicketAlt } from "react-icons/fa"; // Importing a solid ticket icon
+import Icon from "@/components/Icon/Icon";
 import { getArtistImageUrl } from "@/utils/artistImageUrl";
 
 interface ArtistImageProps {
@@ -35,9 +34,16 @@ const ArtistImage = ({ id, image, large = false }: ArtistImageProps) => {
       {/* Outer container */}
       <div className="relative flex items-center justify-center w-24 h-14">
         {/* Ticket Icon */}
-        <FaTicketAlt className="text-gray-300 dark:text-gray-600 w-full h-full" />
+        <Icon
+          lib="fa"
+          name="fa-ticket-alt"
+          className="text-gray-300 dark:text-gray-600 w-full h-full"
+        />
         {/* Music Icon as overlay */}
-        <HiMusicalNote
+        <Icon
+          lib="fa"
+          name="hi-musical-note"
+          aria-hidden="true"
           className={`absolute w-4 h-4 text-gray-100 dark:text-gray-700`}
         />
       </div>

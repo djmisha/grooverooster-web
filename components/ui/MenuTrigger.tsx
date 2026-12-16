@@ -1,4 +1,4 @@
-import { Menu, MapPin, User } from "lucide-react";
+import Icon from "@/components/Icon/Icon";
 import { ReactNode } from "react";
 
 interface MenuTriggerProps {
@@ -26,13 +26,35 @@ const MenuTrigger = ({
 
     switch (icon) {
       case "menu":
-        return <Menu size={27} className="text-gray-700 dark:text-gray-300" />;
+        return (
+          <Icon
+            lib="lucide"
+            name="lucide-menu"
+            lucideClass="lucide lucide-menu"
+            size={27}
+            className="text-gray-700 dark:text-gray-300"
+          />
+        );
       case "map":
         return (
-          <MapPin size={22} className="text-gray-700 dark:text-gray-300" />
+          <Icon
+            lib="lucide"
+            name="lucide-map-pin"
+            lucideClass="lucide lucide-map-pin"
+            size={22}
+            className="text-gray-700 dark:text-gray-300"
+          />
         );
       case "user":
-        return <User size={22} className="text-gray-700 dark:text-gray-300" />;
+        return (
+          <Icon
+            lib="lucide"
+            name="lucide-user"
+            lucideClass="lucide lucide-user"
+            size={22}
+            className="text-gray-700 dark:text-gray-300"
+          />
+        );
       default:
         return null;
     }

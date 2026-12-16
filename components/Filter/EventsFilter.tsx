@@ -1,11 +1,4 @@
-import {
-  FaCalendarAlt,
-  FaMapMarkerAlt,
-  FaUser,
-  FaFilter,
-  FaRecycle,
-  FaUsers,
-} from "react-icons/fa";
+import Icon from "@/components/Icon/Icon";
 import { useState, useRef, useEffect } from "react";
 import MenuOverlay from "@/components/ui/MenuOverlay";
 import MenuList from "@/components/Navigation/MenuList";
@@ -113,7 +106,11 @@ const EventsFilter = ({ facets, setSearchTerm }: EventsFilterProps) => {
       <div className="relative w-[calc(100%-20px)] m-2.5 mb-3 bg-white dark:bg-gray-900 transition-colors duration-200 z-10">
         <div className="relative flex flex-nowrap items-center justify-around w-full pb-0 bg-white dark:bg-gray-900 text-lg font-semibold border-none left-0 z-[800] md:justify-center md:m-0">
           <div className="hidden h-12 w-32 items-center gap-2 border border-light-grey dark:border-gray-700 bg-white dark:bg-gray-800 px-4 text-xs font-semibold uppercase tracking-wide text-gray-400 dark:text-gray-200 transition-colors duration-200 md:flex">
-            <FaFilter className="text-xs text-gray-400 dark:text-gray-400" />
+            <Icon
+              lib="fa"
+              name="fa-filter"
+              className="text-xs text-gray-400 dark:text-gray-400"
+            />
             <span className="whitespace-nowrap">Filter By</span>
           </div>
           <div
@@ -134,7 +131,11 @@ const EventsFilter = ({ facets, setSearchTerm }: EventsFilterProps) => {
                 className="flex w-full cursor-pointer flex-row items-center justify-start gap-3 rounded-lg bg-gray-100 dark:bg-gray-800 px-3 py-2.5 text-gray-700 dark:text-gray-300 transition-all duration-200 hover:bg-gray-200 dark:hover:bg-gray-700 active:translate-y-0 md:gap-4 md:px-4 md:py-3"
                 onClick={() => setIsDateMenuOpen(true)}
               >
-                <FaCalendarAlt className="text-base text-gray-400 dark:text-gray-400 md:text-xl" />
+                <Icon
+                  lib="fa"
+                  name="fa-calendar-alt"
+                  className="text-base text-gray-400 dark:text-gray-400 md:text-xl"
+                />
                 <div className="flex flex-col items-start justify-center gap-0.0 md:flex-row md:items-center md:gap-1.5">
                   <div className="text-sm font-normal leading-tight text-gray-500 dark:text-gray-300 md:text-md">
                     {totalEvents.toLocaleString()}
@@ -150,7 +151,11 @@ const EventsFilter = ({ facets, setSearchTerm }: EventsFilterProps) => {
                 className="flex w-full cursor-pointer flex-row items-center justify-start gap-3 rounded-lg bg-gray-100 dark:bg-gray-800 px-3 py-2.5 text-gray-700 dark:text-gray-300 transition-all duration-200 hover:bg-gray-200 dark:hover:bg-gray-700 active:translate-y-0 md:gap-4 md:px-4 md:py-3"
                 onClick={() => setIsVenueMenuOpen(true)}
               >
-                <FaMapMarkerAlt className="text-base text-gray-400 dark:text-gray-400 md:text-xl" />
+                <Icon
+                  lib="fa"
+                  name="fa-map-marker-alt"
+                  className="text-base text-gray-400 dark:text-gray-400 md:text-xl"
+                />
                 <div className="flex flex-col items-start justify-center gap-0.0 md:flex-row md:items-center md:gap-1.5">
                   <div className="text-sm font-normal leading-tight text-gray-500 dark:text-gray-300 md:text-md">
                     {totalVenues.toLocaleString()}
@@ -166,7 +171,11 @@ const EventsFilter = ({ facets, setSearchTerm }: EventsFilterProps) => {
                 className="flex w-full cursor-pointer flex-row items-center justify-start gap-3 rounded-lg bg-gray-100 dark:bg-gray-800 px-3 py-2.5 text-gray-700 dark:text-gray-300 transition-all duration-200 hover:bg-gray-200 dark:hover:bg-gray-700 active:translate-y-0 md:gap-4 md:px-4 md:py-3"
                 onClick={() => setIsArtistMenuOpen(true)}
               >
-                <FaUser className="text-base text-gray-400 dark:text-gray-400 md:text-xl" />
+                <Icon
+                  lib="fa"
+                  name="fa-user"
+                  className="text-base text-gray-400 dark:text-gray-400 md:text-xl"
+                />
                 <div className="flex flex-col items-start justify-center gap-0.0 md:flex-row md:items-center md:gap-1.5">
                   <div className="text-sm font-normal leading-tight text-gray-500 dark:text-gray-300 md:text-md">
                     {totalArtists.toLocaleString()}
@@ -182,7 +191,11 @@ const EventsFilter = ({ facets, setSearchTerm }: EventsFilterProps) => {
                 className="flex w-full cursor-pointer flex-row items-center justify-start gap-3 rounded-lg bg-gray-100 dark:bg-gray-800 px-3 py-2.5 text-gray-700 dark:text-gray-300 transition-all duration-200 hover:bg-gray-200 dark:hover:bg-gray-700 active:translate-y-0 md:gap-4 md:px-4 md:py-3"
                 onClick={() => setIsFestivalMenuOpen(true)}
               >
-                <FaUsers className="text-base text-gray-400 dark:text-gray-400 md:text-xl" />
+                <Icon
+                  lib="fa"
+                  name="fa-users"
+                  className="text-base text-gray-400 dark:text-gray-400 md:text-xl"
+                />
                 <div className="flex flex-col items-start justify-center gap-0.0 md:flex-row md:items-center md:gap-1.5">
                   <div className="text-sm font-normal leading-tight text-gray-500 dark:text-gray-300 md:text-md">
                     {totalFestivals.toLocaleString()}
@@ -198,7 +211,11 @@ const EventsFilter = ({ facets, setSearchTerm }: EventsFilterProps) => {
                 className="flex w-full cursor-pointer flex-row items-center justify-start gap-3 rounded-lg bg-gray-100 dark:bg-gray-800 px-3 py-2.5 text-gray-700 dark:text-gray-300 transition-all duration-200 hover:bg-gray-200 dark:hover:bg-gray-700 active:translate-y-0 md:gap-4 md:px-4 md:py-3"
                 onClick={() => setIsSeriesMenuOpen(true)}
               >
-                <FaRecycle className="text-base text-gray-400 dark:text-gray-400 md:text-xl" />
+                <Icon
+                  lib="fa"
+                  name="fa-recycle"
+                  className="text-base text-gray-400 dark:text-gray-400 md:text-xl"
+                />
                 <div className="flex flex-col items-start justify-center gap-0.0 md:flex-row md:items-center md:gap-1.5">
                   <div className="text-sm font-normal leading-tight text-gray-500 dark:text-gray-300 md:text-md">
                     {totalSeries.toLocaleString()}

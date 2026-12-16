@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
-import { FaSun, FaMoon } from "react-icons/fa";
+import Icon from "@/components/Icon/Icon";
 
 /**
  * ThemeToggle component - Provides a button to switch between light and dark mode
@@ -48,12 +48,12 @@ export function ThemeToggle() {
     >
       {isDark ? (
         <>
-          <FaSun className="text-yellow-500 text-lg" />
+          <Icon lib="fa" name="fa-sun" className="text-yellow-500 text-lg" />
           <span className="text-sm font-medium">Light Mode</span>
         </>
       ) : (
         <>
-          <FaMoon className="text-blue-500 text-lg" />
+          <Icon lib="fa" name="fa-moon" className="text-blue-500 text-lg" />
           <span className="text-sm font-medium">Dark Mode</span>
         </>
       )}

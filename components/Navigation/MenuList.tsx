@@ -1,5 +1,5 @@
 import { MouseEvent, useState, useMemo } from "react";
-import { FaSearch, FaTimes } from "react-icons/fa";
+import Icon from "@/components/Icon/Icon";
 
 interface FilterItem {
   name: string;
@@ -65,7 +65,11 @@ export const MenuList = ({
       {/* Search Bar */}
       <div className="relative mt-4 mb-4">
         <div className="relative">
-          <FaSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 dark:text-gray-500" />
+          <Icon
+            lib="fa"
+            name="fa-search"
+            className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 dark:text-gray-500"
+          />
           <input
             type="text"
             value={searchQuery}
@@ -79,7 +83,7 @@ export const MenuList = ({
               className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 transition-colors duration-200"
               aria-label="Clear search"
             >
-              <FaTimes />
+              <Icon lib="fa" name="fa-times" />
             </button>
           )}
         </div>

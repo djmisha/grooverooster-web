@@ -42,7 +42,7 @@ const FeaturedEventsSection = ({
       <div className="flex flex-col gap-2 pl-2 pr-2.5 sm:flex-row sm:items-end sm:justify-between">
         <h2
           id={headingId}
-          className="text-[16px] text-left font-normal leading-tight text-gray-500 md:block md:text-[20px]"
+          className="text-[16px] text-left font-normal leading-tight text-gray-500 pb-2 md:block md:text-[20px]"
         >
           {title}
         </h2>

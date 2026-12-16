@@ -9,7 +9,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import useEmblaCarousel from "embla-carousel-react";
-import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
+import Icon from "@/components/Icon/Icon";
 import EventCard from "@/components/EventCard/EventCard";
 import { Event, EventId } from "@/types";
 import type { Placement } from "@/utils/affiliateTracking";
@@ -161,7 +161,12 @@ const EventCarousel = ({
             aria-label="Previous events"
             className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 text-gray-600 transition-colors hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-pink focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 dark:focus:ring-offset-gray-900"
           >
-            <FaChevronLeft aria-hidden className="h-3.5 w-3.5" />
+            <Icon
+              lib="fa"
+              name="fa-chevron-left"
+              aria-hidden
+              className="h-3.5 w-3.5"
+            />
           </button>
         )}
         {canScrollNext && (
@@ -171,7 +176,12 @@ const EventCarousel = ({
             aria-label="Next events"
             className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 text-gray-600 transition-colors hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-pink focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 dark:focus:ring-offset-gray-900"
           >
-            <FaChevronRight aria-hidden className="h-3.5 w-3.5" />
+            <Icon
+              lib="fa"
+              name="fa-chevron-right"
+              aria-hidden
+              className="h-3.5 w-3.5"
+            />
           </button>
         )}
       </div>

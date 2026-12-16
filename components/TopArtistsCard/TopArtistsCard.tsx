@@ -1,7 +1,7 @@
 import Link from "next/link";
 import ArtistImage from "@/components/Artists/ArtistImage";
 import { ToSlugArtist } from "@/utils/utilities";
-import { FaTicketAlt, FaMapMarkerAlt } from "react-icons/fa";
+import Icon from "@/components/Icon/Icon";
 
 interface TopArtistsCardProps {
   artist: {
@@ -34,11 +34,19 @@ const TopArtistsCard = ({ artist, showCounts = true }: TopArtistsCardProps) => {
           {showCounts && count !== undefined && locations !== undefined && (
             <div className="flex gap-2 mt-auto pt-8">
               <div className="flex items-center gap-1.5 px-3 py-1.5 bg-gray-100 dark:bg-gray-700 rounded-full text-xs font-medium text-gray-700 dark:text-gray-300 transition-colors duration-200">
-                <FaTicketAlt className="text-current text-xs" />
+                <Icon
+                  lib="fa"
+                  name="fa-ticket-alt"
+                  className="text-current text-xs"
+                />
                 <span>{count} shows</span>
               </div>
               <div className="flex items-center gap-1.5 px-3 py-1.5 bg-gray-100 dark:bg-gray-700 rounded-full text-xs font-medium text-gray-700 dark:text-gray-300 transition-colors duration-200">
-                <FaMapMarkerAlt className="text-current text-xs" />
+                <Icon
+                  lib="fa"
+                  name="fa-map-marker-alt"
+                  className="text-current text-xs"
+                />
                 <span>{locations} cities</span>
               </div>
             </div>

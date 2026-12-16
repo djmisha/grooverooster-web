@@ -8,13 +8,7 @@ import EventDetails from "@/components/EventDetails/EventDetails";
 import EventStructuredData from "@/components/SEO/EventStructuredData";
 import EventPills from "@/components/EventPills/EventPills";
 import { useEventModal } from "@/hooks/useEventModal";
-import {
-  FaRegCalendar,
-  FaRegBuilding,
-  FaUsers,
-  FaVideo,
-  FaExternalLinkAlt,
-} from "react-icons/fa";
+import Icon from "@/components/Icon/Icon";
 import { Event } from "@/types";
 import { getFirstArtistImageId } from "@/utils/artistImageLookup";
 import { getEventPath, isIndexableEvent } from "@/utils/eventUrl";
@@ -205,14 +199,22 @@ export const EventCard = ({
             <div className="flex gap-2">
               {festivalInd && (
                 <div className="flex items-center gap-1 text-gray-400 dark:text-gray-400 text-xs font-medium">
-                  <FaUsers className="text-current text-xs" />
+                  <Icon
+                    lib="fa"
+                    name="fa-users"
+                    className="text-current text-xs"
+                  />
                   <span>Festival</span>
                 </div>
               )}
 
               {livestreamInd && (
                 <div className="flex items-center gap-1 text-gray-400 dark:text-gray-400 text-xs font-medium">
-                  <FaVideo className="text-current text-xs" />
+                  <Icon
+                    lib="fa"
+                    name="fa-video"
+                    className="text-current text-xs"
+                  />
                   <span>Stream</span>
                 </div>
               )}
@@ -226,14 +228,22 @@ export const EventCard = ({
         {/* Bottom Section - Date, Venue, Tags */}
         <div className="px-4 py-6 flex flex-col gap-3">
           <div className="text-sm leading-7 font-medium flex items-center gap-2 text-gray-600 dark:text-gray-400">
-            <FaRegCalendar className="text-gray-600 dark:text-gray-400" />
+            <Icon
+              lib="fa"
+              name="fa-reg-calendar"
+              className="text-gray-600 dark:text-gray-400"
+            />
             <div>
               {dayOfWeek}, {dayMonth}
             </div>
           </div>
 
           <div className="flex items-center gap-2 text-sm leading-4 text-gray-600 dark:text-gray-400 font-medium">
-            <FaRegBuilding className="text-gray-600 dark:text-gray-400" />
+            <Icon
+              lib="fa"
+              name="fa-reg-building"
+              className="text-gray-600 dark:text-gray-400"
+            />
             <span>{venueName}</span>
           </div>
 
@@ -259,7 +269,12 @@ export const EventCard = ({
               >
                 <span className="flex items-center gap-2">
                   Get Tickets
-                  <FaExternalLinkAlt aria-hidden className="text-sm" />
+                  <Icon
+                    lib="fa"
+                    name="fa-external-link-alt"
+                    aria-hidden
+                    className="text-sm"
+                  />
                 </span>
               </TicketButton>
             </div>

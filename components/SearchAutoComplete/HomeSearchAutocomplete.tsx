@@ -3,7 +3,7 @@ import { ReactSearchAutocomplete } from "react-search-autocomplete";
 import { formatDataforSearch } from "./HomeSearchAutocomplete.helpers";
 import { toSlug } from "@/utils/getLocations";
 import { ToSlugArtist } from "@/utils/utilities";
-import { CornerDownLeft } from "lucide-react";
+import Icon from "@/components/Icon/Icon";
 import { SearchItem } from "@/types";
 
 function HomeSearchAutocomplete() {
@@ -117,7 +117,12 @@ function HomeSearchAutocomplete() {
           title={perfectMatch ? "Press Enter to select" : "Type to search"}
           aria-label="Submit search"
         >
-          <CornerDownLeft size={20} />
+          <Icon
+            lib="lucide"
+            name="lucide-corner-down-left"
+            lucideClass="lucide lucide-corner-down-left"
+            size={20}
+          />
         </button>
       </div>
     </div>

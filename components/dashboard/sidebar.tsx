@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { DashboardHamburger } from "./dashboard-hamburger";
-import { LayoutDashboard, MapPin, Music, User, LogOut } from "lucide-react";
+import Icon from "@/components/Icon/Icon";
 
 interface SidebarProps extends React.HTMLAttributes<HTMLDivElement> {
   onLogout?: () => void;
@@ -16,7 +16,7 @@ interface SidebarProps extends React.HTMLAttributes<HTMLDivElement> {
 interface NavItem {
   title: string;
   href: string;
-  icon: React.ComponentType<{ className?: string }>;
+  icon: string;
   description?: string;
 }
 
@@ -24,25 +24,25 @@ const navItems: NavItem[] = [
   {
     title: "Overview",
     href: "/dashboard",
-    icon: LayoutDashboard,
+    icon: "lucide-layout-dashboard",
     description: "Dashboard home",
   },
   {
     title: "My Cities",
     href: "/dashboard/cities",
-    icon: MapPin,
+    icon: "lucide-map-pin",
     description: "Manage your locations",
   },
   {
     title: "My Artists",
     href: "/dashboard/artists",
-    icon: Music,
+    icon: "lucide-music",
     description: "Track your favorite artists",
   },
   {
     title: "Profile",
     href: "/dashboard/profile",
-    icon: User,
+    icon: "lucide-user",
     description: "Account settings",
   },
 ];
@@ -58,7 +58,12 @@ export function DashboardSidebar({ className, onLogout }: SidebarProps) {
           href="/dashboard"
           className="flex items-center gap-2 font-semibold text-gray-900 dark:text-gray-100"
         >
-          <LayoutDashboard className="h-6 w-6" />
+          <Icon
+            lib="lucide"
+            name="lucide-layout-dashboard"
+            lucideClass="lucide lucide-layout-dashboard"
+            className="h-6 w-6"
+          />
           <span className="text-xl">GrooveRooster</span>
         </Link>
       </div>
@@ -67,7 +72,6 @@ export function DashboardSidebar({ className, onLogout }: SidebarProps) {
       <ScrollArea className="flex-1 px-3 py-4">
         <nav className="flex flex-col gap-1">
           {navItems.map((item) => {
-            const Icon = item.icon;
             const isActive = pathname === item.href;
 
             return (
@@ -81,7 +85,12 @@ export function DashboardSidebar({ className, onLogout }: SidebarProps) {
                     : "text-muted-foreground hover:bg-accent hover:text-accent-foreground"
                 )}
               >
-                <Icon className="h-5 w-5" />
+                <Icon
+                  lib="lucide"
+                  name={item.icon}
+                  lucideClass={`lucide ${item.icon}`}
+                  className="h-5 w-5"
+                />
                 <div className="flex flex-col">
                   <span>{item.title}</span>
                   {item.description && (
@@ -103,7 +112,12 @@ export function DashboardSidebar({ className, onLogout }: SidebarProps) {
           className="w-full justify-start gap-3"
           onClick={onLogout}
         >
-          <LogOut className="h-5 w-5" />
+          <Icon
+            lib="lucide"
+            name="lucide-log-out"
+            lucideClass="lucide lucide-log-out"
+            className="h-5 w-5"
+          />
           <span>Sign Out</span>
         </Button>
       </div>

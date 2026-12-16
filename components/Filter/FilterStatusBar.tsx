@@ -1,4 +1,4 @@
-import { X } from "lucide-react";
+import Icon from "@/components/Icon/Icon";
 
 interface FilterStatusBarProps {
   searchTerm: string;
@@ -57,7 +57,12 @@ export default function FilterStatusBar({
         aria-label="Clear filter and show all events"
         title="Clear filter and show all events"
       >
-        <X className="w-4 h-4" />
+        <Icon
+          lib="lucide"
+          name="lucide-x"
+          lucideClass="lucide lucide-x"
+          className="w-4 h-4"
+        />
         Clear Filter
       </button>
     </div>
