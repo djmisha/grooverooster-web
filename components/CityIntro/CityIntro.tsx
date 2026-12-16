@@ -52,13 +52,11 @@ export default function CityIntro({
         {genres.length > 0 && (
           <>
             <br />
-            <br />
             Most listed genres are {joinList(genres)}.
           </>
         )}
         {topVenues.length > 0 && (
           <>
-            <br />
             <br />
             The busiest venues are{" "}
             {joinList(topVenues.map((v) => `${v.name} (${v.count} events)`))}.
@@ -66,7 +64,6 @@ export default function CityIntro({
         )}
         {nextBigDates.length > 0 && (
           <>
-            <br />
             <br />
             Next big dates include{" "}
             {nextBigDates.map((d, i) => (
@@ -82,7 +79,6 @@ export default function CityIntro({
         {topArtists.length > 0 && (
           <>
             <br />
-            <br />
             The artists with the most {city} dates are{" "}
             {topArtists.map((a, i) => (
               <span key={a.href}>
@@ -95,7 +91,6 @@ export default function CityIntro({
         )}
         {nearbyCities.length > 0 && (
           <>
-            <br />
             <br />
             Events in nearby cities include{" "}
             {nearbyCities.map((c, i) => (

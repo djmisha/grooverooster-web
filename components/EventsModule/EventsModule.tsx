@@ -288,7 +288,7 @@ const EventsModule = ({
           )}
 
           <div id="all-events" className="scroll-mt-24">
-            <h2 className="mt-4 text-[16px] pl-2 text-gray-500 text-left font-normal md:mt-4 md:mb-6 md:block md:text-[20px]">
+            <h2 className="mt-4 text-[16px] pl-2 text-gray-500 text-left font-normal pb-2 md:mt-4 md:mb-6 md:block md:text-[20px]">
               {allEventsHeading}
             </h2>
             <EventsFiltered facets={facets} setSearchTerm={setSearchTerm} />

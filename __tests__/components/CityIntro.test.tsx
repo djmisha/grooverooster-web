@@ -67,7 +67,7 @@ describe("CityIntro", () => {
       "Events in nearby cities include Los Angeles (111 mi)."
     );
 
-    expect(container.querySelectorAll("br")).toHaveLength(10);
+    expect(container.querySelectorAll("br")).toHaveLength(5);
 
     const hrefs = Array.from(container.querySelectorAll("a")).map((a) =>
       a.getAttribute("href")
