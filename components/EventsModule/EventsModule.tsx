@@ -271,6 +271,7 @@ const EventsModule = ({
                 openEventId={openEventId}
                 setOpenEventId={setOpenEventId}
                 allEvents={fullEvents ?? payload.pageEvents}
+                placement="dance_carousel"
                 ctaLabel="See all Dance/Electronic"
                 onCtaClick={() => handleGenreSelect("Dance/Electronic")}
               />
@@ -281,6 +282,7 @@ const EventsModule = ({
                 openEventId={openEventId}
                 setOpenEventId={setOpenEventId}
                 allEvents={fullEvents ?? payload.pageEvents}
+                placement="concerts_carousel"
               />
             </>
           )}
@@ -307,7 +309,7 @@ const EventsModule = ({
               />
             )}
             <div className="grid grid-cols-1 gap-4 p-0 px-2.5 pb-10 pt-4 md:pt-10 transition-all duration-300 ease-out md:grid-cols-2 md:gap-8 xl:grid-cols-3">
-              {displayEvents?.map((event) => {
+              {displayEvents?.map((event, index) => {
                 const isFeaturedEvent =
                   showFeaturedSections &&
                   featuredEventIds.has(normalizeEventId(event.id));
@@ -320,6 +322,12 @@ const EventsModule = ({
                     allEvents={fullEvents ?? payload.pageEvents}
                     showStructuredData={!isFeaturedEvent}
                     renderModal={!isFeaturedEvent}
+                    placement="main_list"
+                    listPosition={
+                      filterVisible
+                        ? index + 1
+                        : (currentPage - 1) * eventsPerPage + index + 1
+                    }
                   />
                 );
               })}

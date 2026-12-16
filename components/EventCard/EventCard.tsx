@@ -3,7 +3,7 @@ import Artists from "@/components/Artists/Artists";
 import ArtistImage from "@/components/Artists/ArtistImage";
 import setDates from "@/utils/setDates";
 import Modal from "@/components/Modal/Modal";
-import Button from "@/components/Button/Button";
+import TicketButton from "@/components/TicketButton/TicketButton";
 import EventDetails from "@/components/EventDetails/EventDetails";
 import EventStructuredData from "@/components/SEO/EventStructuredData";
 import EventPills from "@/components/EventPills/EventPills";
@@ -19,6 +19,7 @@ import { Event } from "@/types";
 import { getFirstArtistImageId } from "@/utils/artistImageLookup";
 import { getEventPath, isIndexableEvent } from "@/utils/eventUrl";
 import { getCanonicalUrl } from "@/utils/canonicalUrl";
+import { buildTicketTracking, type Placement } from "@/utils/affiliateTracking";
 
 interface EventCardProps {
   event: Event;
@@ -27,6 +28,8 @@ interface EventCardProps {
   allEvents?: Event[];
   showStructuredData?: boolean;
   renderModal?: boolean;
+  placement?: Placement;
+  listPosition?: number;
 }
 
 /**
@@ -39,6 +42,8 @@ export const EventCard = ({
   allEvents,
   showStructuredData = true,
   renderModal = true,
+  placement,
+  listPosition,
 }: EventCardProps) => {
   const {
     date,
@@ -246,25 +251,31 @@ export const EventCard = ({
                 }
               }}
             >
-              <Button
+              <TicketButton
                 href={ticketHref}
-                variant="primary"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`Get tickets for ${eventLabel}`}
+                tracking={buildTicketTracking(event, placement, listPosition)}
+                rel="noopener"
+                ariaLabel={`Get tickets for ${eventLabel}`}
               >
                 <span className="flex items-center gap-2">
                   Get Tickets
                   <FaExternalLinkAlt aria-hidden className="text-sm" />
                 </span>
-              </Button>
+              </TicketButton>
             </div>
           )}
         </div>
       </div>
       {isModalOpen && renderModal && (
         <Modal
-          component={() => <EventDetails event={event} allEvents={allEvents} />}
+          component={() => (
+            <EventDetails
+              event={event}
+              allEvents={allEvents}
+              placement={placement}
+              listPosition={listPosition}
+            />
+          )}
           onClose={handleModalClose}
         />
       )}

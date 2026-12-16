@@ -65,12 +65,14 @@ const Locator = () => {
         Near You in <strong>{cityState}</strong>
       </h2>
       <div className="p-0 pb-6 transition-all duration-200 ease-out sm:px-3 sm:grid sm:grid-cols-2 sm:gap-8 md:mb-5 xl:grid-cols-3">
-        {events?.slice(0, 9).map((event) => (
+        {events?.slice(0, 9).map((event, index) => (
           <EventCard
             event={event}
             key={event.id}
             openEventId={openEventId}
             setOpenEventId={setOpenEventId}
+            placement="home_near_you"
+            listPosition={index + 1}
           />
         ))}
       </div>

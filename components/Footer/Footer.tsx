@@ -86,7 +86,7 @@ const Footer = () => {
               <ExternalLink className="w-3 h-3" aria-label="Opens in new tab" />
             </Link>
             <Link
-              href="https://www.ticketmaster.com"
+              href="https://ticketmaster.evyy.net/c/5926009/264167/4272?u=https%3A%2F%2Fwww.ticketmaster.com&subId1=site&subId2=footer&sharedid=grooverooster"
               target="_blank"
               className="text-gray-500 dark:text-gray-400 text-lg no-underline transition-colors hover:text-gray-800 dark:hover:text-gray-200 inline-flex items-center gap-1"
             >
