@@ -96,12 +96,55 @@ const EventStructuredData = ({ event, url }: EventStructuredDataProps) => {
       },
     });
 
+    // Real end only: TM end_date (+ endtime); EDM Train endtime on the start date,
+    // or the next day when it is earlier than the start time (overnight stream).
+    const generateEndDate = () => {
+      const end = event.endtime?.match(/^(\d{1,2}):(\d{2})/);
+      const endTime = end ? `${end[1].padStart(2, "0")}:${end[2]}:00` : null;
+      if (event.end_date) {
+        const day = event.end_date.slice(0, 10);
+        return endTime ? `${day}T${endTime}` : day;
+      }
+      if (!endTime || !starttime) return undefined;
+      const day = date.slice(0, 10);
+      if (endTime >= starttime.slice(0, 8)) return `${day}T${endTime}`;
+      const next = new Date(`${day}T00:00:00Z`);
+      next.setUTCDate(next.getUTCDate() + 1);
+      return `${next.toISOString().slice(0, 10)}T${endTime}`;
+    };
+
+    const priceNumber = (() => {
+      if (event.price_min == null || event.price_min === "") return undefined;
+      const n = Number(event.price_min);
+      return Number.isFinite(n) && n >= 0 ? n : undefined;
+    })();
+
+    const generateOffers = () => {
+      if (!link) return undefined;
+      const currency = event.price_currency?.trim().toUpperCase();
+      return {
+        "@type": "Offer",
+        url: link,
+        ...(priceNumber !== undefined ? { price: priceNumber } : {}),
+        ...(priceNumber !== undefined && currency
+          ? { priceCurrency: currency }
+          : {}),
+        ...(event.ticket_status === "onsale"
+          ? { availability: "https://schema.org/InStock" }
+          : {}),
+        ...(event.onsale_start ? { validFrom: event.onsale_start } : {}),
+      };
+    };
+
+    const organizerName = event.organizer_name?.trim();
+
     const schema = {
       "@context": "https://schema.org",
       "@type": "Event",
       name: generateEventName(),
       url,
       startDate: generateStartDate(),
+      endDate: generateEndDate(),
       location: generateLocation(),
       image: generateImageUrl(),
       description: generateDescription(),
@@ -111,7 +154,10 @@ const EventStructuredData = ({ event, url }: EventStructuredDataProps) => {
       })),
       eventStatus: "https://schema.org/EventScheduled",
       eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
-      offers: link ? { "@type": "Offer", url: link } : undefined,
+      organizer: organizerName
+        ? { "@type": "Organization", name: organizerName }
+        : undefined,
+      offers: generateOffers(),
     };
 
     return schema;
