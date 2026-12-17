@@ -2,6 +2,12 @@ import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import { parseData } from "./getEvents";
 import { Event } from "@/types";
+import {
+  calculateVenueSimilarity,
+  cityWordsOf,
+  dropEdmTrainDuplicatesOfTicketmaster,
+  normalizeVenue,
+} from "./crossSourceDedupe";
 
 /**
  * Upcoming events for one artist (EDM Train artist id) from events-api / our DB.
@@ -23,13 +29,41 @@ const loadArtistEvents = cache(
   )
 );
 
+// Same venue test as the city route, including the empty-cleaned-name guard.
+// Artist events span many cities, so use each venue's own city for normalization.
+const isSameVenue = (a: Event, b: Event): boolean => {
+  if (!a.venue?.name || !b.venue?.name) return false;
+  if (a.venue.name.toLowerCase() === b.venue.name.toLowerCase()) return true;
+  const city = a.venue.city || b.venue.city || "";
+  if (
+    !normalizeVenue(a.venue.name, city) ||
+    !normalizeVenue(b.venue.name, city)
+  ) {
+    return false;
+  }
+  return calculateVenueSimilarity(a.venue.name, b.venue.name, city) >= 0.8;
+};
+
+export const dedupeArtistEvents = (events: Event[]): Event[] =>
+  dropEdmTrainDuplicatesOfTicketmaster(events, events, cityWordsOf(), (a, b) =>
+    isSameVenue(a as Event, b as Event)
+  );
+
 export const getArtistEvents = async (
   id: string | number
 ): Promise<Event[]> => {
+  let events: Event[];
   try {
-    return await loadArtistEvents(id);
+    events = await loadArtistEvents(id);
   } catch (error) {
     console.error("Error fetching artist events:", error);
     return [];
+  }
+
+  try {
+    return dedupeArtistEvents(events);
+  } catch (error) {
+    console.error("Error deduping artist events:", error);
+    return events;
   }
 };
