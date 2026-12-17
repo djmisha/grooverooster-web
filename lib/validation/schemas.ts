@@ -70,17 +70,6 @@ export const frontendEventsParamsSchema = z.object({
 });
 
 // ============================================================================
-// Artists API Endpoint Schemas
-// ============================================================================
-
-/**
- * Schema for artists route parameters: /api/artists/[id]
- */
-export const artistsIdParamsSchema = z.object({
-  id: numericIdSchema,
-});
-
-// ============================================================================
 // Last.fm API Endpoint Schemas
 // ============================================================================
 
@@ -124,23 +113,6 @@ export const artistSchema = z.object({
  * Schema for posting artists to Supabase
  */
 export const postArtistsBodySchema = z.array(artistSchema);
-
-/**
- * Schema for top artist object
- */
-export const topArtistSchema = z.object({
-  id: z.union([z.string(), z.number()]).optional(),
-  name: z.string().min(1).max(255),
-  rank: z.number().int().positive().optional(),
-  image: z.string().url().optional(),
-  count: z.number().int().nonnegative().optional(),
-  locations: z.number().int().nonnegative().optional(),
-});
-
-/**
- * Schema for posting top artists to Supabase
- */
-export const postTopArtistsBodySchema = z.array(topArtistSchema);
 
 // ============================================================================
 // Tags API Endpoint Schemas

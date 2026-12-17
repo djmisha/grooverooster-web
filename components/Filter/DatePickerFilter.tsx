@@ -2,17 +2,20 @@ import { useState, useMemo } from "react";
 import { Calendar } from "@/components/ui/calendar";
 import { format, parse, startOfDay, endOfDay } from "date-fns";
 import { DateRange } from "react-day-picker";
+import { trackListInteraction } from "@/utils/affiliateTracking";
 
 interface DatePickerFilterProps {
   dates: string[];
   setSearchTerm: (term: string) => void;
   onClose: () => void;
+  citySlug?: string;
 }
 
 const DatePickerFilter = ({
   dates,
   setSearchTerm,
   onClose,
+  citySlug,
 }: DatePickerFilterProps) => {
   const [dateRange, setDateRange] = useState<DateRange | undefined>(undefined);
 
@@ -42,6 +45,7 @@ const DatePickerFilter = ({
     if (!dateRange?.from) {
       return;
     }
+    trackListInteraction({ action: "date_filter", city: citySlug });
 
     // Check if it's a single date or a range
     if (dateRange.to && dateRange.from.getTime() !== dateRange.to.getTime()) {

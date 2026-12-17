@@ -9,13 +9,20 @@ import TicketButton from "@/components/TicketButton/TicketButton";
 import { Event } from "@/types";
 import { getFirstArtistImageId } from "@/utils/artistImageLookup";
 import RelatedEvents from "@/components/RelatedEvents/RelatedEvents";
-import { buildTicketTracking, type Placement } from "@/utils/affiliateTracking";
+import EventViewTracker from "@/components/EventViewTracker/EventViewTracker";
+import {
+  buildTicketTracking,
+  type EventViewPageType,
+  type Placement,
+} from "@/utils/affiliateTracking";
 
 interface EventDetailsProps {
   event: Event;
   allEvents?: Event[];
   placement?: Placement;
   listPosition?: number;
+  /** "event_page" on the event detail page; modals use the default "modal". */
+  pageType?: EventViewPageType;
 }
 
 /**
@@ -26,6 +33,7 @@ const EventDetails = ({
   allEvents,
   placement,
   listPosition,
+  pageType = "modal",
 }: EventDetailsProps) => {
   const {
     date,
@@ -95,6 +103,11 @@ const EventDetails = ({
 
   return (
     <div className="flex flex-col text-left bg-white dark:bg-gray-800 rounded-lg overflow-hidden transition-colors duration-200 pt-16">
+      <EventViewTracker
+        event={event}
+        placement={placement}
+        pageType={pageType}
+      />
       <h2
         className="font-normal text-lg text-blue md:inline-block md:text-xl sr-only"
         id="modal-title"

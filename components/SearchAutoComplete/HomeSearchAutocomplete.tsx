@@ -5,6 +5,7 @@ import { toSlug } from "@/utils/getLocations";
 import { ToSlugArtist } from "@/utils/utilities";
 import Icon from "@/components/Icon/Icon";
 import { SearchItem } from "@/types";
+import { trackListInteraction } from "@/utils/affiliateTracking";
 
 function HomeSearchAutocomplete() {
   const [items, setItems] = useState<SearchItem[]>([]);
@@ -39,6 +40,11 @@ function HomeSearchAutocomplete() {
 
   const navigateToItem = (item: SearchItem) => {
     const { name, type } = item;
+    trackListInteraction({
+      action: "search",
+      city: type === "City" || type === "State" ? toSlug(name) : "",
+      search_type: `homepage_${type.toLowerCase()}`,
+    });
     if (type === "Artist") {
       const url = `artist/${ToSlugArtist(name)}`;
       window.location.assign(url);

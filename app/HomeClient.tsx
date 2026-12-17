@@ -5,7 +5,6 @@ import { AppContext } from "@/features/AppContext";
 import Verify from "@/components/Auth/Verify";
 import Footer from "@/components/Footer/Footer";
 import Hero from "@/components/Homepage/Hero";
-import TopArtists from "@/components/Homepage/TopArtists";
 import WelcomeMessage from "@/components/Homepage/WelcomeMessage";
 import ClientNavigationBar from "@/app/ClientNavigationBar";
 import Locator from "@/components/Locator/Locator";
@@ -34,10 +33,9 @@ export default function HomeClient({ profile }: { profile: any }) {
       <ClientNavigationBar />
       <Verify />
       <Hero />
-      <CitiesStates locations={locations} showCitiesOnly={true} />
+      <CitiesStates locations={locations} showCitiesOnly={true} trackCityPick />
       <WelcomeMessage />
       <Locator />
-      <TopArtists />
       <Footer />
     </>
   );

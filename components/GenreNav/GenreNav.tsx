@@ -1,18 +1,25 @@
 "use client";
 
 import { useRef, useEffect, useState } from "react";
+import { trackListInteraction } from "@/utils/affiliateTracking";
 
 interface GenreNavProps {
   genres: string[];
   selectedGenre: string | null;
   onGenreSelect: (genre: string | null) => void;
+  citySlug?: string;
 }
 
 /**
  * GenreNav component provides horizontal pill-based genre navigation
  * for filtering events by genre
  */
-const GenreNav = ({ genres, selectedGenre, onGenreSelect }: GenreNavProps) => {
+const GenreNav = ({
+  genres,
+  selectedGenre,
+  onGenreSelect,
+  citySlug,
+}: GenreNavProps) => {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [startX, setStartX] = useState(0);
@@ -73,6 +80,11 @@ const GenreNav = ({ genres, selectedGenre, onGenreSelect }: GenreNavProps) => {
   }, []);
 
   const handleGenreClick = (genre: string | null) => {
+    trackListInteraction({
+      action: "genre_filter",
+      city: citySlug,
+      genre: genre ?? "All",
+    });
     onGenreSelect(genre);
   };
 
