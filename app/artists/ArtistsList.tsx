@@ -27,6 +27,8 @@ export default async function ArtistsList({ page }: { page: number }) {
     .from("artists")
     .select("edmtrain_id, name", { count: "exact" })
     .not("edmtrain_id", "is", null)
+    // Drop names that ToSlugArtist turns into "" (e.g. "!!!", "%%%%"): they would link to /artist, which 404s.
+    .filter("name", "imatch", "[0-9A-Za-z\\u00C0-\\u024F]")
     .order("name", { ascending: true })
     .order("edmtrain_id", { ascending: true })
     .range(from, from + ARTISTS_PER_PAGE - 1);

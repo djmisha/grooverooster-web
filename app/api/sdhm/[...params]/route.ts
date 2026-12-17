@@ -7,90 +7,21 @@ import {
 import { secureAppRouterEndpoint } from "@/utils/appRouterSecurity";
 import setDates from "@/utils/setDates";
 import type { RateLimitResult } from "@/types/rateLimit";
+import {
+  calculateVenueSimilarity,
+  cityWordsOf,
+  dropEdmTrainDuplicatesOfTicketmaster,
+  normalizeVenue,
+} from "@/utils/crossSourceDedupe";
 
 // Force this route to be dynamic to ensure date filtering uses current date
 export const dynamic = "force-dynamic";
-
-/**
- * Calculate similarity between two strings using Levenshtein distance
- * @param {string} str1 - First string
- * @param {string} str2 - Second string
- * @param {string} city - City name for venue normalization
- * @returns {number} - Similarity score between 0 and 1
- */
-const calculateSimilarity = (
-  str1: string,
-  str2: string,
-  city: string = ""
-): number => {
-  if (!str1 || !str2) return 0;
-
-  // Normalize strings: lowercase, remove extra spaces, common words
-  const normalize = (str: string): string => {
-    const cityPattern = city ? `|${city.toLowerCase()}` : "";
-    const regex = new RegExp(
-      `\\b(nightclub|club|theater|theatre|venue${cityPattern})\\b`,
-      "g"
-    );
-
-    return str
-      .toLowerCase()
-      .replace(/\s+/g, " ")
-      .trim()
-      .replace(regex, "")
-      .replace(/\s+/g, " ")
-      .trim();
-  };
-
-  const normalizedStr1 = normalize(str1);
-  const normalizedStr2 = normalize(str2);
-
-  // If one string contains the other after normalization, they're very similar
-  if (
-    normalizedStr1.includes(normalizedStr2) ||
-    normalizedStr2.includes(normalizedStr1)
-  ) {
-    return 0.9;
-  }
-
-  // Calculate Levenshtein distance
-  const matrix: number[][] = [];
-  const len1 = normalizedStr1.length;
-  const len2 = normalizedStr2.length;
-
-  if (len1 === 0) return len2 === 0 ? 1 : 0;
-  if (len2 === 0) return 0;
-
-  // Initialize matrix
-  for (let i = 0; i <= len1; i++) {
-    matrix[i] = [i];
-  }
-  for (let j = 0; j <= len2; j++) {
-    matrix[0][j] = j;
-  }
-
-  // Fill matrix
-  for (let i = 1; i <= len1; i++) {
-    for (let j = 1; j <= len2; j++) {
-      const cost = normalizedStr1[i - 1] === normalizedStr2[j - 1] ? 0 : 1;
-      matrix[i][j] = Math.min(
-        matrix[i - 1][j] + 1, // deletion
-        matrix[i][j - 1] + 1, // insertion
-        matrix[i - 1][j - 1] + cost // substitution
-      );
-    }
-  }
-
-  // Convert distance to similarity (0-1 scale)
-  const maxLength = Math.max(len1, len2);
-  return maxLength === 0 ? 1 : (maxLength - matrix[len1][len2]) / maxLength;
-};
 
 interface SDHMEvent {
   id?: string | number;
   date: string;
   name?: string;
-  venue?: { name?: string };
+  venue?: { name?: string; city?: string; state?: string };
   artistlist?: Array<{ name: string; id?: string | number }>;
   source?: string;
   eventSource?: string;
@@ -98,52 +29,51 @@ interface SDHMEvent {
   isVisible?: boolean;
 }
 
+// Existing venue test, plus the empty-cleaned-name guard:
+// if either cleaned venue name is empty, only an exact name match counts.
+const isSameVenue = (e: SDHMEvent, event: SDHMEvent, city: string): boolean => {
+  if (!e.venue?.name || !event.venue?.name) return false;
+  if (e.venue.name.toLowerCase() === event.venue.name.toLowerCase())
+    return true;
+  if (
+    !normalizeVenue(e.venue.name, city) ||
+    !normalizeVenue(event.venue.name, city)
+  ) {
+    return false;
+  }
+  return calculateVenueSimilarity(e.venue.name, event.venue.name, city) >= 0.8;
+};
+
 /**
- * Remove duplicate events based on date and venue similarity
+ * Remove duplicate events based on date and venue similarity, then drop EDM Train
+ * rows that duplicate any Ticketmaster row on the same exact date.
  * @param {Array} events - Array of events
  * @param {string} city - City name for venue normalization
  * @returns {Array} - Array with duplicates removed
  */
 const removeDuplicateEvents = (events: SDHMEvent[], city = ""): SDHMEvent[] => {
-  return events.reduce((acc: SDHMEvent[], event: SDHMEvent) => {
-    const duplicateIndex = acc.findIndex((e: SDHMEvent) => {
-      // Must be the same date
-      if (e.date !== event.date) return false;
-
-      // Check for exact venue match first
-      if (
-        e.venue?.name &&
-        event.venue?.name &&
-        e.venue.name.toLowerCase() === event.venue.name.toLowerCase()
-      )
-        return true;
-
-      // Check for similar venue names (threshold: 0.8 similarity)
-      if (e.venue?.name && event.venue?.name) {
-        const similarity = calculateSimilarity(
-          e.venue.name,
-          event.venue.name,
-          city
-        );
-        if (similarity >= 0.8) return true;
-      }
-
-      return false;
-    });
-
+  // Pass 1: unchanged logic (same-source dedupe and first-match Ticketmaster replacement),
+  // except for the empty-venue guard inside isSameVenue.
+  const acc = events.reduce((accepted: SDHMEvent[], event: SDHMEvent) => {
+    const duplicateIndex = accepted.findIndex(
+      (e: SDHMEvent) => e.date === event.date && isSameVenue(e, event, city)
+    );
     if (duplicateIndex !== -1) {
-      // Prefer ticketmaster data over other sources (support both old and new field names)
       const eventSource = event.source || event.eventSource;
       if (eventSource === "ticketmaster") {
-        acc[duplicateIndex] = event;
+        accepted[duplicateIndex] = event;
       }
-      // Otherwise keep the first one (which could be ticketmaster or any other source)
     } else {
-      acc.push(event);
+      accepted.push(event);
     }
-
-    return acc;
+    return accepted;
   }, []);
+
+  // Pass 2: cross-source only. Remove EDM Train rows that duplicate any Ticketmaster row.
+  const cityWords = cityWordsOf(city);
+  return dropEdmTrainDuplicatesOfTicketmaster(acc, events, cityWords, (a, b) =>
+    isSameVenue(a as SDHMEvent, b as SDHMEvent, city)
+  );
 };
 
 /**

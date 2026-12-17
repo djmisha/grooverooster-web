@@ -8,14 +8,14 @@ import { getCanonicalUrl } from "@/utils/canonicalUrl";
 export const metadata: Metadata = {
   title: "Events By City",
   description:
-    "Find electronic music events, EDM shows and nightclub DJ events in cities across North America. Browse events by city to discover house music and dance music near you.",
+    "Find concerts, live music and EDM events in cities across the US & Canada. Browse by city to discover upcoming shows, festivals and DJ events near you.",
   alternates: {
     canonical: "https://www.grooverooster.com/cities",
   },
   openGraph: {
     title: "Events By City - GrooveRooster",
     description:
-      "Find electronic music events, EDM shows and nightclub DJ events in cities across North America.",
+      "Find concerts, live music and EDM events in cities across the US & Canada.",
     type: "website",
     url: "https://www.grooverooster.com/cities",
     images: [
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
         url: "/images/housemusic.png",
         width: 1200,
         height: 630,
-        alt: "Electronic Music Events By City",
+        alt: "Music Events By City",
       },
     ],
   },
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Events By City - GrooveRooster",
     description:
-      "Find electronic music events, EDM shows and nightclub DJ events in cities across North America.",
+      "Find concerts, live music and EDM events in cities across the US & Canada.",
     images: ["/images/housemusic.png"],
   },
 };

@@ -61,12 +61,13 @@ const CitiesStates = ({
       {!showStatesOnly && (
         <>
           <h2 className="font-normal mt-10 text-lg text-blue md:inline-block md:text-xl text-lg mb-4 px-2">
-            Popular Dance Music Cities in North America
+            Popular Music Cities in the US & Canada
           </h2>
           <p className="mb-4 px-2 text-gray-900 dark:text-gray-300">
-            Explore electronic dance music events in major North American
-            cities. From nightclub shows to festivals and DJ performances, find
-            upcoming events in your city or plan your next music destination.
+            Explore concerts, live music and EDM events in major cities across
+            the US & Canada. From club nights and DJ sets to rock, pop, hip-hop
+            and country shows, find upcoming events in your city or plan your
+            next music destination.
           </p>
           <ul>{renderList(cities, "city")}</ul>
         </>
@@ -74,7 +75,7 @@ const CitiesStates = ({
       {!showCitiesOnly && (
         <>
           <h2 className="font-normal mt-10 text-lg text-blue md:inline-block md:text-xl text-lg mb-4 px-2">
-            Browse EDM Events by State
+            Browse Music Events by State
           </h2>
 
           <ul>{renderList(states, "state")}</ul>

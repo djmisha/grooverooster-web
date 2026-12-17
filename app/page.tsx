@@ -7,18 +7,18 @@ import HomeClient from "@/app/HomeClient";
 export const metadata: Metadata = {
   title: siteTitle,
   description:
-    "Find house music, EDM, and electronic dance music events in a city near you. Discover upcoming DJ shows, nightclub events, raves and music festivals.",
+    "Discover music events near you across the US & Canada, from EDM and house music to rock, pop, hip-hop and country concerts. Browse by city, state and artist.",
   keywords: [
-    "house music events",
-    "EDM events near me",
-    "electronic dance music",
-    "nightclub events",
+    "EDM events",
+    "electronic music events",
     "DJ shows",
-    "rave events",
-    "EDM festivals",
-    "dance music concerts",
-    "electronic music near me",
-    "techno events",
+    "music events near me",
+    "live music events",
+    "concerts near me",
+    "upcoming concerts",
+    "live music calendar",
+    "music festivals",
+    "concerts and festivals US and Canada",
   ],
   alternates: {
     canonical: "https://www.grooverooster.com/",
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: siteTitle,
     description:
-      "Find house music, EDM, and electronic dance music events in a city near you. Discover upcoming DJ shows, nightclub events, raves and music festivals.",
+      "Discover music events near you across the US & Canada, from EDM and house music to rock, pop, hip-hop and country concerts. Browse by city, state and artist.",
     url: "https://www.grooverooster.com/",
     type: "website",
     images: [
@@ -34,7 +34,7 @@ export const metadata: Metadata = {
         url: "/images/housemusic.png",
         width: 1200,
         height: 630,
-        alt: "GrooveRooster - House Music & EDM Events",
+        alt: "Music Events Near You: Concerts, EDM, Festivals & DJ Shows",
       },
     ],
   },
@@ -42,7 +42,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: siteTitle,
     description:
-      "Find house music, EDM, and electronic dance music events in a city near you.",
+      "Discover music events near you across the US & Canada, from EDM and house music to rock, pop, hip-hop and country concerts. Browse by city, state and artist.",
     images: ["/images/housemusic.png"],
   },
   other: {

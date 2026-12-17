@@ -24,7 +24,7 @@ export async function generateMetadata({
 
   try {
     const title = `${artistData.name} - Upcoming Events & Artist Information`;
-    const description = `${artistData.name} tour dates, shows, DJ sets & live streams. Find tickets and upcoming events for ${artistData.name} near you.`;
+    const description = `${artistData.name} tour dates, concerts & live shows. Find tickets and upcoming events for ${artistData.name} near you.`;
     const canonicalUrl = getCanonicalUrl(`/artist/${artistData.slug}`);
 
     return {

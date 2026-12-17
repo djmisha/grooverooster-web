@@ -16,7 +16,7 @@ const OrganizationStructuredData = () => {
       height: 630,
     },
     description:
-      "Find the best electronic music events, shows, and festivals in your city. Track your favorite artists and never miss a beat.",
+      "Find concerts, live music and EDM events, shows, and festivals near you across the US & Canada. Track your favorite artists and never miss a beat.",
   };
 
   return (

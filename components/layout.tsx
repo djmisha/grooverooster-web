@@ -1,6 +1,7 @@
 import { ReactNode } from "react";
 
-export const siteTitle = "House Music & EDM Events Across North America";
+export const siteTitle =
+  "Music Events Near You: Concerts, EDM, Festivals & DJ Shows";
 
 interface LayoutProps {
   children: ReactNode;

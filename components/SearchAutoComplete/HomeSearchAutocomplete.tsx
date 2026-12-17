@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { ReactSearchAutocomplete } from "react-search-autocomplete";
 import { formatDataforSearch } from "./HomeSearchAutocomplete.helpers";
 import { toSlug } from "@/utils/getLocations";
@@ -8,6 +9,7 @@ import { SearchItem } from "@/types";
 import { trackListInteraction } from "@/utils/affiliateTracking";
 
 function HomeSearchAutocomplete() {
+  const router = useRouter();
   const [items, setItems] = useState<SearchItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchString, setSearchString] = useState("");
@@ -46,12 +48,10 @@ function HomeSearchAutocomplete() {
       search_type: `homepage_${type.toLowerCase()}`,
     });
     if (type === "Artist") {
-      const url = `artist/${ToSlugArtist(name)}`;
-      window.location.assign(url);
+      router.push(`/artist/${ToSlugArtist(name)}`);
     }
     if (type === "City" || type === "State") {
-      const url = `events/${toSlug(item.name)}`;
-      window.location.assign(url);
+      router.push(`/events/${toSlug(item.name)}`);
     }
   };
 
