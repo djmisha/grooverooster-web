@@ -4,7 +4,6 @@ import {
   artistNameSchema,
   uuidSchema,
   artistSchema,
-  topArtistSchema,
   tagSchema,
   saveTagsBodySchema,
   validateData,
@@ -141,29 +140,6 @@ describe("artistSchema", () => {
   it("rejects an artist with a non-URL image", () => {
     expect(
       artistSchema.safeParse({ name: "DJ", image: "not-a-url" }).success
-    ).toBe(false);
-  });
-});
-
-// ---------------------------------------------------------------------------
-// topArtistSchema
-// ---------------------------------------------------------------------------
-
-describe("topArtistSchema", () => {
-  it("accepts a valid top artist", () => {
-    const topArtist = { name: "Deadmau5", rank: 1, count: 10 };
-    expect(topArtistSchema.safeParse(topArtist).success).toBe(true);
-  });
-
-  it("rejects negative rank", () => {
-    expect(
-      topArtistSchema.safeParse({ name: "Artist", rank: -1 }).success
-    ).toBe(false);
-  });
-
-  it("rejects negative count", () => {
-    expect(
-      topArtistSchema.safeParse({ name: "Artist", count: -5 }).success
     ).toBe(false);
   });
 });

@@ -8,6 +8,7 @@ import EventCard from "@/components/EventCard/EventCard";
 import Button from "@/components/Button/Button";
 import { useEventModalManager } from "@/hooks/useEventModal";
 import { Event } from "@/types";
+import { trackListInteraction } from "@/utils/affiliateTracking";
 
 /**
  * Locator component displays nearby events based on user's current location
@@ -76,7 +77,16 @@ const Locator = () => {
           />
         ))}
       </div>
-      <div className="mt-6 flex justify-center">
+      <div
+        className="mt-6 flex justify-center"
+        onClickCapture={() =>
+          trackListInteraction({
+            action: "see_all",
+            city: locationSlug,
+            placement: "home_near_you",
+          })
+        }
+      >
         <Button href={`/events/${locationSlug}`} variant="primary">
           {`View all events in ${cityState}`}
         </Button>

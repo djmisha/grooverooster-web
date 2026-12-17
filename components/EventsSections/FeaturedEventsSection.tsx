@@ -1,6 +1,9 @@
 import { Event, EventId } from "@/types";
 import EventCarousel from "@/components/EventCarousel/EventCarousel";
-import type { Placement } from "@/utils/affiliateTracking";
+import {
+  trackListInteraction,
+  type Placement,
+} from "@/utils/affiliateTracking";
 
 interface FeaturedEventsSectionProps {
   id: string;
@@ -13,6 +16,7 @@ interface FeaturedEventsSectionProps {
   showStructuredData?: boolean;
   ctaLabel?: string;
   onCtaClick?: () => void;
+  citySlug?: string;
 }
 
 /**
@@ -32,6 +36,7 @@ const FeaturedEventsSection = ({
   showStructuredData = true,
   ctaLabel,
   onCtaClick,
+  citySlug,
 }: FeaturedEventsSectionProps) => {
   if (events.length === 0) return null;
 
@@ -49,7 +54,14 @@ const FeaturedEventsSection = ({
         {ctaLabel && onCtaClick && (
           <button
             type="button"
-            onClick={onCtaClick}
+            onClick={() => {
+              trackListInteraction({
+                action: "see_all",
+                city: citySlug,
+                placement,
+              });
+              onCtaClick?.();
+            }}
             className="self-start text-sm font-semibold text-pink transition-colors hover:text-pink/80 focus:outline-none focus:ring-2 focus:ring-pink focus:ring-offset-2 sm:self-auto dark:focus:ring-offset-gray-900"
           >
             {ctaLabel}

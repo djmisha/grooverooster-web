@@ -1,5 +1,6 @@
 import { MouseEvent, useState, useMemo } from "react";
 import Icon from "@/components/Icon/Icon";
+import { trackListInteraction } from "@/utils/affiliateTracking";
 
 interface FilterItem {
   name: string;
@@ -16,6 +17,7 @@ interface MenuListProps {
   setSearchTerm?: (term: string) => void;
   onClose: (e: MouseEvent) => void;
   showCounts?: boolean; // New prop to control whether to show counts
+  citySlug?: string;
 }
 
 export const MenuList = ({
@@ -27,6 +29,7 @@ export const MenuList = ({
   setSearchTerm,
   onClose,
   showCounts = true, // Default to showing counts for backward compatibility
+  citySlug,
 }: MenuListProps) => {
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -115,6 +118,11 @@ export const MenuList = ({
             key={`${index}-${itemName}`}
             onClick={(e) => {
               if (setSearchTerm) setSearchTerm(searchValue);
+              trackListInteraction({
+                action: "search",
+                city: citySlug,
+                search_type: text,
+              });
               onClose(e);
             }}
             className="flex justify-between items-center cursor-pointer py-2.5 px-4 text-base font-normal text-gray-600 dark:text-gray-300 border-b border-gray-200 dark:border-gray-700 transition-colors duration-200 ease-in hover:bg-indigo-600/10 dark:hover:bg-indigo-400/10 bg-white dark:bg-gray-900"

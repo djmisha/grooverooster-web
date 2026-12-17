@@ -1,6 +1,7 @@
 import React from "react";
 import { scrollToPageTop } from "@/utils/scrollUtils";
 import { getEventsPageHref } from "@/utils/pagination";
+import { trackListInteraction } from "@/utils/affiliateTracking";
 import {
   Pagination,
   PaginationContent,
@@ -65,6 +66,11 @@ const EventsPagination: React.FC<EventsPaginationProps> = ({
     }
 
     event.preventDefault();
+    trackListInteraction({
+      action: "pagination",
+      city: locationSlug,
+      list_position: pageNumber,
+    });
     onPageChange(pageNumber);
     scrollToPageTop();
   };

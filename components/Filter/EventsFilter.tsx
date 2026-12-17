@@ -8,12 +8,17 @@ import { ListFacets } from "@/utils/listPayload";
 interface EventsFilterProps {
   facets: ListFacets;
   setSearchTerm: (term: string) => void;
+  citySlug?: string;
 }
 
 /**
  * EventsFilter component provides filtering UI for events by venue, artist, date, and series
  */
-const EventsFilter = ({ facets, setSearchTerm }: EventsFilterProps) => {
+const EventsFilter = ({
+  facets,
+  setSearchTerm,
+  citySlug,
+}: EventsFilterProps) => {
   const [isDateMenuOpen, setIsDateMenuOpen] = useState(false);
   const [isVenueMenuOpen, setIsVenueMenuOpen] = useState(false);
   const [isArtistMenuOpen, setIsArtistMenuOpen] = useState(false);
@@ -239,6 +244,7 @@ const EventsFilter = ({ facets, setSearchTerm }: EventsFilterProps) => {
             dates={dates}
             setSearchTerm={setSearchTerm}
             onClose={() => setIsDateMenuOpen(false)}
+            citySlug={citySlug}
           />
         )}
       </MenuOverlay>
@@ -258,6 +264,7 @@ const EventsFilter = ({ facets, setSearchTerm }: EventsFilterProps) => {
               isOpen={isVenueMenuOpen}
               title="Venues"
               setSearchTerm={setSearchTerm}
+              citySlug={citySlug}
               onClose={() => setIsVenueMenuOpen(false)}
               showCounts={true}
             />
@@ -280,6 +287,7 @@ const EventsFilter = ({ facets, setSearchTerm }: EventsFilterProps) => {
               isOpen={isArtistMenuOpen}
               title="Artists"
               setSearchTerm={setSearchTerm}
+              citySlug={citySlug}
               onClose={() => setIsArtistMenuOpen(false)}
               showCounts={false}
             />
@@ -302,6 +310,7 @@ const EventsFilter = ({ facets, setSearchTerm }: EventsFilterProps) => {
               title="Series"
               isOpen={isSeriesMenuOpen}
               setSearchTerm={setSearchTerm}
+              citySlug={citySlug}
               onClose={() => setIsSeriesMenuOpen(false)}
               showCounts={true}
             />
@@ -324,6 +333,7 @@ const EventsFilter = ({ facets, setSearchTerm }: EventsFilterProps) => {
               title="Festivals"
               isOpen={isFestivalMenuOpen}
               setSearchTerm={setSearchTerm}
+              citySlug={citySlug}
               onClose={() => setIsFestivalMenuOpen(false)}
               showCounts={true}
             />

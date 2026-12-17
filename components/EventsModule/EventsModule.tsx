@@ -274,6 +274,7 @@ const EventsModule = ({
                 placement="dance_carousel"
                 ctaLabel="See all Dance/Electronic"
                 onCtaClick={() => handleGenreSelect("Dance/Electronic")}
+                citySlug={locationSlug}
               />
               <FeaturedEventsSection
                 id="ticketmaster-concerts"
@@ -291,7 +292,11 @@ const EventsModule = ({
             <h2 className="mt-4 text-[16px] pl-2 text-gray-500 text-left font-normal pb-2 md:mt-4 md:mb-6 md:block md:text-[20px]">
               {allEventsHeading}
             </h2>
-            <EventsFiltered facets={facets} setSearchTerm={setSearchTerm} />
+            <EventsFiltered
+              facets={facets}
+              setSearchTerm={setSearchTerm}
+              citySlug={locationSlug}
+            />
             <Filter
               events={events}
               setEvents={setEvents}
@@ -306,6 +311,7 @@ const EventsModule = ({
                 genres={payload.facets.genres}
                 selectedGenre={selectedGenre}
                 onGenreSelect={handleGenreSelect}
+                citySlug={locationSlug}
               />
             )}
             <div className="grid grid-cols-1 gap-4 p-0 px-2.5 pb-10 pt-4 md:pt-10 transition-all duration-300 ease-out md:grid-cols-2 md:gap-8 xl:grid-cols-3">

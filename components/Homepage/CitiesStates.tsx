@@ -4,11 +4,14 @@ import { useContext } from "react";
 import { AppContext } from "@/features/AppContext";
 import Link from "next/link";
 import { Location } from "@/types";
+import { trackListInteraction } from "@/utils/affiliateTracking";
 
 interface CitiesStatesProps {
   locations: Location[];
   showCitiesOnly?: boolean;
   showStatesOnly?: boolean;
+  /** True only on the homepage, so city picks there send homepage_city_pick. */
+  trackCityPick?: boolean;
 }
 
 /**
@@ -18,6 +21,7 @@ const CitiesStates = ({
   locations,
   showCitiesOnly = false,
   showStatesOnly = false,
+  trackCityPick = false,
 }: CitiesStatesProps) => {
   const cities = locations.filter((location) => location.city);
   const states = locations.filter(
@@ -36,7 +40,15 @@ const CitiesStates = ({
       <li key={location.id}>
         <Link
           href={`/events/${location.slug}`}
-          onClick={() => handleClick(location)}
+          onClick={() => {
+            if (trackCityPick && location.city) {
+              trackListInteraction({
+                action: "homepage_city_pick",
+                city: location.slug,
+              });
+            }
+            handleClick(location);
+          }}
         >
           {String(location[property])}
         </Link>

@@ -196,7 +196,12 @@ export default async function EventPage({
               This event has already happened.
             </p>
           )}
-          <EventDetails event={event} placement="event_page" listPosition={1} />
+          <EventDetails
+            event={event}
+            placement="event_page"
+            listPosition={1}
+            pageType="event_page"
+          />
           <EventLinkList
             title={`More at ${event.venue?.name}`}
             events={atVenue}

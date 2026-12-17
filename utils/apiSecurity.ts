@@ -12,8 +12,6 @@ import { NextApiRequest, NextApiResponse } from "next";
 
 // Endpoints that remain open for frontend calls (no token required)
 const FRONTEND_OPEN_ENDPOINTS = [
-  "/api/supabase/gettopartists",
-  "/api/supabase/posttopartists",
   "/api/saveTags",
   "/api/frontend/events",
   // "/api/sdhm",

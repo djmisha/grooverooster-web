@@ -1,11 +1,8 @@
 import { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import Layout from "@/components/layout";
-import {
-  getArtistData,
-  getArtistEvents,
-  getArtistLastFM,
-} from "@/utils/getArtists";
+import { getArtistData, getArtistLastFM } from "@/utils/getArtists";
+import { getArtistEvents } from "@/utils/getArtistEvents.server";
 import ArtistImage from "@/components/Artists/ArtistImage";
 import ArtistBio from "@/components/Artists/ArtistBio";
 import GoogleAutoAds from "@/components/3rdParty/googleAds";
