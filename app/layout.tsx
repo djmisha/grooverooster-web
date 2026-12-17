@@ -19,45 +19,45 @@ const poppins = Poppins({
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.grooverooster.com"),
   title: {
-    default: "GrooveRooster - Discover Electronic Music Events Near You",
+    default: "Music Events Near You: Concerts, EDM, Festivals & DJ Shows",
     template: "%s | GrooveRooster",
   },
   description:
-    "Find the best electronic music events, shows, and festivals in your city. Track your favorite artists and never miss a beat.",
+    "Discover music events near you across the US & Canada, from EDM and house music to rock, pop, hip-hop and country concerts. Browse by city, state and artist.",
   keywords: [
-    "electronic music events",
     "EDM events",
-    "house music events",
-    "dance music concerts",
-    "nightclub events",
+    "electronic music events",
     "DJ shows",
-    "rave events",
-    "EDM festivals",
-    "electronic dance music",
-    "techno events",
+    "music events near me",
+    "live music events",
+    "concerts near me",
+    "upcoming concerts",
+    "live music calendar",
+    "music festivals",
+    "concerts and festivals US and Canada",
   ],
   openGraph: {
     siteName: "GrooveRooster",
     type: "website",
     locale: "en_US",
     url: "https://www.grooverooster.com",
-    title: "GrooveRooster - Discover Electronic Music Events Near You",
+    title: "Music Events Near You: Concerts, EDM, Festivals & DJ Shows",
     description:
-      "Find the best electronic music events, shows, and festivals in your city. Track your favorite artists and never miss a beat.",
+      "Discover music events near you across the US & Canada, from EDM and house music to rock, pop, hip-hop and country concerts. Browse by city, state and artist.",
     images: [
       {
         url: "/images/housemusic.png",
         width: 1200,
         height: 630,
-        alt: "GrooveRooster - Electronic Music Events",
+        alt: "Music Events Near You: Concerts, EDM, Festivals & DJ Shows",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "GrooveRooster - Discover Electronic Music Events Near You",
+    title: "Music Events Near You: Concerts, EDM, Festivals & DJ Shows",
     description:
-      "Find the best electronic music events, shows, and festivals in your city. Track your favorite artists and never miss a beat.",
+      "Discover music events near you across the US & Canada, from EDM and house music to rock, pop, hip-hop and country concerts. Browse by city, state and artist.",
     images: ["/images/housemusic.png"],
   },
 };
