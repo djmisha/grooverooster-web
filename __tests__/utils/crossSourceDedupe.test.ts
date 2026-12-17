@@ -3,7 +3,10 @@ jest.mock("next/cache", () => ({
 }));
 
 import { Event } from "@/types";
-import { dedupeArtistEvents } from "@/utils/getArtistEvents.server";
+import {
+  dedupeArtistEvents,
+  reconcileArtistEventsWithCityLists,
+} from "@/utils/getArtistEvents.server";
 import {
   calculateVenueSimilarity,
   cityWordsOf,
@@ -332,5 +335,236 @@ describe("dedupeArtistEvents", () => {
     expect(result[1].link).toBe(
       "https://edmtrain.com/atlanta-ga/nghtmre-535310"
     );
+  });
+});
+
+const atlantaShow = (id: number, link: string): Event =>
+  asEvent({
+    id,
+    name: "NGHTMRE",
+    date: "2026-12-19",
+    venue: { name: "Believe Music Hall", city: "Atlanta", state: "GA" },
+    artistlist: [{ name: "NGHTMRE" }],
+    source: "edmtrain",
+    link,
+  });
+
+const orlandoEdm = asEvent({
+  id: 517532,
+  name: "ETERNAL NYE",
+  date: "2026-12-30",
+  venue: { name: "Orlando Amphitheater", city: "Orlando", state: "FL" },
+  artistlist: [{ name: "Other Act" }],
+  source: "edmtrain",
+  link: "https://edmtrain.com/orlando-fl/eternal-nye-517532",
+});
+
+const orlandoTm = asEvent({
+  id: 1602838765,
+  name: "ETERNAL NYE",
+  date: "2026-12-30",
+  venue: { name: "Orlando Amphitheater", city: "Orlando", state: "FL" },
+  artistlist: [{ name: "Different Lineup" }],
+  source: "ticketmaster",
+  link: "https://ticketmaster.evyy.net/c/1602838765",
+});
+
+const newOrleans = asEvent({
+  id: 554610,
+  name: "Subtronics",
+  date: "2026-02-14",
+  venue: { name: "New Orleans", city: "New Orleans", state: "LA" },
+  artistlist: [{ name: "Subtronics" }],
+  source: "edmtrain",
+  link: "https://edmtrain.com/new-orleans-la/subtronics-554610",
+});
+
+const mardiGras = asEvent({
+  id: 553811,
+  name: "Mardi Gras World",
+  date: "2026-02-14",
+  venue: { name: "Mardi Gras World", city: "New Orleans", state: "LA" },
+  artistlist: [{ name: "Other" }],
+  source: "edmtrain",
+  link: "https://edmtrain.com/new-orleans-la/mardi-gras-553811",
+});
+
+const novaTm = (id: number): Event =>
+  asEvent({
+    id,
+    name: "NGHTMRE",
+    date: "2027-01-02",
+    venue: { name: "Nova SD", city: "San Diego", state: "CA" },
+    artistlist: [{ name: "NGHTMRE" }],
+    source: "ticketmaster",
+    link: `https://ticketmaster.evyy.net/c/${id}`,
+  });
+
+const unmatched = asEvent({
+  id: 424242,
+  name: "Solo Show",
+  date: "2026-11-01",
+  venue: { name: "The Tabernacle", city: "Atlanta", state: "GA" },
+  artistlist: [{ name: "Nobody" }],
+  source: "edmtrain",
+  link: "https://edmtrain.com/atlanta-ga/solo-424242",
+});
+
+describe("reconcileArtistEventsWithCityLists", () => {
+  const edm561094 = atlantaShow(
+    561094,
+    "https://edmtrain.com/atlanta-ga/nghtmre-561094"
+  );
+  const edm535310 = atlantaShow(
+    535310,
+    "https://edmtrain.com/atlanta-ga/nghtmre-535310"
+  );
+
+  it("maps 561094 and 535310 onto the surviving city row once", () => {
+    const result = reconcileArtistEventsWithCityLists(
+      [edm561094, edm535310],
+      new Map([["atlanta", [edm535310]]])
+    );
+
+    expect(result.map((event) => event.id)).toEqual([535310]);
+    expect(result[0]).toBe(edm535310);
+    expect(edm561094.link).toBe(
+      "https://edmtrain.com/atlanta-ga/nghtmre-561094"
+    );
+  });
+
+  it("replaces 517532 with Ticketmaster 1602838765 from the city list", () => {
+    const result = reconcileArtistEventsWithCityLists(
+      [orlandoEdm],
+      new Map([["orlando", [orlandoTm]]])
+    );
+
+    expect(result.map((event) => event.id)).toEqual([1602838765]);
+    expect(result[0]).toBe(orlandoTm);
+    expect(orlandoEdm.link).toBe(
+      "https://edmtrain.com/orlando-fl/eternal-nye-517532"
+    );
+  });
+
+  it("keeps 554610 unchanged when that id is already on the city list", () => {
+    const result = reconcileArtistEventsWithCityLists(
+      [newOrleans],
+      new Map([["new-orleans", [newOrleans, mardiGras]]])
+    );
+
+    expect(result).toEqual([newOrleans]);
+    expect(result[0]).toBe(newOrleans);
+    expect(result[0].link).toBe(
+      "https://edmtrain.com/new-orleans-la/subtronics-554610"
+    );
+  });
+
+  it("collapses a Ticketmaster duplicate pair onto the surviving city row", () => {
+    const kept = novaTm(1538554477);
+    const duplicate = novaTm(1580609184);
+    const result = reconcileArtistEventsWithCityLists(
+      [kept, duplicate],
+      new Map([["san-diego", [kept]]])
+    );
+
+    expect(result.map((event) => event.id)).toEqual([1538554477]);
+    expect(result[0]).toBe(kept);
+  });
+
+  it("drops an event that is not on the city list and has no matching row", () => {
+    const result = reconcileArtistEventsWithCityLists(
+      [unmatched],
+      new Map([["atlanta", [edm535310]]])
+    );
+
+    expect(result).toEqual([]);
+    expect(unmatched.link).toBe("https://edmtrain.com/atlanta-ga/solo-424242");
+  });
+
+  it("keeps a city's events unchanged when that city list failed to load", () => {
+    const result = reconcileArtistEventsWithCityLists(
+      [edm561094, unmatched],
+      new Map([["atlanta", null]])
+    );
+
+    expect(result).toEqual([edm561094, unmatched]);
+    expect(result[0].link).toBe(edm561094.link);
+    expect(result[1].link).toBe(unmatched.link);
+  });
+
+  it("aligns an EDM Train-only artist list when the artist endpoint has no Ticketmaster rows", () => {
+    const artistEvents = [
+      edm561094,
+      edm535310,
+      orlandoEdm,
+      newOrleans,
+      unmatched,
+    ];
+    const deduped = dedupeArtistEvents(artistEvents);
+
+    expect(deduped.every((event) => event.source === "edmtrain")).toBe(true);
+    expect(deduped.map((event) => event.id)).toEqual([
+      561094, 535310, 517532, 554610, 424242,
+    ]);
+
+    const result = reconcileArtistEventsWithCityLists(
+      deduped,
+      new Map<string, Event[] | null>([
+        ["atlanta", [edm535310]],
+        ["orlando", [orlandoTm]],
+        ["new-orleans", [newOrleans, mardiGras]],
+      ])
+    );
+
+    expect(result.map((event) => event.id)).toEqual([
+      535310, 1602838765, 554610,
+    ]);
+    expect(result[0]).toBe(edm535310);
+    expect(result[1]).toBe(orlandoTm);
+    expect(result[2]).toBe(newOrleans);
+    expect(result[2].link).toBe(
+      "https://edmtrain.com/new-orleans-la/subtronics-554610"
+    );
+    expect(edm561094.link).toBe(
+      "https://edmtrain.com/atlanta-ga/nghtmre-561094"
+    );
+  });
+
+  it("aligns mixed EDM Train and Ticketmaster rows when the artist endpoint returns both", () => {
+    const keptNova = novaTm(1538554477);
+    const duplicateNova = novaTm(1580609184);
+    const artistEvents = [
+      ductworkEdm,
+      ductworkTm,
+      edm561094,
+      edm535310,
+      orlandoEdm,
+      keptNova,
+      duplicateNova,
+    ];
+    const deduped = dedupeArtistEvents(artistEvents);
+
+    expect(deduped.map((event) => event.id)).not.toContain(534369);
+    expect(deduped.map((event) => event.id)).toContain(1590213813);
+    expect(deduped.map((event) => event.id)).toEqual(
+      expect.arrayContaining([561094, 535310, 517532, 1538554477, 1580609184])
+    );
+
+    const result = reconcileArtistEventsWithCityLists(
+      deduped,
+      new Map<string, Event[] | null>([
+        ["houston", [ductworkTm]],
+        ["atlanta", [edm535310]],
+        ["orlando", [orlandoTm]],
+        ["san-diego", [keptNova]],
+      ])
+    );
+
+    expect(result.map((event) => event.id)).toEqual([
+      1590213813, 535310, 1602838765, 1538554477,
+    ]);
+    expect(result[0]).toBe(ductworkTm);
+    expect(result[0].link).toBe("https://ticketmaster.evyy.net/c/1590213813");
+    expect(ductworkEdm.link).toBe(EDMTRAIN_LINK);
   });
 });
