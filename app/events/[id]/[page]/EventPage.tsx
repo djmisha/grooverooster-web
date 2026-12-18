@@ -15,6 +15,7 @@ import {
   isPastEvent,
   todayPacific,
 } from "@/utils/eventUrl";
+import { groupCityVenues, slugifyVenue } from "@/utils/venues";
 
 const TITLE_MAX = 44; // + " | GrooveRooster" (app/layout.tsx title.template) = 60
 const DESCRIPTION_MAX = 155;
@@ -99,28 +100,42 @@ const EventLinkList = ({
   title,
   events,
   citySlug,
+  moreHref,
+  moreLabel,
 }: {
   title: string;
   events: Event[];
   citySlug: string;
+  moreHref?: string;
+  moreLabel?: string;
 }) => {
-  if (events.length === 0) return null;
+  if (events.length === 0 && !moreHref) return null;
   return (
     <section className="border-t border-gray-200 dark:border-gray-700 px-4 py-6">
       <h2 className="mb-3 text-lg font-normal text-pink">{title}</h2>
-      <ul className="flex flex-col gap-2">
-        {events.map((e) => (
-          <li key={e.id}>
-            <a
-              href={getEventPath(e, citySlug) as string}
-              className="text-sm text-gray-700 dark:text-gray-300 hover:underline"
-            >
-              {dayjs(e.date.slice(0, 10)).format("ddd, MMM D")} ·{" "}
-              {headlineOf(e)} at {e.venue?.name}
-            </a>
-          </li>
-        ))}
-      </ul>
+      {events.length > 0 && (
+        <ul className="flex flex-col gap-2">
+          {events.map((e) => (
+            <li key={e.id}>
+              <a
+                href={getEventPath(e, citySlug) as string}
+                className="text-sm text-gray-700 dark:text-gray-300 hover:underline"
+              >
+                {dayjs(e.date.slice(0, 10)).format("ddd, MMM D")} ·{" "}
+                {headlineOf(e)} at {e.venue?.name}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+      {moreHref && moreLabel ? (
+        <a
+          href={moreHref}
+          className="mt-3 inline-block text-sm text-gray-700 dark:text-gray-300 hover:underline"
+        >
+          {moreLabel}
+        </a>
+      ) : null}
     </section>
   );
 };
@@ -150,13 +165,38 @@ export default async function EventPage({
   const today = todayPacific();
   const weekEnd = dayjs(today).add(7, "day").format("YYYY-MM-DD");
   const venueName = event.venue?.name?.trim().toLowerCase();
+  const displayVenueName =
+    event.venue?.canonical_name?.trim() ||
+    event.venue?.name?.trim() ||
+    "this venue";
   const genre = event.primary_genre?.name;
   const upcoming = events.filter(
     (e) => String(e.id) !== eventId && e.date.slice(0, 10) >= today
   );
-  const atVenue = upcoming
-    .filter((e) => e.venue?.name?.trim().toLowerCase() === venueName)
-    .slice(0, 6);
+  const sharesVenue = (e: Event): boolean => {
+    if (e.venue?.canonical_id && event.venue?.canonical_id) {
+      return e.venue.canonical_id === event.venue.canonical_id;
+    }
+    return e.venue?.name?.trim().toLowerCase() === venueName;
+  };
+  const atVenue = upcoming.filter(sharesVenue).slice(0, 6);
+  const eventVenueSlug =
+    event.venue?.slug?.trim().toLowerCase() ||
+    slugifyVenue(event.venue?.name ?? "");
+  const matchedVenue = event.venue?.is_placeholder
+    ? undefined
+    : groupCityVenues(events, citySlug).find((venue) =>
+        event.venue?.canonical_id
+          ? venue.canonicalId === event.venue.canonical_id
+          : venue.slug === eventVenueSlug
+      );
+  const moreHref =
+    matchedVenue && matchedVenue.n365 >= 1
+      ? `/events/${citySlug}/venues/${matchedVenue.slug}`
+      : undefined;
+  const moreLabel = moreHref
+    ? `See all upcoming shows at ${displayVenueName} →`
+    : undefined;
   const thisWeek = upcoming
     .filter(
       (e) =>
@@ -203,9 +243,11 @@ export default async function EventPage({
             pageType="event_page"
           />
           <EventLinkList
-            title={`More at ${event.venue?.name}`}
+            title={`More at ${displayVenueName}`}
             events={atVenue}
             citySlug={citySlug}
+            moreHref={moreHref}
+            moreLabel={moreLabel}
           />
           <EventLinkList
             title={`Similar shows this week in ${city}`}

@@ -13,6 +13,8 @@ import EventsPagination from "@/components/EventsPagination/EventsPagination";
 import GenreNav from "@/components/GenreNav/GenreNav";
 import FeaturedEventsSection from "@/components/EventsSections/FeaturedEventsSection";
 import CityIntro from "@/components/CityIntro/CityIntro";
+import PopularVenues from "@/components/PopularVenues/PopularVenues";
+import type { PopularVenueLink } from "@/components/PopularVenues/PopularVenues";
 import { useEventModalManager } from "@/hooks/useEventModal";
 import { Event, Location } from "@/types";
 import { CityIntro as CityIntroData } from "@/utils/cityIntro";
@@ -36,6 +38,7 @@ interface EventsModuleProps {
   initialGenre?: string | null;
   eventId?: string;
   intro?: CityIntroData | null;
+  popularVenues?: PopularVenueLink[];
 }
 
 /**
@@ -49,6 +52,7 @@ const EventsModule = ({
   initialGenre = null,
   eventId: _eventId,
   intro = null,
+  popularVenues,
 }: EventsModuleProps) => {
   const router = useRouter();
   const { openEventId, setOpenEventId } = useEventModalManager(); // Use the hook
@@ -261,6 +265,17 @@ const EventsModule = ({
           {showFeaturedSections && intro && intro.eventCount > 0 && city && (
             <CityIntro city={city} intro={intro} />
           )}
+
+          {showFeaturedSections &&
+            city &&
+            popularVenues &&
+            popularVenues.length >= 3 && (
+              <PopularVenues
+                city={city}
+                locationSlug={locationSlug}
+                venues={popularVenues}
+              />
+            )}
 
           {showFeaturedSections && (
             <>

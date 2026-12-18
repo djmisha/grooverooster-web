@@ -1,7 +1,8 @@
 import { MetadataRoute } from "next";
-import { getLocations } from "@/utils/getLocations";
+import { getLocations, toSlug } from "@/utils/getLocations";
 import { getSDHMEventsCached } from "@/utils/getEvents.server";
 import { filterPastEventsClientSide } from "@/utils/dateFilterHelpers";
+import { groupCityVenues, isIndexableVenue } from "@/utils/venues";
 
 // The listing follows live event counts; never serve a build-time snapshot.
 export const dynamic = "force-dynamic";
@@ -12,27 +13,43 @@ export const MIN_SITEMAP_EVENTS = 10;
 const SITE = "https://www.grooverooster.com";
 const FETCH_BATCH = 8;
 
+export interface CitySitemapData {
+  upcomingCount: number;
+  indexableVenueSlugs: string[];
+}
+
 /**
- * Upcoming events for one city. Returns Infinity when the fetch fails, so an
- * upstream outage never drops a URL from the sitemap.
+ * Upcoming count and indexable venue slugs from one cached events fetch.
+ * On failure, upcomingCount is Infinity so an outage never drops a city URL,
+ * and no venue URLs are emitted.
  */
-const countUpcoming = async (
+export const fetchCitySitemapData = async (
   id: string | number,
-  city: string
-): Promise<number> => {
+  city: string,
+  locationSlug: string = toSlug(city)
+): Promise<CitySitemapData> => {
   try {
-    const locationId = typeof id === "string" ? parseInt(id) : id;
+    const locationId = typeof id === "string" ? parseInt(id, 10) : id;
     const events = await getSDHMEventsCached(locationId, city);
-    return filterPastEventsClientSide(events).length;
+    return {
+      upcomingCount: filterPastEventsClientSide(events).length,
+      indexableVenueSlugs: groupCityVenues(events, locationSlug)
+        .filter(isIndexableVenue)
+        .map((venue) => venue.slug),
+    };
   } catch {
-    return Number.POSITIVE_INFINITY;
+    return {
+      upcomingCount: Number.POSITIVE_INFINITY,
+      indexableVenueSlugs: [],
+    };
   }
 };
 
 /**
  * Sitemap: static hubs plus every location with MIN_SITEMAP_EVENTS or more
  * upcoming events. A state counts the events of its cities; states without
- * cities count 0. No lastmod: no stored timestamp reflects real changes.
+ * cities count 0. Cities with at least one indexable venue also list the hub
+ * and those venue URLs. No lastmod: no stored timestamp reflects real changes.
  *
  * @returns Sitemap entries
  */
@@ -40,20 +57,25 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const locations = getLocations();
   const cities = locations.filter((location) => location.city);
 
-  const cityCounts = new Map<string, number>();
+  const cityData = new Map<string, CitySitemapData>();
   for (let i = 0; i < cities.length; i += FETCH_BATCH) {
     const batch = cities.slice(i, i + FETCH_BATCH);
-    const counts = await Promise.all(
-      batch.map((city) => countUpcoming(city.id, city.city as string))
+    const results = await Promise.all(
+      batch.map((city) =>
+        fetchCitySitemapData(city.id, city.city as string, city.slug)
+      )
     );
-    batch.forEach((city, j) => cityCounts.set(city.slug, counts[j]));
+    batch.forEach((city, index) => {
+      cityData.set(city.slug, results[index]);
+    });
   }
 
   const stateCounts = new Map<string, number>();
   for (const city of cities) {
     stateCounts.set(
       city.state,
-      (stateCounts.get(city.state) ?? 0) + (cityCounts.get(city.slug) ?? 0)
+      (stateCounts.get(city.state) ?? 0) +
+        (cityData.get(city.slug)?.upcomingCount ?? 0)
     );
   }
 
@@ -67,7 +89,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const locationRoutes: MetadataRoute.Sitemap = locations
     .filter((location) => {
       const count = location.city
-        ? (cityCounts.get(location.slug) ?? 0)
+        ? (cityData.get(location.slug)?.upcomingCount ?? 0)
         : (stateCounts.get(location.state) ?? 0);
       return count >= MIN_SITEMAP_EVENTS;
     })
@@ -77,5 +99,23 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.8,
     }));
 
-  return [...routes, ...locationRoutes];
+  const venueRoutes: MetadataRoute.Sitemap = [];
+  for (const city of cities) {
+    const slugs = cityData.get(city.slug)?.indexableVenueSlugs ?? [];
+    if (slugs.length < 1) continue;
+    venueRoutes.push({
+      url: `${SITE}/events/${city.slug}/venues`,
+      changeFrequency: "weekly",
+      priority: 0.7,
+    });
+    for (const slug of slugs) {
+      venueRoutes.push({
+        url: `${SITE}/events/${city.slug}/venues/${slug}`,
+        changeFrequency: "weekly",
+        priority: 0.7,
+      });
+    }
+  }
+
+  return [...routes, ...locationRoutes, ...venueRoutes];
 }

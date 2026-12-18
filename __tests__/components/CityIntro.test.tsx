@@ -80,6 +80,41 @@ describe("CityIntro", () => {
     ]);
   });
 
+  it("links indexable venues and keeps thin venues as plain text", () => {
+    act(() => {
+      root.render(
+        <CityIntro
+          city="San Diego"
+          intro={makeIntro({
+            topVenues: [
+              {
+                name: "Belly Up",
+                count: 40,
+                href: "/events/san-diego/venues/belly-up",
+              },
+              {
+                name: "Nova SD",
+                count: 27,
+                href: "/events/san-diego/venues/nova-sd",
+              },
+              { name: "Music Box", count: 20 },
+            ],
+          })}
+        />
+      );
+    });
+
+    expect(container.textContent).toContain(
+      "The busiest venues are Belly Up (40 events), Nova SD (27 events) and Music Box (20 events)."
+    );
+    const hrefs = Array.from(container.querySelectorAll("a")).map((anchor) =>
+      anchor.getAttribute("href")
+    );
+    expect(hrefs).toContain("/events/san-diego/venues/belly-up");
+    expect(hrefs).toContain("/events/san-diego/venues/nova-sd");
+    expect(hrefs).not.toContain("/events/san-diego/venues/music-box");
+  });
+
   it("omits paragraphs for empty sections and renders no headings", () => {
     act(() => {
       root.render(

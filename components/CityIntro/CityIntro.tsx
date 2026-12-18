@@ -18,6 +18,11 @@ const joinList = (items: string[]) =>
   items.length <= 1
     ? items.join("")
     : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
+const venueSeparator = (index: number, total: number): string => {
+  if (index === 0) return "";
+  if (index === total - 1) return " and ";
+  return ", ";
+};
 const roundedCount = (n: number) =>
   n >= 10 ? `${Math.floor(n / 10) * 10}+` : String(n);
 
@@ -54,7 +59,20 @@ export default function CityIntro({
       {topVenues.length > 0 && (
         <p>
           The busiest venues are{" "}
-          {joinList(topVenues.map((v) => `${v.name} (${v.count} events)`))}.
+          {topVenues.map((venue, index) => (
+            <span key={`${venue.name}-${venue.count}`}>
+              {venueSeparator(index, topVenues.length)}
+              {venue.href ? (
+                <Link href={venue.href} className="hover:underline">
+                  {venue.name}
+                </Link>
+              ) : (
+                venue.name
+              )}{" "}
+              ({venue.count} events)
+            </span>
+          ))}
+          .
         </p>
       )}
       {nextBigDates.length > 0 && (
