@@ -10,6 +10,7 @@ import { buildEventsSeo } from "@/utils/utilities";
 import { filterPastEventsClientSide } from "@/utils/dateFilterHelpers";
 import { countEventGenres } from "@/utils/eventSections";
 import { buildCityIntro } from "@/utils/cityIntro";
+import { groupCityVenues, isIndexableVenue } from "@/utils/venues";
 import { buildListPayload } from "@/utils/listPayload";
 import type { GenreCount } from "@/utils/utilities";
 import EventsModule from "@/components/EventsModule/EventsModule";
@@ -318,6 +319,17 @@ export default async function EventsLocation({
     initialPage === 1 && !initialGenre
       ? buildCityIntro(upcomingEvents, locationData.slug)
       : null;
+  const popularVenueLinks =
+    initialPage === 1 && !initialGenre
+      ? groupCityVenues(upcomingEvents, locationData.slug)
+          .filter(isIndexableVenue)
+          .slice(0, 6)
+          .map((venue) => ({
+            name: venue.name,
+            slug: venue.slug,
+            n90: venue.n90,
+          }))
+      : [];
 
   const canonicalUrl = getCanonicalUrl(
     getEventsPageHref(locationData.slug, initialPage)
@@ -350,6 +362,9 @@ export default async function EventsLocation({
         initialPage={initialPage}
         initialGenre={initialGenre}
         intro={intro}
+        popularVenues={
+          popularVenueLinks.length >= 3 ? popularVenueLinks : undefined
+        }
       />
     </Layout>
   );

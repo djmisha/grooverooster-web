@@ -27,6 +27,10 @@ export interface Genre {
 export interface Venue {
   name: string;
   id?: string | number;
+  canonical_id?: string;
+  slug?: string;
+  canonical_name?: string;
+  is_placeholder?: boolean;
   address?: string;
   city?: string;
   state?: string;
