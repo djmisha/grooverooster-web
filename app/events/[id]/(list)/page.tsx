@@ -3,6 +3,10 @@ import EventsLocation, { buildLocationMetadata } from "../EventsLocation";
 
 export const revalidate = 86400;
 
+export async function generateStaticParams() {
+  return [];
+}
+
 interface LocationPageProps {
   params: Promise<{ id: string }>;
 }

@@ -22,6 +22,7 @@ const loadArtistEvents = cache(
     async (id: string | number): Promise<Event[]> => {
       const res = await fetch(`${process.env.API_URL_SDHM}/artist/${id}`, {
         headers: { "x-api-key": process.env.API_KEY_SDHM ?? "" },
+        cache: "force-cache",
       });
       if (!res.ok) throw new Error(`events-api artist ${id}: ${res.status}`);
       const json: { data?: Event[] } = await res.json();

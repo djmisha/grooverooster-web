@@ -8,6 +8,10 @@ import { getStateInfo, isStateLandingPage } from "@/utils/getLocations";
 
 export const revalidate = 86400;
 
+export async function generateStaticParams() {
+  return [];
+}
+
 interface PaginatedLocationProps {
   params: Promise<{ id: string; page: string }>;
 }

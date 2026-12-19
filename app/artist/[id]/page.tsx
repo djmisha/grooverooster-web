@@ -12,6 +12,10 @@ import ArtistEventsClient from "@/app/artist/[id]/ArtistEventsClient";
 
 export const revalidate = 86400;
 
+export async function generateStaticParams() {
+  return [];
+}
+
 interface ArtistPageProps {
   params: Promise<{ id: string }>;
 }

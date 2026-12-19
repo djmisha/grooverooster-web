@@ -18,6 +18,10 @@ import { loadCityVenues } from "../loadCityVenues";
 
 export const revalidate = 86400;
 
+export async function generateStaticParams() {
+  return [];
+}
+
 interface VenuePageProps {
   params: Promise<{ id: string; venueSlug: string }>;
 }
