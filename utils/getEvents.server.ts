@@ -1,6 +1,6 @@
 import { cache } from "react";
 import { unstable_cache } from "next/cache";
-import { getSDHMEvents } from "./getEvents";
+import { fetchCityEvents } from "./sdhmEvents.server";
 
 /**
  * Cross-request cached SDHM events fetcher.
@@ -15,7 +15,7 @@ import { getSDHMEvents } from "./getEvents";
  */
 export const getSDHMEventsCached = cache(
   unstable_cache(
-    (locationId: number, city: string) => getSDHMEvents(locationId, city),
+    (locationId: number, city: string) => fetchCityEvents(locationId, city),
     ["sdhm-events"],
     { revalidate: 21600 }
   )

@@ -12,6 +12,8 @@ import {
 } from "@/utils/venues";
 import { loadCityVenues } from "./loadCityVenues";
 
+export const revalidate = 21600;
+
 interface VenuesHubPageProps {
   params: Promise<{ id: string }>;
 }

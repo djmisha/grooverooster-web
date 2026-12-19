@@ -1,6 +1,5 @@
 import artistDB from "./../localArtistsDB.json";
 import { ToSlugArtist } from "./utilities";
-import { authenticatedFetch } from "./authenticatedFetch";
 import { Artist } from "@/types";
 
 interface ArtistWithSlug extends Artist {
@@ -54,34 +53,4 @@ export const getArtistData = async (slug: string): Promise<any> => {
     slug: wanted,
     ...data,
   };
-};
-
-// get LastFM data for artist
-export const getArtistLastFM = async (name: string): Promise<any | null> => {
-  try {
-    // Check if we're running on the server-side
-    const isServerSide = typeof window === "undefined";
-
-    if (isServerSide) {
-      // Server-side: Use authenticated fetch
-      const apiUrl = `/api/lastfm/artistgetinfo/${name}`;
-      const data = await authenticatedFetch(apiUrl);
-      return data;
-    } else {
-      // Client-side: Use regular fetch with full URL
-      const url =
-        process.env.NODE_ENV === "development"
-          ? `http://localhost:3000/api/lastfm/artistgetinfo/${name}`
-          : `https://www.grooverooster.com/api/lastfm/artistgetinfo/${name}`;
-
-      const response = await fetch(url, { mode: "no-cors" });
-      if (!response.ok) return null;
-
-      const data = await response.json();
-      return data;
-    }
-  } catch (error) {
-    console.error("Error fetching LastFM data:", error);
-    return null;
-  }
 };

@@ -1,7 +1,7 @@
 import { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import Layout from "@/components/layout";
-import { getArtistData, getArtistLastFM } from "@/utils/getArtists";
+import { getArtistData } from "@/utils/getArtists";
 import { getArtistEvents } from "@/utils/getArtistEvents.server";
 import ArtistImage from "@/components/Artists/ArtistImage";
 import ArtistBio from "@/components/Artists/ArtistBio";
@@ -9,6 +9,8 @@ import GoogleAutoAds from "@/components/3rdParty/googleAds";
 import ClientNavigationBar from "@/app/artist/[id]/ClientNavigationBar";
 import { getCanonicalUrl } from "@/utils/canonicalUrl";
 import ArtistEventsClient from "@/app/artist/[id]/ArtistEventsClient";
+
+export const revalidate = 21600;
 
 interface ArtistPageProps {
   params: Promise<{ id: string }>;
@@ -69,7 +71,6 @@ export default async function Artist({ params }: ArtistPageProps) {
 
   try {
     const events = await getArtistEvents(artistData.id);
-    const lastFMdata = await getArtistLastFM(artistData.name);
     const { name, slug } = artistData;
     const canonicalUrl = getCanonicalUrl(`/artist/${slug}`);
 
@@ -86,7 +87,7 @@ export default async function Artist({ params }: ArtistPageProps) {
               {name}
             </h1>
           </div>
-          <ArtistBio name={name} lastFMdata={lastFMdata} />
+          <ArtistBio name={name} />
           {events?.length != 0 && (
             <>
               <h2 className="font-normal mt-10 text-lg text-pink md:inline-block md:text-xl pb-3">
