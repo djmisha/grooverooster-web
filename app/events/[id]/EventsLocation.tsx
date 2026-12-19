@@ -83,7 +83,7 @@ export async function buildLocationMetadata(
       );
       // No-city states: noindex when the state's own upcoming list is empty.
       // Same cached call and arguments as the page body below, so React cache
-      // and the 6 h data cache make this free within the request.
+      // and the 24 h data cache make this free within the request.
       // undefined = fetch failed: leave robots unset rather than noindex on an outage.
       let robots: Metadata["robots"];
       if (!stateInfo.hasCities) {

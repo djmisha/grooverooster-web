@@ -56,7 +56,7 @@ export const viewport: Viewport = {
   userScalable: false,
 };
 
-export const revalidate = 21600;
+export const revalidate = 86400;
 
 /**
  * Home page component that displays the main landing page

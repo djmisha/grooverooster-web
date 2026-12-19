@@ -11,7 +11,7 @@ import {
 
 /**
  * Upcoming events for one artist (EDM Train artist id) from events-api / our DB.
- * Cached 6 h like city events (utils/getEvents.server.ts). Throws inside the cache
+ * Cached 24 h like city events (utils/getEvents.server.ts). Throws inside the cache
  * so failures are never cached; callers get [] and the page renders bio-only.
  *
  * events-api returns canonical rows (same dedupe + city-list reconciliation the
@@ -28,7 +28,7 @@ const loadArtistEvents = cache(
       return parseData(json.data ?? []);
     },
     ["artist-events"],
-    { revalidate: 21600 }
+    { revalidate: 86400 }
   )
 );
 

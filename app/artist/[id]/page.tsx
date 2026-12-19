@@ -10,7 +10,7 @@ import ClientNavigationBar from "@/app/artist/[id]/ClientNavigationBar";
 import { getCanonicalUrl } from "@/utils/canonicalUrl";
 import ArtistEventsClient from "@/app/artist/[id]/ArtistEventsClient";
 
-export const revalidate = 21600;
+export const revalidate = 86400;
 
 interface ArtistPageProps {
   params: Promise<{ id: string }>;

@@ -6,7 +6,7 @@ import { getEventsPageHref, parsePageSegment } from "@/utils/pagination";
 import { parseEventSegment } from "@/utils/eventUrl";
 import { getStateInfo, isStateLandingPage } from "@/utils/getLocations";
 
-export const revalidate = 21600;
+export const revalidate = 86400;
 
 interface PaginatedLocationProps {
   params: Promise<{ id: string; page: string }>;

@@ -18,7 +18,7 @@ export type CityVenueLoad =
     };
 
 /**
- * Loads canonical venues for a city from the existing 6h events cache.
+ * Loads canonical venues for a city from the existing 24h events cache.
  * State hubs that list cities redirect. A failed fetch is not a redirect.
  */
 export const loadCityVenues = async (id: string): Promise<CityVenueLoad> => {

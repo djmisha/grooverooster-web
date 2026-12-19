@@ -1,7 +1,7 @@
 import { Metadata } from "next";
 import EventsLocation, { buildLocationMetadata } from "../EventsLocation";
 
-export const revalidate = 21600;
+export const revalidate = 86400;
 
 interface LocationPageProps {
   params: Promise<{ id: string }>;
