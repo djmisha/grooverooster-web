@@ -11,6 +11,7 @@ const mockPush = jest.fn();
 
 jest.mock("next/navigation", () => ({
   useRouter: () => ({ replace: mockReplace, push: mockPush }),
+  usePathname: () => "/events/san-diego",
 }));
 
 jest.mock("@/app/events/[id]/actions", () => ({
