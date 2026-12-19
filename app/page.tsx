@@ -1,6 +1,5 @@
 import { Metadata, Viewport } from "next";
 import Layout, { siteTitle } from "@/components/layout";
-import { createClient } from "@/utils/supabase/server";
 import { getCanonicalUrl } from "@/utils/canonicalUrl";
 import HomeClient from "@/app/HomeClient";
 
@@ -57,44 +56,18 @@ export const viewport: Viewport = {
   userScalable: false,
 };
 
-// Force dynamic rendering since this page uses cookies
-export const dynamic = "force-dynamic";
+export const revalidate = 86400;
 
 /**
  * Home page component that displays the main landing page
- * @returns {Promise<JSX.Element>} The home page with user profile and location data
+ * @returns {JSX.Element} The home page with location data
  */
-export default async function Home() {
-  // Get user data if logged in
-  let profile: any = null;
-
-  try {
-    // Use server-side client to check authentication status
-    const supabase = await createClient();
-    const { data: userData } = await supabase.auth.getUser();
-    const user = userData?.user || null;
-
-    // If user is logged in, fetch their profile
-    if (user) {
-      const { data: profileData } = await supabase
-        .from("profiles")
-        .select("*") // Fetch all fields instead of just specific ones
-        .eq("id", user.id)
-        .single();
-
-      profile = profileData || null;
-    }
-  } catch (error) {
-    // Supabase not configured or error fetching user data
-    // Continue without authentication
-    console.error("Error initializing Supabase:", error);
-  }
-
+export default function Home() {
   const canonicalUrl = getCanonicalUrl("/");
 
   return (
     <Layout home canonicalUrl={canonicalUrl}>
-      <HomeClient profile={profile} />
+      <HomeClient />
     </Layout>
   );
 }

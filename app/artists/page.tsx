@@ -44,8 +44,8 @@ export const metadata: Metadata = {
   userScalable: false,
 };
 
-// Same 6 h window as city data (utils/getEvents.server.ts)
-export const revalidate = 21600;
+// Same 24 h window as city data (utils/getEvents.server.ts)
+export const revalidate = 86400;
 
 export default function ArtistsPage() {
   return <ArtistsList page={1} />;

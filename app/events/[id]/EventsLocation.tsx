@@ -25,7 +25,6 @@ import BreadcrumbStructuredData from "@/components/SEO/BreadcrumbStructuredData"
 interface EventsLocationProps {
   slug: string;
   initialPage: number;
-  initialGenre?: string | null;
 }
 
 /**
@@ -84,7 +83,7 @@ export async function buildLocationMetadata(
       );
       // No-city states: noindex when the state's own upcoming list is empty.
       // Same cached call and arguments as the page body below, so React cache
-      // and the 6 h data cache make this free within the request.
+      // and the 24 h data cache make this free within the request.
       // undefined = fetch failed: leave robots unset rather than noindex on an outage.
       let robots: Metadata["robots"];
       if (!stateInfo.hasCities) {
@@ -177,7 +176,6 @@ export async function buildLocationMetadata(
 export default async function EventsLocation({
   slug,
   initialPage,
-  initialGenre,
 }: EventsLocationProps) {
   // Check if this is a state landing page
   if (isStateLandingPage(slug)) {
@@ -249,7 +247,7 @@ export default async function EventsLocation({
     const statePayload = buildListPayload(
       upcomingStateEvents,
       initialPage,
-      initialGenre ?? null
+      null
     );
 
     return (
@@ -274,7 +272,6 @@ export default async function EventsLocation({
           }}
           payload={statePayload}
           initialPage={initialPage}
-          initialGenre={initialGenre}
           intro={null}
         />
       </Layout>
@@ -310,17 +307,13 @@ export default async function EventsLocation({
     notFound();
   }
 
-  const payload = buildListPayload(
-    upcomingEvents,
-    initialPage,
-    initialGenre ?? null
-  );
+  const payload = buildListPayload(upcomingEvents, initialPage, null);
   const intro =
-    initialPage === 1 && !initialGenre
+    initialPage === 1
       ? buildCityIntro(upcomingEvents, locationData.slug)
       : null;
   const popularVenueLinks =
-    initialPage === 1 && !initialGenre
+    initialPage === 1
       ? groupCityVenues(upcomingEvents, locationData.slug)
           .filter(isIndexableVenue)
           .slice(0, 6)
@@ -360,7 +353,6 @@ export default async function EventsLocation({
         locationData={locationData}
         payload={payload}
         initialPage={initialPage}
-        initialGenre={initialGenre}
         intro={intro}
         popularVenues={
           popularVenueLinks.length >= 3 ? popularVenueLinks : undefined

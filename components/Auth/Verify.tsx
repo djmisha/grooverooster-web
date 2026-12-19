@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import Modal from "@/components/Modal/VerifyModal";
 import Button from "@/components/Button/Button";
@@ -11,13 +10,12 @@ import Button from "@/components/Button/Button";
  */
 const Verify = () => {
   const [showModal, setShowModal] = useState(false);
-  const searchParams = useSearchParams();
 
   useEffect(() => {
-    if (searchParams.get("code")) {
+    if (new URLSearchParams(window.location.search).get("code")) {
       setShowModal(true);
     }
-  }, [searchParams]);
+  }, []);
 
   /**
    * Closes the verification modal and cleans up URL

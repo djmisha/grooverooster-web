@@ -6,12 +6,14 @@ import { getEventsPageHref, parsePageSegment } from "@/utils/pagination";
 import { parseEventSegment } from "@/utils/eventUrl";
 import { getStateInfo, isStateLandingPage } from "@/utils/getLocations";
 
-// Event pages must never be served from a full-route cache after the event leaves the list.
-export const dynamic = "force-dynamic";
+export const revalidate = 86400;
+
+export async function generateStaticParams() {
+  return [];
+}
 
 interface PaginatedLocationProps {
   params: Promise<{ id: string; page: string }>;
-  searchParams: Promise<{ genre?: string }>;
 }
 
 export async function generateMetadata({
@@ -27,10 +29,8 @@ export async function generateMetadata({
 
 export default async function PaginatedLocation({
   params,
-  searchParams,
 }: PaginatedLocationProps) {
   const { id, page } = await params;
-  const { genre } = await searchParams;
   const parsedPage = parsePageSegment(page);
 
   // Event URLs: /events/{city}/{slug}-{id}. Anything else that isn't page-{N} is a 404.
@@ -42,19 +42,13 @@ export default async function PaginatedLocation({
 
   // Page 1 has a single canonical URL at the location root.
   if (parsedPage === 1) {
-    permanentRedirect(getEventsPageHref(id, 1, genre));
+    permanentRedirect(getEventsPageHref(id, 1));
   }
 
   // State landing pages that list cities are never paginated.
   if (isStateLandingPage(id) && getStateInfo(id)?.hasCities) {
-    permanentRedirect(getEventsPageHref(id, 1, genre));
+    permanentRedirect(getEventsPageHref(id, 1));
   }
 
-  return (
-    <EventsLocation
-      slug={id}
-      initialPage={parsedPage}
-      initialGenre={genre ?? null}
-    />
-  );
+  return <EventsLocation slug={id} initialPage={parsedPage} />;
 }

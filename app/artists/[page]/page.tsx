@@ -4,7 +4,7 @@ import ArtistsList, { getArtistsPageHref } from "@/app/artists/ArtistsList";
 import { parsePageSegment } from "@/utils/pagination";
 import { getCanonicalUrl } from "@/utils/canonicalUrl";
 
-export const revalidate = 21600;
+export const revalidate = 86400;
 
 type Props = { params: Promise<{ page: string }> };
 

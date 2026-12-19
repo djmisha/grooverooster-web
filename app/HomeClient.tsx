@@ -1,7 +1,5 @@
 "use client";
 
-import { useContext, useEffect } from "react";
-import { AppContext } from "@/features/AppContext";
 import Verify from "@/components/Auth/Verify";
 import Footer from "@/components/Footer/Footer";
 import Hero from "@/components/Homepage/Hero";
@@ -13,20 +11,9 @@ import CitiesStates from "@/components/Homepage/CitiesStates";
 
 /**
  * HomeClient component renders the client-side home page content
- * @param {Object} props - Component props
- * @param {any} props.profile - User profile data from server
  * @returns {JSX.Element} Home page client components
  */
-export default function HomeClient({ profile }: { profile: any }) {
-  const context = useContext(AppContext);
-
-  // Update AppContext with profile data when component mounts
-  useEffect(() => {
-    if (profile && context) {
-      context.setProfile(profile);
-    }
-  }, [profile, context]);
-
+export default function HomeClient() {
   const locations = getLocations();
   return (
     <>

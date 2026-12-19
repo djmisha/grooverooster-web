@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, useMemo } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { scrollToAllEvents, scrollToPageTop } from "@/utils/scrollUtils";
 import EventCard from "@/components/EventCard/EventCard";
 import NavigationBar from "@/components/Navigation/NavigataionBar";
@@ -21,6 +21,7 @@ import { CityIntro as CityIntroData } from "@/utils/cityIntro";
 import { getEventsPageHref } from "@/utils/pagination";
 import {
   buildListFacets,
+  buildListPayload,
   EVENTS_PER_PAGE,
   ListPayload,
 } from "@/utils/listPayload";
@@ -35,7 +36,6 @@ interface EventsModuleProps {
   isHome: boolean;
   payload: ListPayload;
   initialPage?: number;
-  initialGenre?: string | null;
   eventId?: string;
   intro?: CityIntroData | null;
   popularVenues?: PopularVenueLink[];
@@ -49,12 +49,12 @@ const EventsModule = ({
   isHome: _isHome,
   payload,
   initialPage = 1,
-  initialGenre = null,
   eventId: _eventId,
   intro = null,
   popularVenues,
 }: EventsModuleProps) => {
   const router = useRouter();
+  const pathname = usePathname();
   const { openEventId, setOpenEventId } = useEventModalManager(); // Use the hook
   const [filterVisible, setFilterVisible] = useState(false);
 
@@ -62,9 +62,8 @@ const EventsModule = ({
   const [events, setEvents] = useState<Event[]>([]); // search/filter results only
   const [currentPage, setCurrentPage] = useState(initialPage);
   const [lastPageBeforeFilter, setLastPageBeforeFilter] = useState(initialPage); // Remember page before filtering
-  const [selectedGenre, setSelectedGenre] = useState<string | null>(
-    initialGenre ?? null
-  ); // Track selected genre
+  const [selectedGenre, setSelectedGenre] = useState<string | null>(null); // Track selected genre
+  const [genrePayload, setGenrePayload] = useState<ListPayload | null>(null);
   const eventsPerPage = EVENTS_PER_PAGE;
   const { city, state, id } = locationData;
   const locationSlug = locationData.slug ?? "";
@@ -72,6 +71,10 @@ const EventsModule = ({
   const [searchTerm, setSearchTerm] = useState<string | undefined>();
   const dataFetchedRef = useRef<string | number | undefined>(undefined);
   const searchTermRef = useRef<string>("");
+  const pageFromPath = useMemo(() => {
+    const pageMatch = pathname?.match(/\/page-([1-9]\d*)\/?$/);
+    return pageMatch ? Number(pageMatch[1]) : initialPage;
+  }, [pathname, initialPage]);
 
   const ensureFullEvents = useCallback(async () => {
     if (fullEvents) return fullEvents;
@@ -84,23 +87,52 @@ const EventsModule = ({
     if (dataFetchedRef.current === id) return;
     dataFetchedRef.current = id;
     setFilterVisible(false);
-    setSelectedGenre(initialGenre ?? null); // Use genre from the URL on location change
+    setSelectedGenre(new URLSearchParams(window.location.search).get("genre"));
     setCurrentPage(initialPage); // Use initial page from props
     setLastPageBeforeFilter(initialPage);
     setFullEvents(null);
-  }, [id, initialPage, initialGenre]);
+    setGenrePayload(null);
+  }, [id, initialPage]);
 
   // Keep the client page in sync with the route (back/forward, direct loads,
   // and paginated URL changes) without resetting active filters or genre.
   useEffect(() => {
-    setCurrentPage(initialPage);
-  }, [initialPage]);
+    setCurrentPage(pageFromPath);
+  }, [pageFromPath]);
 
   // Keep the selected genre in sync with the URL (back/forward, direct loads,
-  // and shared links).
+  // and shared links). Read the query on the client so the page can stay static.
   useEffect(() => {
-    setSelectedGenre(initialGenre ?? null);
-  }, [initialGenre]);
+    const syncGenreFromUrl = () => {
+      setSelectedGenre(
+        new URLSearchParams(window.location.search).get("genre")
+      );
+    };
+    syncGenreFromUrl();
+    window.addEventListener("popstate", syncGenreFromUrl);
+    return () => window.removeEventListener("popstate", syncGenreFromUrl);
+  }, []);
+
+  // Genre filters run against the full city list on the client so the server
+  // can cache one unfiltered payload per page.
+  useEffect(() => {
+    if (!selectedGenre || filterVisible) {
+      setGenrePayload(null);
+      return;
+    }
+    let cancelled = false;
+
+    const loadGenrePayload = async () => {
+      const all = await ensureFullEvents();
+      if (cancelled) return;
+      setGenrePayload(buildListPayload(all, pageFromPath, selectedGenre));
+    };
+
+    void loadGenrePayload();
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedGenre, pageFromPath, filterVisible, ensureFullEvents]);
 
   useEffect(() => {
     if (!searchTerm) return;
@@ -166,7 +198,7 @@ const EventsModule = ({
   }, [edmSpotlight, ticketmasterConcerts]);
 
   const showFeaturedSections =
-    currentPage === 1 && !filterVisible && !selectedGenre;
+    pageFromPath === 1 && !filterVisible && !selectedGenre;
 
   const facets = useMemo(
     () =>
@@ -174,23 +206,36 @@ const EventsModule = ({
     [filterVisible, fullEvents, events, payload.facets]
   );
 
+  const genreListReady = !selectedGenre || Boolean(genrePayload);
+
   /** Returns the slice of events to display on the current page */
-  const displayEvents = filterVisible ? events : payload.pageEvents;
+  let displayEvents = payload.pageEvents;
+  if (filterVisible) {
+    displayEvents = events;
+  } else if (selectedGenre) {
+    displayEvents = genrePayload?.pageEvents ?? [];
+  }
 
   /** Total number of events used by the pagination widget */
-  const visibleEventsCount = filterVisible
-    ? events.filter((event) => event.isVisible !== false).length
-    : payload.filteredCount;
+  let visibleEventsCount = payload.filteredCount;
+  if (filterVisible) {
+    visibleEventsCount = events.filter(
+      (event) => event.isVisible !== false
+    ).length;
+  } else if (selectedGenre) {
+    visibleEventsCount = genrePayload?.filteredCount ?? 0;
+  }
 
   // Clamp to the last available page when a filter reduces page count
   // (e.g. a direct link to a genre page that no longer exists).
   useEffect(() => {
     if (filterVisible) return;
+    if (selectedGenre && !genrePayload) return;
     const totalPages = Math.max(
       1,
       Math.ceil(visibleEventsCount / eventsPerPage)
     );
-    if (currentPage > totalPages) {
+    if (pageFromPath > totalPages) {
       setCurrentPage(totalPages);
       router.replace(
         getEventsPageHref(locationSlug, totalPages, selectedGenre),
@@ -198,12 +243,13 @@ const EventsModule = ({
       );
     }
   }, [
-    currentPage,
+    pageFromPath,
     visibleEventsCount,
     eventsPerPage,
     filterVisible,
     locationSlug,
     selectedGenre,
+    genrePayload,
     router,
   ]);
 
@@ -347,7 +393,7 @@ const EventsModule = ({
                     listPosition={
                       filterVisible
                         ? index + 1
-                        : (currentPage - 1) * eventsPerPage + index + 1
+                        : (pageFromPath - 1) * eventsPerPage + index + 1
                     }
                   />
                 );
@@ -355,9 +401,9 @@ const EventsModule = ({
             </div>
 
             {/* Show pagination only when not filtering */}
-            {!filterVisible && (
+            {!filterVisible && genreListReady && (
               <EventsPagination
-                currentPage={currentPage}
+                currentPage={pageFromPath}
                 totalEvents={visibleEventsCount}
                 eventsPerPage={eventsPerPage}
                 onPageChange={handlePageChange}

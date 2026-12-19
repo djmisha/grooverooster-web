@@ -15,6 +15,27 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(url, 308);
   }
 
+  // Preserve old query-string bookmarks by redirecting them to the
+  // crawlable path-based pagination URLs.
+  const cityListMatch = pathname.match(/^\/events\/([^/]+)\/?$/);
+  if (cityListMatch && request.nextUrl.searchParams.has("page")) {
+    const slug = cityListMatch[1];
+    const pageParam = request.nextUrl.searchParams.get("page");
+    const parsedPage =
+      pageParam && /^[1-9]\d*$/.test(pageParam) ? Number(pageParam) : null;
+    const genre = request.nextUrl.searchParams.get("genre");
+    const page = parsedPage ?? 1;
+    const path = page <= 1 ? `/events/${slug}` : `/events/${slug}/page-${page}`;
+    const href = genre ? `${path}?genre=${encodeURIComponent(genre)}` : path;
+    return NextResponse.redirect(new URL(href, request.url), 308);
+  }
+
+  const isProtectedRoute =
+    pathname.startsWith("/dashboard") || pathname.startsWith("/profile");
+  const isAuthRoute =
+    pathname.startsWith("/login") || pathname.startsWith("/signup");
+  if (!isProtectedRoute && !isAuthRoute) return NextResponse.next();
+
   // Create a response object that we can modify
   let response = NextResponse.next({
     request: {
@@ -50,14 +71,6 @@ export async function middleware(request: NextRequest) {
   const {
     data: { session },
   } = await supabase.auth.getSession();
-
-  const isProtectedRoute =
-    request.nextUrl.pathname.startsWith("/dashboard") ||
-    request.nextUrl.pathname.startsWith("/profile");
-
-  const isAuthRoute =
-    request.nextUrl.pathname.startsWith("/login") ||
-    request.nextUrl.pathname.startsWith("/signup");
 
   // Redirect to login if accessing protected route without session
   if (isProtectedRoute && !session) {
