@@ -95,18 +95,20 @@ const EventsModule = ({
     setCurrentPage(initialPage);
   }, [initialPage]);
 
-  // Keep the selected genre in sync with the URL (back/forward, direct loads,
+  // Keep genre and page in sync with the URL (back/forward, direct loads,
   // and shared links). Read the query on the client so the page can stay static.
   useEffect(() => {
-    const syncGenreFromUrl = () => {
+    const syncFromUrl = () => {
       setSelectedGenre(
         new URLSearchParams(window.location.search).get("genre")
       );
+      const pageMatch = window.location.pathname.match(/\/page-([1-9]\d*)\/?$/);
+      setCurrentPage(pageMatch ? Number(pageMatch[1]) : initialPage);
     };
-    syncGenreFromUrl();
-    window.addEventListener("popstate", syncGenreFromUrl);
-    return () => window.removeEventListener("popstate", syncGenreFromUrl);
-  }, []);
+    syncFromUrl();
+    window.addEventListener("popstate", syncFromUrl);
+    return () => window.removeEventListener("popstate", syncFromUrl);
+  }, [initialPage]);
 
   // Genre filters run against the full city list on the client so the server
   // can cache one unfiltered payload per page.
