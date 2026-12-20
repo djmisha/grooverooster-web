@@ -11,11 +11,7 @@
 import { NextApiRequest, NextApiResponse } from "next";
 
 // Endpoints that remain open for frontend calls (no token required)
-const FRONTEND_OPEN_ENDPOINTS = [
-  "/api/saveTags",
-  "/api/frontend/events",
-  // "/api/sdhm",
-];
+const FRONTEND_OPEN_ENDPOINTS = ["/api/saveTags"];
 
 interface SecurityResult {
   allowed: boolean;

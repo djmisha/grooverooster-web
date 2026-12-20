@@ -41,17 +41,6 @@ export const artistNameSchema = z
 export const uuidSchema = z.string().uuid("Invalid UUID format");
 
 // ============================================================================
-// SDHM API Endpoint Schemas
-// ============================================================================
-
-/**
- * Schema for SDHM route parameters: /api/sdhm/[id]/[city]
- */
-export const sdhmParamsSchema = z.object({
-  params: z.tuple([numericIdSchema, cityNameSchema]),
-});
-
-// ============================================================================
 // Events API Endpoint Schemas
 // ============================================================================
 
@@ -60,13 +49,6 @@ export const sdhmParamsSchema = z.object({
  */
 export const eventsIdParamsSchema = z.object({
   id: numericIdSchema,
-});
-
-/**
- * Schema for frontend events route parameters: /api/frontend/events/[locationId]/[city]
- */
-export const frontendEventsParamsSchema = z.object({
-  params: z.tuple([numericIdSchema, cityNameSchema]),
 });
 
 // ============================================================================
