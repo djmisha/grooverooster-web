@@ -6,14 +6,14 @@ import ClientNavigationBar from "@/app/cities/ClientNavigationBar";
 import { getCanonicalUrl } from "@/utils/canonicalUrl";
 
 export const metadata: Metadata = {
-  title: "Events By City",
+  title: { absolute: "Events By City" },
   description:
     "Find concerts, live music and EDM events in cities across the US & Canada. Browse by city to discover upcoming shows, festivals and DJ events near you.",
   alternates: {
     canonical: "https://www.grooverooster.com/cities",
   },
   openGraph: {
-    title: "Events By City - GrooveRooster",
+    title: "Events By City",
     description:
       "Find concerts, live music and EDM events in cities across the US & Canada.",
     type: "website",
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Events By City - GrooveRooster",
+    title: "Events By City",
     description:
       "Find concerts, live music and EDM events in cities across the US & Canada.",
     images: ["/images/housemusic.png"],

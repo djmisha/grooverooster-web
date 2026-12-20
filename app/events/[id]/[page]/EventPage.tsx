@@ -17,7 +17,7 @@ import {
 } from "@/utils/eventUrl";
 import { groupCityVenues, slugifyVenue } from "@/utils/venues";
 
-const TITLE_MAX = 44; // + " | GrooveRooster" (app/layout.tsx title.template) = 60
+const TITLE_MAX = 60; // no brand suffix: title is emitted with { absolute }
 const DESCRIPTION_MAX = 155;
 
 /** Finds the event in the same cached list the city page renders. */
@@ -59,7 +59,7 @@ const buildDescription = (event: Event, city: string): string => {
   return clip(
     `${headlineOf(event)} at ${event.venue?.name?.trim()} in ${city} on ${date}.${
       lineup ? ` Lineup: ${lineup}.` : ""
-    } Tickets and details on GrooveRooster.`,
+    } Find dates, lineup and tickets.`,
     DESCRIPTION_MAX
   );
 };
@@ -76,7 +76,7 @@ export async function buildEventMetadata(
   const canonical = getCanonicalUrl(getEventPath(event, citySlug) as string);
   const indexable = isIndexableEvent(event) && !isPastEvent(event);
   return {
-    title,
+    title: { absolute: title },
     description,
     alternates: { canonical },
     robots: indexable
@@ -92,6 +92,12 @@ export async function buildEventMetadata(
       url: canonical,
       type: "website",
       ...(event.image ? { images: [{ url: event.image }] } : {}),
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [event.image ?? "/images/housemusic.png"],
     },
   };
 }

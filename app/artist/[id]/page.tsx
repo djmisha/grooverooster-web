@@ -34,7 +34,7 @@ export async function generateMetadata({
     const canonicalUrl = getCanonicalUrl(`/artist/${artistData.slug}`);
 
     return {
-      title,
+      title: { absolute: title },
       description,
       alternates: { canonical: canonicalUrl },
       openGraph: {
