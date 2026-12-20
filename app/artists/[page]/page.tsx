@@ -6,6 +6,10 @@ import { getCanonicalUrl } from "@/utils/canonicalUrl";
 
 export const revalidate = 86400;
 
+export async function generateStaticParams() {
+  return [];
+}
+
 type Props = { params: Promise<{ page: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

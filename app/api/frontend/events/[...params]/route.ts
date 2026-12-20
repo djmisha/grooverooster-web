@@ -5,7 +5,7 @@ import {
   formatValidationError,
 } from "@/lib/validation/schemas";
 import { secureAppRouterEndpoint } from "@/utils/appRouterSecurity";
-import { authenticatedFetch } from "@/utils/authenticatedFetch";
+import { getSDHMEventsCached } from "@/utils/getEvents.server";
 import type { RateLimitResult } from "@/types/rateLimit";
 
 export async function GET(
@@ -39,13 +39,22 @@ export async function GET(
     }
 
     const [locationId, city] = validation.data.params;
+    const events = await getSDHMEventsCached(Number(locationId), city);
 
-    // Make authenticated request to the secured SDHM endpoint
-    const sdhmUrl = `/api/sdhm/${locationId}/${encodeURIComponent(city)}`;
-    const data = await authenticatedFetch(sdhmUrl);
-
-    // Return the data
-    return NextResponse.json(data);
+    return NextResponse.json(
+      {
+        success: true,
+        cacheExpiry: new Date(Date.now() + 12 * 60 * 60 * 1000).toISOString(),
+        data: events,
+        count: events.length,
+      },
+      {
+        headers: {
+          "Cache-Control":
+            "public, s-maxage=86400, stale-while-revalidate=3600",
+        },
+      }
+    );
   } catch (error: any) {
     console.error("Error in frontend events proxy:", error);
     return NextResponse.json(
