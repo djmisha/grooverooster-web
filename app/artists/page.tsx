@@ -4,7 +4,7 @@ import { Metadata, Viewport } from "next";
 const title = "Top Touring Artists & Bands";
 
 export const metadata: Metadata = {
-  title: title,
+  title: { absolute: title },
   description:
     "Browse top touring artists and bands. Find upcoming shows, tour dates and events for your favorite artists across EDM, rock, pop, hip-hop and more.",
   alternates: {
