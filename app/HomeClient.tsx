@@ -5,7 +5,6 @@ import Footer from "@/components/Footer/Footer";
 import Hero from "@/components/Homepage/Hero";
 import WelcomeMessage from "@/components/Homepage/WelcomeMessage";
 import ClientNavigationBar from "@/app/ClientNavigationBar";
-import Locator from "@/components/Locator/Locator";
 import { getLocations } from "@/utils/getLocations";
 import CitiesStates from "@/components/Homepage/CitiesStates";
 
@@ -22,7 +21,6 @@ export default function HomeClient() {
       <Hero />
       <CitiesStates locations={locations} showCitiesOnly={true} trackCityPick />
       <WelcomeMessage />
-      <Locator />
       <Footer />
     </>
   );
