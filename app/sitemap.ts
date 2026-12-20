@@ -4,7 +4,7 @@ import { getSDHMEventsCached } from "@/utils/getEvents.server";
 import { filterPastEventsClientSide } from "@/utils/dateFilterHelpers";
 import { groupCityVenues, isIndexableVenue } from "@/utils/venues";
 
-export const revalidate = 86400;
+export const dynamic = "force-static";
 
 /** A location is listed only with at least this many upcoming events. */
 export const MIN_SITEMAP_EVENTS = 10;
