@@ -61,21 +61,6 @@ const Footer = () => {
               Data Sources
             </h3>
             <Link
-              href="https://djmisha.com"
-              target="_blank"
-              title="San Diego DJ"
-              className="text-gray-500 dark:text-gray-400 text-lg no-underline transition-colors hover:text-gray-800 dark:hover:text-gray-200 inline-flex items-center gap-1"
-            >
-              San Diego DJ
-              <Icon
-                lib="lucide"
-                name="lucide-external-link"
-                lucideClass="lucide lucide-external-link"
-                className="w-3 h-3"
-                aria-label="Opens in new tab"
-              />
-            </Link>
-            <Link
               href="https://edmtrain.com"
               target="_blank"
               className="text-gray-500 dark:text-gray-400 text-lg no-underline transition-colors hover:text-gray-800 dark:hover:text-gray-200 inline-flex items-center gap-1"
