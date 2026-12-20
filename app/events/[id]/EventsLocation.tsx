@@ -10,10 +10,12 @@ import { buildEventsSeo } from "@/utils/utilities";
 import { filterPastEventsClientSide } from "@/utils/dateFilterHelpers";
 import { countEventGenres } from "@/utils/eventSections";
 import { buildCityIntro } from "@/utils/cityIntro";
+import { getCityContent } from "@/utils/getCityContent";
 import { groupCityVenues, isIndexableVenue } from "@/utils/venues";
 import { buildListPayload } from "@/utils/listPayload";
 import type { GenreCount } from "@/utils/utilities";
 import EventsModule from "@/components/EventsModule/EventsModule";
+import CityEditorialBlock from "@/components/CityEditorialBlock/CityEditorialBlock";
 import StateLandingPage from "@/components/StateLandingPage/StateLandingPage";
 import { getSDHMEventsCached } from "@/utils/getEvents.server";
 import { getCanonicalUrl } from "@/utils/canonicalUrl";
@@ -323,6 +325,8 @@ export default async function EventsLocation({
             n90: venue.n90,
           }))
       : [];
+  const cityContent =
+    initialPage === 1 ? getCityContent(locationData.slug) : null;
 
   const canonicalUrl = getCanonicalUrl(
     getEventsPageHref(locationData.slug, initialPage)
@@ -358,6 +362,7 @@ export default async function EventsLocation({
           popularVenueLinks.length >= 3 ? popularVenueLinks : undefined
         }
       />
+      {cityContent && <CityEditorialBlock content={cityContent} />}
     </Layout>
   );
 }
