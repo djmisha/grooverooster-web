@@ -7,34 +7,11 @@ import { createServerClient } from "@supabase/ssr";
  * Protects authenticated routes and redirects unauthenticated users to login
  */
 export async function middleware(request: NextRequest) {
-  // Location and event slugs are lowercase; 308 any mixed-case /events/* URL.
   const { pathname } = request.nextUrl;
-  if (pathname.startsWith("/events/") && pathname !== pathname.toLowerCase()) {
-    const url = request.nextUrl.clone();
-    url.pathname = pathname.toLowerCase();
-    return NextResponse.redirect(url, 308);
-  }
-
-  // Preserve old query-string bookmarks by redirecting them to the
-  // crawlable path-based pagination URLs.
-  const cityListMatch = pathname.match(/^\/events\/([^/]+)\/?$/);
-  if (cityListMatch && request.nextUrl.searchParams.has("page")) {
-    const slug = cityListMatch[1];
-    const pageParam = request.nextUrl.searchParams.get("page");
-    const parsedPage =
-      pageParam && /^[1-9]\d*$/.test(pageParam) ? Number(pageParam) : null;
-    const genre = request.nextUrl.searchParams.get("genre");
-    const page = parsedPage ?? 1;
-    const path = page <= 1 ? `/events/${slug}` : `/events/${slug}/page-${page}`;
-    const href = genre ? `${path}?genre=${encodeURIComponent(genre)}` : path;
-    return NextResponse.redirect(new URL(href, request.url), 308);
-  }
-
   const isProtectedRoute =
     pathname.startsWith("/dashboard") || pathname.startsWith("/profile");
   const isAuthRoute =
     pathname.startsWith("/login") || pathname.startsWith("/signup");
-  if (!isProtectedRoute && !isAuthRoute) return NextResponse.next();
 
   // Create a response object that we can modify
   let response = NextResponse.next({
@@ -90,13 +67,9 @@ export async function middleware(request: NextRequest) {
 // Configure which routes the middleware should run on
 export const config = {
   matcher: [
-    /*
-     * Match all request paths except for the ones starting with:
-     * - _next/static (static files)
-     * - _next/image (image optimization files)
-     * - favicon.ico (favicon file)
-     * - public files (public folder)
-     */
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    "/dashboard/:path*",
+    "/profile/:path*",
+    "/login/:path*",
+    "/signup/:path*",
   ],
 };
