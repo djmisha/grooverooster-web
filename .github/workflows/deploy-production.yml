@@ -46,6 +46,8 @@ jobs:
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL || secrets.NEXT_PUBLIC_SUPABASE_URL }}
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY || secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+          SUPABASE_URL: ${{ vars.SUPABASE_URL || secrets.SUPABASE_URL || vars.NEXT_PUBLIC_SUPABASE_URL || secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY || secrets.SUPABASE_ANON_KEY || vars.NEXT_PUBLIC_SUPABASE_ANON_KEY || secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
           NEXT_PUBLIC_BASE_URL: ${{ vars.NEXT_PUBLIC_BASE_URL || secrets.NEXT_PUBLIC_BASE_URL }}
           NEXT_PUBLIC_HCAPTCHA_SITE_KEY: ${{ vars.NEXT_PUBLIC_HCAPTCHA_SITE_KEY || secrets.NEXT_PUBLIC_HCAPTCHA_SITE_KEY }}
           NEXT_PUBLIC_ARTIST_IMAGE_BASE: ${{ vars.NEXT_PUBLIC_ARTIST_IMAGE_BASE || secrets.NEXT_PUBLIC_ARTIST_IMAGE_BASE }}
@@ -71,8 +73,8 @@ jobs:
       - name: Assemble standalone bundle
         run: |
           set -euo pipefail
-          cp -r .next/static .next/standalone/.next/static
-          cp -r public .next/standalone/public
+          cp -R .next/static .next/standalone/.next/static
+          cp -R public .next/standalone/public
           test -f .next/standalone/server.js
           echo "Standalone bundle ready at .next/standalone"
 
