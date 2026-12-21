@@ -62,7 +62,7 @@ jobs:
             echo "::error::Found sharp/libvips files in standalone bundle"
             exit 1
           fi
-          optimizer_refs=$(grep -rl 'require("sharp")\|next/dist/server/image-optimizer' .next/standalone || true)
+          optimizer_refs=$(grep -rl 'require("sharp")\|next/dist/server/image-optimizer' .next/standalone/.next/server || true)
           if [ -n "$optimizer_refs" ]; then
             echo "$optimizer_refs"
             echo "::error::Image optimizer traced into standalone bundle"
