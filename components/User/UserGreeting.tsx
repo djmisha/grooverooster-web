@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { useAppContext } from "@/features/AppContext";
 import Icon from "@/components/Icon/Icon";
@@ -42,7 +41,8 @@ const UserGreeting = () => {
             className="mt-1 text-gray-700 dark:text-gray-300"
           />
         ) : iconSrc ? (
-          <Image
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
             src={iconSrc}
             alt={iconAlt}
             width={24}
