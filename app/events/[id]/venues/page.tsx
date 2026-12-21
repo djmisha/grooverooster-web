@@ -36,6 +36,8 @@ export async function generateMetadata({
   params,
 }: VenuesHubPageProps): Promise<Metadata> {
   const { id } = await params;
+  if (id !== id.toLowerCase())
+    permanentRedirect(`/events/${id.toLowerCase()}/venues`);
   const resolved = await resolveHub(id);
   const canonical = getCanonicalUrl(`/events/${id}/venues`);
   if (resolved.status === "unavailable") {
@@ -56,6 +58,8 @@ export async function generateMetadata({
 
 export default async function VenuesHubPage({ params }: VenuesHubPageProps) {
   const { id } = await params;
+  if (id !== id.toLowerCase())
+    permanentRedirect(`/events/${id.toLowerCase()}/venues`);
   const resolved = await resolveHub(id);
   const canonicalUrl = getCanonicalUrl(`/events/${id}/venues`);
   const place = resolved.place;

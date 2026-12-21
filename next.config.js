@@ -39,6 +39,19 @@ const nextConfig = {
   // Note: exportPathMap is not supported with App Router
   // If you need to exclude routes from static export, use route.js with { dynamic: 'force-static' }
 
+  async rewrites() {
+    return {
+      beforeFiles: [
+        // Legacy /events/:slug?page=N bookmarks -> crawlable path pagination.
+        {
+          source: "/events/:slug",
+          has: [{ type: "query", key: "page" }],
+          destination: "/legacy-events-page/:slug",
+        },
+      ],
+    };
+  },
+
   async headers() {
     return [
       {
