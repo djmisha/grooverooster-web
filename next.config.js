@@ -1,6 +1,13 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  output: "standalone",
+  // Inline the commit SHA into the server bundle at build time so /api/health
+  // can report it without a runtime environment variable.
+  env: {
+    BUILD_SHA: process.env.BUILD_SHA || "",
+  },
   images: {
+    unoptimized: true,
     remotePatterns: [
       {
         protocol: "https",

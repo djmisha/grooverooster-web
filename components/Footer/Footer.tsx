@@ -1,5 +1,4 @@
 import Link from "next/link";
-import Image from "next/image";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import Icon from "@/components/Icon/Icon";
 
@@ -11,7 +10,8 @@ const Footer = () => {
     <footer className="py-20 px-4 pb-10 mt-36 bg-white dark:bg-gray-900 text-gray-400 dark:text-gray-500 border-t-2 border-gray-200 dark:border-gray-700 mt-10 transition-colors duration-200">
       <div className="mx-auto grid grid-cols-1 md:grid-cols-4 gap-8 md:gap-10 mb-10">
         <div className="flex items-start mt-8 min-w-[200px] col-span-1 md:col-span-1">
-          <Image
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
             width={100}
             height={100}
             src="/images/logo.png"
@@ -114,7 +114,7 @@ const Footer = () => {
               href="https://twitch.tv/sdhousemusic/"
               className="opacity-70 transition-opacity hover:opacity-100"
             >
-              <Image
+              <img
                 width={30}
                 height={30}
                 src="/images/icon-twitch.svg"
@@ -127,7 +127,7 @@ const Footer = () => {
               href="https://www.instagram.com/sdhousemusic/"
               className="opacity-70 transition-opacity hover:opacity-100"
             >
-              <Image
+              <img
                 width={30}
                 height={30}
                 src="/images/icon-instagram.svg"
@@ -140,7 +140,7 @@ const Footer = () => {
               href="https://www.facebook.com/San-Diego-House-Music-135772356433768/"
               className="opacity-70 transition-opacity hover:opacity-100"
             >
-              <Image
+              <img
                 width={30}
                 height={30}
                 src="/images/icon-facebook.svg"

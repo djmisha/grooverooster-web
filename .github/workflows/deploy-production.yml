@@ -1,0 +1,168 @@
+name: Deploy Production
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency: deploy-production-web
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+      DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
+      DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "26"
+          cache: "yarn"
+
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile
+
+      - name: Lint
+        run: yarn lint
+
+      - name: Test
+        run: yarn test
+
+      - name: Typecheck
+        run: npx tsc --noEmit
+
+      - name: Build
+        run: BUILD_SHA=${{ github.sha }} yarn build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL || secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY || secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+          SUPABASE_URL: ${{ vars.SUPABASE_URL || secrets.SUPABASE_URL || vars.NEXT_PUBLIC_SUPABASE_URL || secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY || secrets.SUPABASE_ANON_KEY || vars.NEXT_PUBLIC_SUPABASE_ANON_KEY || secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+          NEXT_PUBLIC_BASE_URL: ${{ vars.NEXT_PUBLIC_BASE_URL || secrets.NEXT_PUBLIC_BASE_URL }}
+          NEXT_PUBLIC_HCAPTCHA_SITE_KEY: ${{ vars.NEXT_PUBLIC_HCAPTCHA_SITE_KEY || secrets.NEXT_PUBLIC_HCAPTCHA_SITE_KEY }}
+          NEXT_PUBLIC_ARTIST_IMAGE_BASE: ${{ vars.NEXT_PUBLIC_ARTIST_IMAGE_BASE || secrets.NEXT_PUBLIC_ARTIST_IMAGE_BASE }}
+
+      - name: Verify no sharp binaries in standalone output
+        run: |
+          set -euo pipefail
+          echo "Checking .next/standalone for sharp/libvips files..."
+          sharp_files=$(find .next/standalone \( -path '*sharp*' -o -path '*libvips*' \) -print || true)
+          if [ -n "$sharp_files" ]; then
+            echo "$sharp_files"
+            echo "::error::Found sharp/libvips files in standalone bundle"
+            exit 1
+          fi
+          optimizer_refs=$(grep -rl 'require("sharp")\|next/dist/server/image-optimizer' .next/standalone || true)
+          if [ -n "$optimizer_refs" ]; then
+            echo "$optimizer_refs"
+            echo "::error::Image optimizer traced into standalone bundle"
+            exit 1
+          fi
+          echo "No sharp/libvips files or image optimizer references found."
+
+      - name: Assemble standalone bundle
+        run: |
+          set -euo pipefail
+          cp -R .next/static .next/standalone/.next/static
+          cp -R public .next/standalone/public
+          test -f .next/standalone/server.js
+          echo "Standalone bundle ready at .next/standalone"
+
+      - name: Configure SSH
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.ssh"
+          chmod 700 "$HOME/.ssh"
+          printf '%s\n' "$DEPLOY_SSH_KEY" > "$HOME/.ssh/deploy_key"
+          chmod 600 "$HOME/.ssh/deploy_key"
+          if [ -n "$DEPLOY_KNOWN_HOSTS" ]; then
+            printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          else
+            ssh-keyscan -p "$DEPLOY_PORT" -H "$DEPLOY_HOST" > "$HOME/.ssh/known_hosts"
+          fi
+          chmod 644 "$HOME/.ssh/known_hosts"
+
+      - name: Upload release
+        run: |
+          set -euo pipefail
+          rsync -az --delete -e "ssh -i $HOME/.ssh/deploy_key -p $DEPLOY_PORT" \
+            .next/standalone/ \
+            "$DEPLOY_USER@$DEPLOY_HOST:/home/grooverooster/releases/web/$GITHUB_SHA/"
+
+      - name: Switch release and verify health
+        run: |
+          set -euo pipefail
+          ssh -i "$HOME/.ssh/deploy_key" -p "$DEPLOY_PORT" "$DEPLOY_USER@$DEPLOY_HOST" \
+            bash -s -- "$GITHUB_SHA" <<'REMOTE'
+          set -euo pipefail
+          SHA="$1"
+          LINK=/home/grooverooster/current/web
+          NEW=/home/grooverooster/releases/web/$SHA
+          PREV=$(readlink -f "$LINK")
+
+          rollback() {
+            ln -sfn "$PREV" "$LINK.tmp" && mv -Tf "$LINK.tmp" "$LINK"
+            sudo /usr/bin/systemctl restart grooverooster-web
+            sudo /usr/bin/journalctl -u grooverooster-web -n 100 --no-pager || true
+            exit 1
+          }
+
+          ln -sfn "$NEW" "$LINK.tmp" && mv -Tf "$LINK.tmp" "$LINK"
+          sudo /usr/bin/systemctl restart grooverooster-web
+
+          ok=0
+          body=""
+          for i in $(seq 1 15); do
+            if body=$(curl -fsS http://127.0.0.1:3001/api/health); then
+              if printf '%s' "$body" | grep -q '"status":"ok"'; then
+                ok=1
+                break
+              fi
+            fi
+            sleep 1
+          done
+
+          if [ "$ok" != 1 ]; then
+            echo "Health check failed for $NEW (last response: $body)"
+            rollback
+          fi
+
+          echo "Health check passed: $body"
+          REMOTE
+
+      - name: Prune old releases
+        run: |
+          set -euo pipefail
+          ssh -i "$HOME/.ssh/deploy_key" -p "$DEPLOY_PORT" "$DEPLOY_USER@$DEPLOY_HOST" \
+            bash -s <<'REMOTE'
+          set -euo pipefail
+          BASE=/home/grooverooster/releases/web
+          CURRENT=$(readlink -f /home/grooverooster/current/web)
+
+          mapfile -t releases < <(find "$BASE" -mindepth 1 -maxdepth 1 -type d -printf '%T@ %p\n' | sort -rn | awk '{print $2}')
+
+          count=0
+          for dir in "${releases[@]}"; do
+            count=$((count + 1))
+            if [ "$count" -le 2 ]; then
+              continue
+            fi
+            if [ "$dir" = "$CURRENT" ]; then
+              continue
+            fi
+            rm -rf -- "$dir"
+          done
+          REMOTE

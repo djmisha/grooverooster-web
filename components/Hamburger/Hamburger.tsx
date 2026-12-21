@@ -1,5 +1,4 @@
 import Link from "next/link";
-import Image from "next/image";
 import { useState, useContext } from "react";
 import { AppContext } from "@/features/AppContext";
 import { toSlug } from "@/utils/getLocations";
@@ -155,7 +154,8 @@ const Hamburger = () => {
       </div>
 
       <div className="p-8 border-t border-gray-200 dark:border-gray-600 flex flex-col items-center pb-10">
-        <Image
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
           width={100}
           height={100}
           src="/images/logo.png"
