@@ -43,7 +43,6 @@ describe("buildCityIntro", () => {
     expect(intro.firstDate).toBeNull();
     expect(intro.lastDate).toBeNull();
     expect(intro.genres).toEqual([]);
-    expect(intro.topVenues).toEqual([]);
     expect(intro.topArtists).toEqual([]);
     expect(intro.nextBigDates).toEqual([]);
     expect(intro.nearbyCities.map((c) => c.name)).toEqual([
@@ -66,73 +65,6 @@ describe("buildCityIntro", () => {
     expect(intro.eventCount).toBe(3);
     expect(intro.firstDate).toBe("2026-12-20");
     expect(intro.lastDate).toBe("2027-02-10");
-  });
-
-  it("sorts venues by count and excludes count-1 venues", () => {
-    jest.useFakeTimers().setSystemTime(new Date("2026-12-16T20:00:00Z"));
-    try {
-      const intro = buildCityIntro(
-        [
-          makeEvent({ id: 1, venue: { name: "Venue B" } }),
-          makeEvent({ id: 2, venue: { name: "Venue A" } }),
-          makeEvent({ id: 3, venue: { name: "Venue A" } }),
-          makeEvent({ id: 4, venue: { name: "Venue B" } }),
-          makeEvent({ id: 5, venue: { name: "Venue B" } }),
-          makeEvent({ id: 6, venue: { name: "One Off" } }),
-        ],
-        "san-diego"
-      );
-      expect(intro.topVenues).toEqual([
-        {
-          name: "Venue B",
-          count: 3,
-          href: "/events/san-diego/venues/venue-b",
-        },
-        { name: "Venue A", count: 2 },
-      ]);
-    } finally {
-      jest.useRealTimers();
-    }
-  });
-
-  it("links indexable canonical venues and leaves thin venues as text", () => {
-    jest.useFakeTimers().setSystemTime(new Date("2026-12-16T20:00:00Z"));
-    try {
-      const canonical = {
-        canonical_id: "cv-belly",
-        slug: "belly-up",
-        canonical_name: "Belly Up",
-      };
-      const intro = buildCityIntro(
-        [
-          makeEvent({
-            id: 1,
-            venue: { name: "Belly Up Tavern", ...canonical },
-          }),
-          makeEvent({
-            id: 2,
-            venue: { name: "Belly Up", ...canonical },
-          }),
-          makeEvent({
-            id: 3,
-            venue: { name: "Belly Up Solana Beach", ...canonical },
-          }),
-          makeEvent({ id: 4, venue: { name: "Music Box" } }),
-          makeEvent({ id: 5, venue: { name: "Music Box" } }),
-        ],
-        "san-diego"
-      );
-      expect(intro.topVenues).toEqual([
-        {
-          name: "Belly Up",
-          count: 3,
-          href: "/events/san-diego/venues/belly-up",
-        },
-        { name: "Music Box", count: 2 },
-      ]);
-    } finally {
-      jest.useRealTimers();
-    }
   });
 
   it("only links artists whose slug exists in localArtistsDB", () => {
@@ -190,6 +122,37 @@ describe("buildCityIntro", () => {
       expect(intro.firstDate).toBe("2030-01-01");
       expect(intro.lastDate).toBe(intro.firstDate);
     });
+  });
+
+  it("returns up to 6 ranked genres", () => {
+    const genres = [
+      "Rock",
+      "Pop",
+      "Jazz",
+      "Blues",
+      "House",
+      "Techno",
+      "Classical",
+    ];
+    const intro = buildCityIntro(
+      genres.map((name, index) =>
+        makeEvent({
+          id: index + 1,
+          genres: [
+            { id: String(index), name, normalized_name: name.toLowerCase() },
+          ],
+        })
+      ),
+      "san-diego"
+    );
+    expect(intro.genres).toEqual([
+      "Blues",
+      "Classical",
+      "House",
+      "Jazz",
+      "Pop",
+      "Rock",
+    ]);
   });
 
   it("includes only indexable events in nextBigDates, at most 3", () => {

@@ -1,18 +1,29 @@
 import React, { act } from "react";
 import { createRoot, Root } from "react-dom/client";
-import CityIntro from "@/components/CityIntro/CityIntro";
+import CityIntro, { PopularVenueLink } from "@/components/CityIntro/CityIntro";
 import { CityIntro as CityIntroData } from "@/utils/cityIntro";
 
 (
   globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
 ).IS_REACT_ACT_ENVIRONMENT = true;
 
+const venue = (name: string, n90: number): PopularVenueLink => ({
+  name,
+  slug: name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+  n90,
+});
+
+const defaultVenues: PopularVenueLink[] = [
+  venue("Nova SD", 40),
+  venue("Belly Up", 27),
+  venue("Music Box", 20),
+];
+
 const makeIntro = (overrides: Partial<CityIntroData> = {}): CityIntroData => ({
   eventCount: 270,
   firstDate: "2026-12-15",
   lastDate: "2027-03-01",
   genres: ["EDM", "House"],
-  topVenues: [{ name: "Petco Park", count: 12 }],
   topArtists: [{ name: "Kompany", count: 4, href: "/artist/kompany" }],
   nextBigDates: [
     {
@@ -46,85 +57,127 @@ describe("CityIntro", () => {
     document.body.innerHTML = "";
   });
 
-  it("renders the intro sentence and links", () => {
+  it("renders scannable cards with headings and links", () => {
     act(() => {
-      root.render(<CityIntro city="San Diego" intro={makeIntro()} />);
+      root.render(
+        <CityIntro
+          city="San Diego"
+          locationSlug="san-diego"
+          intro={makeIntro()}
+          popularVenues={defaultVenues}
+        />
+      );
     });
 
-    expect(container.textContent).toContain(
-      "There are 270+ upcoming events in San Diego from Dec 15, 2026 to Mar 1, 2027."
+    const headings = Array.from(container.querySelectorAll("h2")).map(
+      (heading) => heading.textContent
     );
-    expect(container.textContent).toContain(
-      "Most listed genres are EDM and House."
-    );
-    expect(container.textContent).toContain(
-      "The busiest venues are Petco Park (12 events)."
-    );
-    expect(container.textContent).toContain(
-      "The artists with the most San Diego dates are Kompany."
-    );
-    expect(container.textContent).toContain(
-      "Events in nearby cities include Los Angeles (111 mi)."
-    );
+    expect(headings).toEqual([
+      "What's On in San Diego",
+      "Top Genres",
+      "Popular Venues",
+      "Top Artists",
+    ]);
 
-    expect(container.querySelectorAll("p")).toHaveLength(6);
-    expect(container.querySelectorAll("br")).toHaveLength(0);
+    expect(container.textContent).toContain(
+      "There are 270+ upcoming events from Dec 15, 2026 to Mar 1, 2027."
+    );
+    expect(container.textContent).toContain("Calvin Harris");
+    expect(container.textContent).toContain("Dec 20");
+    expect(container.textContent).toContain("at Petco Park");
+    expect(container.textContent).toContain("EDM");
+    expect(container.textContent).toContain("House");
+    expect(container.textContent).toContain("Nova SD · 40 events");
+    expect(container.textContent).toContain("See all San Diego venues →");
+    expect(container.textContent).toContain("Kompany");
+    expect(container.textContent).not.toContain("busiest venues");
+    expect(container.textContent).not.toContain("nearby cities");
+    expect(container.textContent).not.toContain(" mi");
 
     const hrefs = Array.from(container.querySelectorAll("a")).map((a) =>
       a.getAttribute("href")
     );
     expect(hrefs).toEqual([
       "/events/san-diego/calvin-harris-dec-20-2026-1003289205",
+      "/events/san-diego/venues",
+      "/events/san-diego/venues/nova-sd",
+      "/events/san-diego/venues/belly-up",
+      "/events/san-diego/venues/music-box",
       "/artist/kompany",
-      "/events/los-angeles",
     ]);
+    expect(container.querySelector("img")).toBeNull();
   });
 
-  it("links indexable venues and keeps thin venues as plain text", () => {
+  it("shows up to 6 genre pills", () => {
     act(() => {
       root.render(
         <CityIntro
           city="San Diego"
+          locationSlug="san-diego"
           intro={makeIntro({
-            topVenues: [
-              {
-                name: "Belly Up",
-                count: 40,
-                href: "/events/san-diego/venues/belly-up",
-              },
-              {
-                name: "Nova SD",
-                count: 27,
-                href: "/events/san-diego/venues/nova-sd",
-              },
-              { name: "Music Box", count: 20 },
-            ],
+            genres: ["EDM", "House", "Techno", "Pop", "Rock", "Jazz", "Blues"],
           })}
         />
       );
     });
 
-    expect(container.textContent).toContain(
-      "The busiest venues are Belly Up (40 events), Nova SD (27 events) and Music Box (20 events)."
-    );
-    const hrefs = Array.from(container.querySelectorAll("a")).map((anchor) =>
-      anchor.getAttribute("href")
-    );
-    expect(hrefs).toContain("/events/san-diego/venues/belly-up");
-    expect(hrefs).toContain("/events/san-diego/venues/nova-sd");
-    expect(hrefs).not.toContain("/events/san-diego/venues/music-box");
+    const genreCard = container.querySelectorAll("h2")[1].parentElement!;
+    expect(genreCard.textContent).toContain("EDM");
+    expect(genreCard.textContent).toContain("Jazz");
+    expect(genreCard.textContent).not.toContain("Blues");
   });
 
-  it("omits paragraphs for empty sections and renders no headings", () => {
+  it("hides the Popular Venues card when fewer than 3 venues qualify", () => {
+    act(() => {
+      root.render(
+        <CityIntro
+          city="San Diego"
+          locationSlug="san-diego"
+          intro={makeIntro()}
+          popularVenues={[venue("Nova SD", 12), venue("Belly Up", 9)]}
+        />
+      );
+    });
+
+    expect(container.textContent).not.toContain("Popular Venues");
+    expect(container.textContent).not.toContain("See all San Diego venues");
+    expect(container.querySelectorAll("h2")).toHaveLength(3);
+  });
+
+  it("shows at most 6 venue links", () => {
+    const venues = [
+      venue("Nova SD", 40),
+      venue("Belly Up", 27),
+      venue("Music Box", 20),
+      venue("The Casbah", 14),
+      venue("House of Blues", 11),
+      venue("Observatory", 9),
+      venue("Extra Room", 8),
+    ];
+    act(() => {
+      root.render(
+        <CityIntro
+          city="San Diego"
+          locationSlug="san-diego"
+          intro={makeIntro()}
+          popularVenues={venues}
+        />
+      );
+    });
+
+    expect(container.textContent).toContain("Observatory · 9 events");
+    expect(container.textContent).not.toContain("Extra Room");
+  });
+
+  it("omits cards whose data is empty", () => {
     act(() => {
       root.render(
         <CityIntro
           city="Honolulu"
+          locationSlug="honolulu"
           intro={makeIntro({
-            topVenues: [],
             topArtists: [],
             nextBigDates: [],
-            nearbyCities: [],
             genres: [],
             eventCount: 1,
             firstDate: "2026-12-20",
@@ -134,10 +187,40 @@ describe("CityIntro", () => {
       );
     });
 
-    expect(container.querySelectorAll("p")).toHaveLength(1);
-    expect(container.textContent).toBe(
-      "There are 1 upcoming events in Honolulu."
+    const headings = Array.from(container.querySelectorAll("h2")).map(
+      (heading) => heading.textContent
     );
-    expect(container.querySelectorAll("h1,h2,h3,h4,h5,h6")).toHaveLength(0);
+    expect(headings).toEqual(["What's On in Honolulu"]);
+    expect(container.textContent).toContain("There are 1 upcoming events.");
+  });
+
+  it("uses a 2x2 grid when four cards render and 3 columns otherwise", () => {
+    act(() => {
+      root.render(
+        <CityIntro
+          city="San Diego"
+          locationSlug="san-diego"
+          intro={makeIntro()}
+          popularVenues={defaultVenues}
+        />
+      );
+    });
+    expect(container.querySelector("section")?.className).toContain(
+      "xl:grid-cols-2"
+    );
+
+    act(() => {
+      root.render(
+        <CityIntro
+          city="San Diego"
+          locationSlug="san-diego"
+          intro={makeIntro({ topArtists: [] })}
+          popularVenues={defaultVenues}
+        />
+      );
+    });
+    expect(container.querySelector("section")?.className).toContain(
+      "xl:grid-cols-3"
+    );
   });
 });

@@ -5,11 +5,10 @@ import { getEventPath, isIndexableEvent } from "@/utils/eventUrl";
 import { allLocations, toSlug } from "@/utils/getLocations";
 import { allArtists } from "@/utils/getArtists";
 import { getTodayInLocalTimezone } from "@/utils/dateFilterHelpers";
-import { groupCityVenues, isIndexableVenue } from "@/utils/venues";
 
 const MAX_NEARBY = 4;
 export const MAX_NEARBY_MILES = 300;
-const MAX_VENUES = 3;
+const MAX_GENRES = 6;
 const MAX_ARTISTS = 8;
 const MAX_BIG_DATES = 3;
 // Intro date range ignores events further out than this (placeholder /
@@ -43,7 +42,6 @@ export interface CityIntro {
   firstDate: string | null;
   lastDate: string | null;
   genres: string[];
-  topVenues: Array<NamedCount & { href?: string }>;
   topArtists: LinkedCount[];
   nextBigDates: BigDate[];
   nearbyCities: NearbyCity[];
@@ -116,16 +114,6 @@ export const buildCityIntro = (
   rangeEnd.setUTCDate(rangeEnd.getUTCDate() + RANGE_MAX_DAYS);
   const rangeCap = rangeEnd.toISOString().slice(0, 10);
   const rangeDates = dates.filter((d) => d <= rangeCap);
-  const venues = groupCityVenues(events, citySlug)
-    .filter((venue) => venue.n365 >= 2)
-    .slice(0, MAX_VENUES)
-    .map((venue) => ({
-      name: venue.name,
-      count: venue.n365,
-      ...(isIndexableVenue(venue)
-        ? { href: `/events/${citySlug}/venues/${venue.slug}` }
-        : {}),
-    }));
   const topArtists = topCounts(
     events.flatMap((e) => artistsOf(e).map((a) => a.name!.trim())),
     50
@@ -156,8 +144,7 @@ export const buildCityIntro = (
     firstDate: dates[0] ?? null,
     // No event within the cap: lastDate = firstDate hides the range text.
     lastDate: rangeDates[rangeDates.length - 1] ?? dates[0] ?? null,
-    genres: rankSeoGenres(countEventGenres(events)),
-    topVenues: venues,
+    genres: rankSeoGenres(countEventGenres(events), MAX_GENRES),
     topArtists,
     nextBigDates,
     nearbyCities: getNearbyCities(citySlug),
