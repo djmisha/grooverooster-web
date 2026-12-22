@@ -57,7 +57,10 @@ export const getGenreNavGenres = (events: Event[]): string[] => {
   events.forEach((event) => {
     if (event.genres && Array.isArray(event.genres)) {
       event.genres.forEach((genre) => {
-        if (genre.name) {
+        if (
+          genre.name?.trim() &&
+          genre.name.trim().toLowerCase() !== "undefined"
+        ) {
           genreSet.add(genre.name);
         }
       });

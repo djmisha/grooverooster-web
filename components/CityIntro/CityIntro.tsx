@@ -86,14 +86,18 @@ export default function CityIntro({
         </div>
       )}
 
-      {genres.length > 0 && (
+      {topArtists.length > 0 && (
         <div className={CARD_CLASS}>
-          <h2 className={HEADING_CLASS}>Top Genres</h2>
+          <h2 className={HEADING_CLASS}>Top Artists</h2>
           <div className="flex flex-wrap gap-2">
-            {genres.slice(0, 6).map((genre) => (
-              <span key={genre} className={GENRE_PILL_CLASS}>
-                {genre}
-              </span>
+            {topArtists.map((artist) => (
+              <Link
+                key={artist.href}
+                href={artist.href}
+                className={LINK_PILL_CLASS}
+              >
+                {artist.name}
+              </Link>
             ))}
           </div>
         </div>
@@ -124,18 +128,14 @@ export default function CityIntro({
         </div>
       )}
 
-      {topArtists.length > 0 && (
+      {genres.length > 0 && (
         <div className={CARD_CLASS}>
-          <h2 className={HEADING_CLASS}>Top Artists</h2>
+          <h2 className={HEADING_CLASS}>Top Genres</h2>
           <div className="flex flex-wrap gap-2">
-            {topArtists.map((artist) => (
-              <Link
-                key={artist.href}
-                href={artist.href}
-                className={LINK_PILL_CLASS}
-              >
-                {artist.name}
-              </Link>
+            {genres.slice(0, 6).map((genre) => (
+              <span key={genre} className={GENRE_PILL_CLASS}>
+                {genre}
+              </span>
             ))}
           </div>
         </div>

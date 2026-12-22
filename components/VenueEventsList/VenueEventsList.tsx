@@ -49,7 +49,7 @@ const VenueEventsList = ({ events, n365 }: VenueEventsListProps) => {
             ) : (
               event.title
             )}
-            {event.label ? (
+            {event.label && event.label.trim().toLowerCase() !== "undefined" ? (
               <span className="text-gray-500 dark:text-gray-400">
                 {" "}
                 · {event.label}

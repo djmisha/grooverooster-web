@@ -74,9 +74,9 @@ describe("CityIntro", () => {
     );
     expect(headings).toEqual([
       "What's On in San Diego",
-      "Top Genres",
-      "Popular Venues",
       "Top Artists",
+      "Popular Venues",
+      "Top Genres",
     ]);
 
     expect(container.textContent).toContain(
@@ -99,11 +99,11 @@ describe("CityIntro", () => {
     );
     expect(hrefs).toEqual([
       "/events/san-diego/calvin-harris-dec-20-2026-1003289205",
+      "/artist/kompany",
       "/events/san-diego/venues",
       "/events/san-diego/venues/nova-sd",
       "/events/san-diego/venues/belly-up",
       "/events/san-diego/venues/music-box",
-      "/artist/kompany",
     ]);
     expect(container.querySelector("img")).toBeNull();
   });
@@ -121,7 +121,9 @@ describe("CityIntro", () => {
       );
     });
 
-    const genreCard = container.querySelectorAll("h2")[1].parentElement!;
+    const genreCard = Array.from(container.querySelectorAll("h2")).find(
+      (heading) => heading.textContent === "Top Genres"
+    )!.parentElement!;
     expect(genreCard.textContent).toContain("EDM");
     expect(genreCard.textContent).toContain("Jazz");
     expect(genreCard.textContent).not.toContain("Blues");

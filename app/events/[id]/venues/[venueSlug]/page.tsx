@@ -9,6 +9,7 @@ import BreadcrumbStructuredData from "@/components/SEO/BreadcrumbStructuredData"
 import { getCanonicalUrl } from "@/utils/canonicalUrl";
 import {
   buildVenuePageSeo,
+  buildVenueSummaryLine,
   buildVenueUnavailableSeo,
   isIndexableVenue,
   venueIndexState,
@@ -199,9 +200,11 @@ export default async function VenuePage({ params }: VenuePageProps) {
             </a>
           ) : null}
           <p className="px-4 pt-3 text-sm text-gray-600 dark:text-gray-400">
-            {venue.n365} upcoming events
-            {lastDate ? ` through ${formatMonthDayYear(lastDate)}` : ""} ·{" "}
-            {venue.edm90} dance/electronic in next 90 days
+            {buildVenueSummaryLine(
+              venue.n365,
+              lastDate ? formatMonthDayYear(lastDate) : null,
+              venue.genres
+            )}
           </p>
           <VenueEventsList events={venue.events} n365={venue.n365} />
           {venue.topArtists.length > 0 ? (

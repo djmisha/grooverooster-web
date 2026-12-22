@@ -53,6 +53,7 @@ export interface CityVenueSummary {
   popularityScore: number;
   nextEvent?: VenueNextEvent;
   events: VenueUpcomingEvent[];
+  genres: string[];
   topArtists: VenueArtistLink[];
 }
 
@@ -138,11 +139,28 @@ const titleOf = (event: Event): string => {
   return artist?.name?.trim() || event.name?.trim() || "Live music";
 };
 
+const isMissingGenre = (name?: string): boolean => {
+  const trimmed = name?.trim();
+  return !trimmed || trimmed.toLowerCase() === "undefined";
+};
+
 const labelOf = (event: Event): string | undefined => {
   const genre = event.primary_genre?.name?.trim();
-  if (genre) return genre;
+  if (genre && !isMissingGenre(genre)) return genre;
   if (event.electronicgenreind) return "EDM";
   return undefined;
+};
+
+const genresOf = (events: VenueUpcomingEvent[]): string[] => {
+  const counts = new Map<string, number>();
+  for (const event of events) {
+    const label = event.label?.trim();
+    if (!label || label.toLowerCase() === "other") continue;
+    counts.set(label, (counts.get(label) ?? 0) + 1);
+  }
+  return [...counts]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .map(([name]) => name);
 };
 
 const artistsOf = (event: Event) =>
@@ -242,6 +260,7 @@ const toSummary = (
         }
       : {}),
     events,
+    genres: genresOf(events),
     topArtists: topArtistsFor(sorted),
   };
 };
@@ -335,6 +354,21 @@ const clip = (text: string, max: number): string => {
 const joinList = (items: string[]): string => {
   if (items.length <= 1) return items.join("");
   return `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
+};
+
+/** "12 upcoming events through Aug 21, 2027 across Rock, Pop and Jazz" */
+export const buildVenueSummaryLine = (
+  n365: number,
+  through: string | null,
+  genres: string[]
+): string => {
+  const noun = n365 === 1 ? "event" : "events";
+  const top = genres.slice(0, 3);
+  return (
+    `${n365} upcoming ${noun}` +
+    (through ? ` through ${through}` : "") +
+    (top.length ? ` across ${joinList(top)}` : "")
+  );
 };
 
 const includesPlace = (venueName: string, place: string): boolean => {
