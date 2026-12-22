@@ -10,12 +10,7 @@ import {
   makeFestivalsWithCounts,
   GenreCount,
 } from "@/utils/utilities";
-import {
-  normalizeEventId,
-  selectEdmSpotlight,
-  selectTicketmasterConcerts,
-  countEventGenres,
-} from "@/utils/eventSections";
+import { countEventGenres } from "@/utils/eventSections";
 import { EVENTS_PER_PAGE } from "@/utils/pagination";
 
 export { EVENTS_PER_PAGE };
@@ -43,8 +38,6 @@ export interface ListFacets {
 
 export interface ListPayload {
   pageEvents: Event[];
-  edmSpotlight: Event[];
-  ticketmasterConcerts: Event[];
   filteredCount: number;
   facets: ListFacets;
 }
@@ -150,19 +143,9 @@ export const buildListPayload = (
   genre: string | null
 ): ListPayload => {
   const genreEvents = filterEventsByGenre(events, genre);
-  const featured = page === 1 && !genre;
-  const edmSpotlight = featured ? selectEdmSpotlight(events) : [];
-  const ticketmasterConcerts = featured
-    ? selectTicketmasterConcerts(
-        events,
-        new Set(edmSpotlight.map((e) => normalizeEventId(e.id)))
-      )
-    : [];
   const start = (page - 1) * EVENTS_PER_PAGE;
   return {
     pageEvents: genreEvents.slice(start, start + EVENTS_PER_PAGE),
-    edmSpotlight,
-    ticketmasterConcerts,
     filteredCount: genreEvents.length,
     facets: buildListFacets(events),
   };

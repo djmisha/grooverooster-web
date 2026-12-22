@@ -23,11 +23,6 @@ jest.mock("@/components/Navigation/NavigataionBar", () => ({
   default: () => null,
 }));
 
-jest.mock("@/components/EventsSections/FeaturedEventsSection", () => ({
-  __esModule: true,
-  default: () => null,
-}));
-
 jest.mock("@/components/EventCard/EventCard", () => ({
   __esModule: true,
   default: ({ event }: { event: Event }) => {
@@ -104,8 +99,6 @@ describe("EventsModule lazy loading", () => {
 
     const payload = {
       pageEvents: [eventA],
-      edmSpotlight: [],
-      ticketmasterConcerts: [],
       filteredCount: 2,
       facets: buildListFacets([eventA, eventB]),
     };
