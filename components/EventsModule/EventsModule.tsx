@@ -11,10 +11,8 @@ import Filter from "@/components/Filter/Filter";
 import EventsFiltered from "@/components/Filter/EventsFilter";
 import EventsPagination from "@/components/EventsPagination/EventsPagination";
 import GenreNav from "@/components/GenreNav/GenreNav";
-import FeaturedEventsSection from "@/components/EventsSections/FeaturedEventsSection";
 import CityIntro from "@/components/CityIntro/CityIntro";
-import PopularVenues from "@/components/PopularVenues/PopularVenues";
-import type { PopularVenueLink } from "@/components/PopularVenues/PopularVenues";
+import type { PopularVenueLink } from "@/components/CityIntro/CityIntro";
 import { useEventModalManager } from "@/hooks/useEventModal";
 import { Event, Location } from "@/types";
 import { CityIntro as CityIntroData } from "@/utils/cityIntro";
@@ -25,10 +23,6 @@ import {
   EVENTS_PER_PAGE,
   ListPayload,
 } from "@/utils/listPayload";
-import {
-  buildConcertSectionTitle,
-  normalizeEventId,
-} from "@/utils/eventSections";
 import { loadLocationEvents } from "@/app/events/[id]/actions";
 
 interface EventsModuleProps {
@@ -167,15 +161,6 @@ const EventsModule = ({
     }
   }, [openEventId, ensureFullEvents]);
 
-  const edmSpotlight = payload.edmSpotlight;
-  const ticketmasterConcerts = payload.ticketmasterConcerts;
-
-  /** Dynamic heading describing the genres in the Ticketmaster carousel */
-  const ticketmasterTitle = useMemo(
-    () => buildConcertSectionTitle(ticketmasterConcerts),
-    [ticketmasterConcerts]
-  );
-
   /** H2 above the full list; same ranked genres as the page <title> */
   const allEventsHeading = useMemo(
     () =>
@@ -187,17 +172,7 @@ const EventsModule = ({
     [city, state, payload.facets.genreCounts]
   );
 
-  /** IDs shown in page-1 featured sections, used to avoid duplicate JSON-LD */
-  const featuredEventIds = useMemo(() => {
-    const ids = new Set<string>();
-    edmSpotlight.forEach((event) => ids.add(normalizeEventId(event.id)));
-    ticketmasterConcerts.forEach((event) =>
-      ids.add(normalizeEventId(event.id))
-    );
-    return ids;
-  }, [edmSpotlight, ticketmasterConcerts]);
-
-  const showFeaturedSections =
+  const showCityDetails =
     pageFromPath === 1 && !filterVisible && !selectedGenre;
 
   const facets = useMemo(
@@ -308,45 +283,13 @@ const EventsModule = ({
             {title}
           </h1>
 
-          {showFeaturedSections && intro && intro.eventCount > 0 && city && (
-            <CityIntro city={city} intro={intro} />
-          )}
-
-          {showFeaturedSections &&
-            city &&
-            popularVenues &&
-            popularVenues.length >= 3 && (
-              <PopularVenues
-                city={city}
-                locationSlug={locationSlug}
-                venues={popularVenues}
-              />
-            )}
-
-          {showFeaturedSections && (
-            <>
-              <FeaturedEventsSection
-                id="edm-spotlight"
-                title="This Week & Upcoming in Dance/Electronic"
-                events={edmSpotlight}
-                openEventId={openEventId}
-                setOpenEventId={setOpenEventId}
-                allEvents={fullEvents ?? payload.pageEvents}
-                placement="dance_carousel"
-                ctaLabel="See all Dance/Electronic"
-                onCtaClick={() => handleGenreSelect("Dance/Electronic")}
-                citySlug={locationSlug}
-              />
-              <FeaturedEventsSection
-                id="ticketmaster-concerts"
-                title={ticketmasterTitle}
-                events={ticketmasterConcerts}
-                openEventId={openEventId}
-                setOpenEventId={setOpenEventId}
-                allEvents={fullEvents ?? payload.pageEvents}
-                placement="concerts_carousel"
-              />
-            </>
+          {showCityDetails && intro && intro.eventCount > 0 && city && (
+            <CityIntro
+              city={city}
+              locationSlug={locationSlug}
+              intro={intro}
+              popularVenues={popularVenues}
+            />
           )}
 
           <div id="all-events" className="scroll-mt-24">
@@ -376,28 +319,21 @@ const EventsModule = ({
               />
             )}
             <div className="grid grid-cols-1 gap-4 p-0 px-2.5 pb-10 pt-4 md:pt-10 transition-all duration-300 ease-out md:grid-cols-2 md:gap-8 xl:grid-cols-3">
-              {displayEvents?.map((event, index) => {
-                const isFeaturedEvent =
-                  showFeaturedSections &&
-                  featuredEventIds.has(normalizeEventId(event.id));
-                return (
-                  <EventCard
-                    event={event}
-                    key={event.id}
-                    openEventId={openEventId}
-                    setOpenEventId={setOpenEventId}
-                    allEvents={fullEvents ?? payload.pageEvents}
-                    showStructuredData={!isFeaturedEvent}
-                    renderModal={!isFeaturedEvent}
-                    placement="main_list"
-                    listPosition={
-                      filterVisible
-                        ? index + 1
-                        : (pageFromPath - 1) * eventsPerPage + index + 1
-                    }
-                  />
-                );
-              })}
+              {displayEvents?.map((event, index) => (
+                <EventCard
+                  event={event}
+                  key={event.id}
+                  openEventId={openEventId}
+                  setOpenEventId={setOpenEventId}
+                  allEvents={fullEvents ?? payload.pageEvents}
+                  placement="main_list"
+                  listPosition={
+                    filterVisible
+                      ? index + 1
+                      : (pageFromPath - 1) * eventsPerPage + index + 1
+                  }
+                />
+              ))}
             </div>
 
             {/* Show pagination only when not filtering */}

@@ -239,6 +239,20 @@ describe("rankSeoGenres", () => {
     expect(rankSeoGenres(undefined)).toEqual([]);
     expect(rankSeoGenres([{ name: "Other", count: 3 }])).toEqual([]);
   });
+
+  it("respects a custom limit", () => {
+    expect(
+      rankSeoGenres(
+        [
+          { name: "Rock", count: 40 },
+          { name: "Pop", count: 30 },
+          { name: "Jazz", count: 20 },
+          { name: "Blues", count: 10 },
+        ],
+        6
+      )
+    ).toEqual(["Rock", "Pop", "Jazz", "Blues"]);
+  });
 });
 
 describe("buildEventsSeo", () => {

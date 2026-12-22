@@ -115,12 +115,16 @@ const isEdmGenre = (genre: GenreCount): boolean =>
  *
  * "EDM" leads when the city has 5+ Dance/Electronic events and is
  * dropped otherwise. The rest are ordered by event count (ties by name),
- * skipping "Other" and "Undefined". At most three labels are returned.
+ * skipping "Other" and "Undefined". At most `limit` labels are returned.
  *
  * @param genres - Upcoming event count per genre name
- * @returns Up to three display labels, e.g. ["EDM", "Rock", "Pop"]
+ * @param limit - Maximum number of labels to return
+ * @returns Display labels, e.g. ["EDM", "Rock", "Pop"]
  */
-export const rankSeoGenres = (genres: GenreCount[] = []): string[] => {
+export const rankSeoGenres = (
+  genres: GenreCount[] = [],
+  limit: number = MAX_SEO_GENRES
+): string[] => {
   const usable = genres.filter(
     (genre) =>
       genre.count > 0 &&
@@ -131,7 +135,7 @@ export const rankSeoGenres = (genres: GenreCount[] = []): string[] => {
     .filter((genre) => !isEdmGenre(genre))
     .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
   const ranked = edm && edm.count >= EDM_MIN_EVENTS ? [edm, ...others] : others;
-  return ranked.slice(0, MAX_SEO_GENRES).map((genre) => {
+  return ranked.slice(0, limit).map((genre) => {
     const name = genre.name.trim();
     return SEO_GENRE_LABELS[name.toLowerCase()] ?? name;
   });

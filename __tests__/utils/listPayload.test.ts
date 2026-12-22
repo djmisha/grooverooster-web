@@ -72,21 +72,15 @@ describe("buildListPayload", () => {
     ),
   ];
 
-  it("returns the current page slice and featured rows on page 1 only", () => {
+  it("returns the current page slice and filtered count", () => {
     const page1 = buildListPayload(events, 1, null);
     expect(page1.pageEvents.length).toBeLessThanOrEqual(EVENTS_PER_PAGE);
-    expect(page1.edmSpotlight.map((e) => e.id)).toContain(1);
-    expect(page1.ticketmasterConcerts.length).toBeGreaterThan(0);
     expect(page1.filteredCount).toBe(events.length);
 
     const page2 = buildListPayload(events, 2, null);
     expect(page2.pageEvents.length).toBe(events.length - EVENTS_PER_PAGE);
-    expect(page2.edmSpotlight).toEqual([]);
-    expect(page2.ticketmasterConcerts).toEqual([]);
 
     const rockOnly = buildListPayload(events, 1, "Rock");
-    expect(rockOnly.edmSpotlight).toEqual([]);
-    expect(rockOnly.ticketmasterConcerts).toEqual([]);
     expect(rockOnly.filteredCount).toBe(25);
   });
 

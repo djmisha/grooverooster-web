@@ -16,6 +16,7 @@ import { buildListPayload } from "@/utils/listPayload";
 import type { GenreCount } from "@/utils/utilities";
 import EventsModule from "@/components/EventsModule/EventsModule";
 import CityEditorialBlock from "@/components/CityEditorialBlock/CityEditorialBlock";
+import NearbyCitiesBlock from "@/components/NearbyCitiesBlock/NearbyCitiesBlock";
 import StateLandingPage from "@/components/StateLandingPage/StateLandingPage";
 import { getSDHMEventsCached } from "@/utils/getEvents.server";
 import { getCanonicalUrl } from "@/utils/canonicalUrl";
@@ -362,6 +363,12 @@ export default async function EventsLocation({
           popularVenueLinks.length >= 3 ? popularVenueLinks : undefined
         }
       />
+      {initialPage === 1 && intro && intro.eventCount > 0 && (
+        <NearbyCitiesBlock
+          city={locationData.city ?? ""}
+          cities={intro.nearbyCities}
+        />
+      )}
       {cityContent && <CityEditorialBlock content={cityContent} />}
     </Layout>
   );
