@@ -240,29 +240,6 @@ export const buildEventsHeading = ({
   );
 };
 
-export const urlBigData = (lat: number, long: number): string => {
-  return `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${long}&localityLanguage=en`;
-};
-
-/**
- * Randomize Array Utility
- */
-export const shuffleArray = <T>(array: T[] | undefined): T[] | undefined => {
-  if (!array) return;
-  const newArray = array;
-  let currentIndex = array?.length;
-  let temporaryValue: T;
-  let randomIndex: number;
-  while (currentIndex !== 0) {
-    randomIndex = Math.floor(Math.random() * currentIndex);
-    currentIndex -= 1;
-    temporaryValue = array[currentIndex];
-    array[currentIndex] = array[randomIndex];
-    array[randomIndex] = temporaryValue;
-  }
-  return newArray;
-};
-
 export const ToSlugArtist = (string: string | undefined): string => {
   if (!string) return "undefined";
 
@@ -329,31 +306,6 @@ export const makeVenuesWithCounts = (data: Event[]): FilterItemWithCount[] => {
       name: venue,
       count: venueCounts[venue],
     }));
-};
-
-export const makeDatesWithCounts = (data: Event[]): FilterItemWithCount[] => {
-  const dateCounts: Record<string, number> = {};
-  const dateMapping: Record<string, string> = {}; // Map original date to formatted date
-
-  data.forEach((item) => {
-    if (item.formattedDate && item.date) {
-      dateCounts[item.formattedDate] =
-        (dateCounts[item.formattedDate] || 0) + 1;
-      dateMapping[item.date] = item.formattedDate;
-    }
-  });
-
-  // Sort by original date (chronological order) but display formatted date
-  return Object.keys(dateMapping)
-    .sort()
-    .map((originalDate) => {
-      const formattedDate = dateMapping[originalDate];
-      return {
-        name: formattedDate, // Display the formatted date
-        originalDate: formattedDate, // Use formatted date for filtering
-        count: dateCounts[formattedDate],
-      };
-    });
 };
 
 export const makeSeriesWithCounts = (data: Event[]): FilterItemWithCount[] => {

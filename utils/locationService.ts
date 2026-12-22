@@ -226,20 +226,6 @@ export const updateUserLocation = (
 };
 
 /**
- * Get location by ID from locations.json
- * @param locationId - Location ID
- * @returns Location object or null if not found
- */
-export const getLocationById = (
-  locationId: string | number
-): Location | null => {
-  if (!locationId || !locations?.length) return null;
-
-  const location = locations.find((loc) => loc.id === locationId);
-  return location ? createLocationObject(location) : null;
-};
-
-/**
  * Search locations by city or state name
  * @param searchTerm - Search term
  * @returns Array of matching locations
