@@ -6,6 +6,7 @@ import {
   TITLE_MAX,
   buildVenueHubSeo,
   buildVenuePageSeo,
+  buildVenueSummaryLine,
   buildVenueUnavailableSeo,
   groupCityVenues,
   isIndexableVenue,
@@ -346,6 +347,127 @@ describe("groupCityVenues", () => {
       "EDM",
       "EDM",
     ]);
+  });
+
+  it("treats Undefined and blank genre names as missing", () => {
+    const venues = groupCityVenues(
+      [
+        makeEvent({
+          id: 1,
+          primary_genre: {
+            id: "u",
+            name: "Undefined",
+            normalized_name: "undefined",
+          },
+        }),
+        makeEvent({
+          id: 2,
+          electronicgenreind: true,
+          primary_genre: {
+            id: "u",
+            name: "  UNDEFINED  ",
+            normalized_name: "undefined",
+          },
+        }),
+        makeEvent({
+          id: 3,
+          primary_genre: { id: "b", name: "   ", normalized_name: "" },
+        }),
+      ],
+      "san-diego"
+    );
+    expect(venues[0].events.map((event) => event.label)).toEqual([
+      undefined,
+      "EDM",
+      undefined,
+    ]);
+    expect(venues[0].genres).toEqual(["EDM"]);
+  });
+
+  it("counts genres across all events and sorts by count then name", () => {
+    const genre = (name: string) => ({
+      id: name.toLowerCase(),
+      name,
+      normalized_name: name.toLowerCase(),
+    });
+    const venues = groupCityVenues(
+      [
+        makeEvent({ id: 1, primary_genre: genre("Rock") }),
+        makeEvent({ id: 2, primary_genre: genre("Rock") }),
+        makeEvent({ id: 3, primary_genre: genre("Pop") }),
+        makeEvent({ id: 4, primary_genre: genre("Pop") }),
+        makeEvent({ id: 5, primary_genre: genre("Jazz") }),
+        makeEvent({ id: 6, primary_genre: genre("Other") }),
+        makeEvent({ id: 7, primary_genre: genre("other") }),
+        makeEvent({
+          id: 8,
+          primary_genre: genre("Undefined"),
+        }),
+        makeEvent({ id: 9, primary_genre: genre("Dance/Electronic") }),
+        ...Array.from({ length: 16 }, (_, i) =>
+          makeEvent({
+            id: 20 + i,
+            date: `2027-01-${String((i % 28) + 1).padStart(2, "0")}`,
+            primary_genre: genre("Hip-Hop/Rap"),
+          })
+        ),
+      ],
+      "san-diego"
+    );
+    expect(venues[0].n365).toBe(25);
+    expect(venues[0].genres).toEqual([
+      "Hip-Hop/Rap",
+      "Pop",
+      "Rock",
+      "Dance/Electronic",
+      "Jazz",
+    ]);
+    expect(venues[0].events.some((event) => event.label === "Other")).toBe(
+      true
+    );
+    expect(venues[0].events.some((event) => event.label === "Undefined")).toBe(
+      false
+    );
+  });
+});
+
+describe("buildVenueSummaryLine", () => {
+  it("uses singular copy and omits across when no genres qualify", () => {
+    expect(buildVenueSummaryLine(1, "Aug 21, 2027", [])).toBe(
+      "1 upcoming event through Aug 21, 2027"
+    );
+    expect(buildVenueSummaryLine(12, "Aug 21, 2027", [])).toBe(
+      "12 upcoming events through Aug 21, 2027"
+    );
+  });
+
+  it("appends up to three genres and keeps through optional", () => {
+    expect(
+      buildVenueSummaryLine(10, "Feb 27, 2027", ["Dance/Electronic"])
+    ).toBe("10 upcoming events through Feb 27, 2027 across Dance/Electronic");
+    expect(buildVenueSummaryLine(9, "May 21, 2027", ["Pop", "Rock"])).toBe(
+      "9 upcoming events through May 21, 2027 across Pop and Rock"
+    );
+    expect(
+      buildVenueSummaryLine(33, "Jul 30, 2027", [
+        "Rock",
+        "Dance/Electronic",
+        "Hip-Hop/Rap",
+      ])
+    ).toBe(
+      "33 upcoming events through Jul 30, 2027 across Rock, Dance/Electronic and Hip-Hop/Rap"
+    );
+    expect(
+      buildVenueSummaryLine(40, "Jul 30, 2027", [
+        "Rock",
+        "Pop",
+        "Jazz",
+        "Blues",
+      ])
+    ).toBe("40 upcoming events through Jul 30, 2027 across Rock, Pop and Jazz");
+    expect(buildVenueSummaryLine(12, null, ["Rock"])).toBe(
+      "12 upcoming events across Rock"
+    );
   });
 });
 

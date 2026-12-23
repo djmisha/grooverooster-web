@@ -1,43 +1,56 @@
-import { useContext } from "react";
-import { AppContext } from "@/features/AppContext";
+import Link from "next/link";
+
+const CARD_CLASS =
+  "rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm p-4";
+const HEADING_CLASS =
+  "mb-2 text-base font-semibold text-gray-800 dark:text-gray-100";
+const BODY_CLASS = "text-sm leading-relaxed text-gray-600 dark:text-gray-300";
+const LINK_CLASS = "mt-2 inline-block text-sm hover:underline";
 
 /**
- * WelcomeMessage component displays a welcome message when user hasn't set a location
+ * Homepage intro cards that stay visible even after a visitor saves a city.
  */
 export default function WelcomeMessage() {
-  const context = useContext(AppContext);
-
-  // Hide the message if user has a location set
-  if (context?.currentUserLocation) {
-    return null;
-  }
-
   return (
-    <div className="bg-white dark:bg-gray-800 text-black dark:text-gray-200 p-6 text-center rounded-lg shadow-lg border border-gray-100 dark:border-gray-700 transition-colors duration-200">
-      <h2 className="font-normal mt-10 text-lg text-blue md:inline-block md:text-xl text-2xl font-bold pb-3 text-gray-800 dark:text-gray-200">
-        Welcome to Our Live Music Community!
+    <section
+      aria-label="Find Live Music Across the US & Canada"
+      className="px-3 pb-6"
+    >
+      <h2 className="font-normal mt-10 text-lg md:text-xl mb-4 px-2">
+        Find Live Music Across the US &amp; Canada
       </h2>
-      <div className="space-y-3 text-gray-700 dark:text-gray-300">
-        <p className="text-lg">
-          Discover top artists, explore exciting locations, and find live music
-          across the US & Canada, from EDM and house nights to rock, pop,
-          hip-hop and country shows.
-        </p>
-        <p className="text-sm bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-800 rounded-lg p-3 mx-auto max-w-md">
-          💡 <strong>Tip:</strong> Enable location services or search for your
-          city to see personalized events and venues near you!
-        </p>
-        <div className="flex flex-col sm:flex-row gap-2 justify-center items-center text-sm text-gray-600 dark:text-gray-400">
-          <span>🎵 Browse events by city</span>
-          <span className="hidden sm:inline">•</span>
-          <span>🎯 Search for your favorite artists</span>
-          <span className="hidden sm:inline">•</span>
-          <span>📍 Discover new venues</span>
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-3 md:gap-4">
+        <div className={CARD_CLASS}>
+          <h3 className={HEADING_CLASS}>Events in your city</h3>
+          <p className={BODY_CLASS}>
+            Browse upcoming concerts, DJ sets and festivals in cities across the
+            US &amp; Canada. Pick your city to see dates, lineups and tickets.
+          </p>
+          <Link href="/cities" className={LINK_CLASS}>
+            Browse cities →
+          </Link>
         </div>
-        <p className="text-base font-medium text-gray-800 dark:text-gray-200 pt-2">
-          Start your live music adventure today!
-        </p>
+        <div className={CARD_CLASS}>
+          <h3 className={HEADING_CLASS}>Artists, tours and shows</h3>
+          <p className={BODY_CLASS}>
+            Follow touring artists and bands to find their upcoming tour dates
+            and shows near you.
+          </p>
+          <Link href="/artists" className={LINK_CLASS}>
+            Browse artists →
+          </Link>
+        </div>
+        <div className={CARD_CLASS}>
+          <h3 className={HEADING_CLASS}>Venues across the US &amp; Canada</h3>
+          <p className={BODY_CLASS}>
+            See music venues in each city, with upcoming schedules, addresses
+            and tickets for every show.
+          </p>
+          <Link href="/cities" className={LINK_CLASS}>
+            Browse cities →
+          </Link>
+        </div>
       </div>
-    </div>
+    </section>
   );
 }

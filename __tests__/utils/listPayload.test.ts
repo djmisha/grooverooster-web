@@ -48,6 +48,20 @@ describe("getGenreNavGenres", () => {
       "Rock",
     ]);
   });
+
+  it("excludes blank and Undefined genre names", () => {
+    const events = [
+      makeEvent(1, { genres: [rockGenre] }),
+      makeEvent(2, {
+        genres: [
+          { id: "9", name: "Undefined", normalized_name: "undefined" },
+          { id: "10", name: "  undefined  ", normalized_name: "undefined" },
+          { id: "11", name: "   ", normalized_name: "" },
+        ],
+      }),
+    ];
+    expect(getGenreNavGenres(events)).toEqual(["Rock"]);
+  });
 });
 
 describe("filterEventsByGenre", () => {

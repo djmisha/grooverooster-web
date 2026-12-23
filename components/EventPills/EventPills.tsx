@@ -26,8 +26,13 @@ const EventPills = ({ event, centered = false }: EventPillsProps) => {
     festivalind !== undefined ? festivalind : festivalInd;
   const sourceValue = source || eventSource;
 
-  // Get the primary genre or first genre from the list
-  const genreName = primary_genre?.name || genres?.[0]?.name;
+  const isRealGenre = (name?: string): name is string => {
+    const trimmed = name?.trim();
+    return Boolean(trimmed) && trimmed?.toLowerCase() !== "undefined";
+  };
+  const genreName = [primary_genre?.name, ...(genres ?? []).map((g) => g?.name)]
+    .find(isRealGenre)
+    ?.trim();
 
   const containerClasses = centered
     ? "flex flex-wrap justify-center gap-2 py-4"
