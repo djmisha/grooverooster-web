@@ -143,6 +143,56 @@ jobs:
           echo "Health check passed: $body"
           REMOTE
 
+      - name: Purge Cloudflare cache
+        continue-on-error: true
+        env:
+          CLOUDFLARE_PURGE_TOKEN: ${{ secrets.CLOUDFLARE_PURGE_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "${CLOUDFLARE_PURGE_TOKEN:-}" ]; then
+            echo "::notice::CLOUDFLARE_PURGE_TOKEN not set; skipping Cloudflare cache purge"
+            exit 0
+          fi
+
+          echo "Purging Cloudflare cache..."
+
+          set +e
+          response=$(
+            curl --fail-with-body -sS \
+              --request POST \
+              "https://api.cloudflare.com/client/v4/zones/8b948ab889efb3b515b6fd9bac97db69/purge_cache" \
+              --header "Authorization: Bearer ${CLOUDFLARE_PURGE_TOKEN}" \
+              --header "Content-Type: application/json" \
+              --data '{"purge_everything":true}'
+          )
+          curl_status=$?
+          set -e
+
+          if [ "$curl_status" -ne 0 ]; then
+            echo "::warning::Cloudflare cache purge failed (curl exit ${curl_status}). Production deploy is already live and health-checked."
+            if [ -n "${response}" ]; then
+              printf '%s\n' "$response"
+            fi
+            {
+              echo "### Cloudflare cache purge failed"
+              echo ""
+              echo "The production deploy succeeded and passed health checks, but the Cloudflare cache purge failed."
+              echo ""
+              echo "curl exit code: \`${curl_status}\`"
+              if [ -n "${response}" ]; then
+                echo ""
+                echo '```'
+                printf '%s\n' "$response"
+                echo '```'
+              fi
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+
+          echo "Cloudflare cache purge succeeded."
+          printf '%s\n' "$response"
+
       - name: Prune old releases
         run: |
           set -euo pipefail
