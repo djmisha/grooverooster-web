@@ -1,3 +1,5 @@
+const { withSentryConfig } = require("@sentry/nextjs/config");
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   output: "standalone",
@@ -83,7 +85,7 @@ const nextConfig = {
               "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://hcaptcha.com https://*.hcaptcha.com",
               "img-src 'self' https: data: blob:",
               "font-src 'self' https://fonts.gstatic.com data:",
-              "connect-src 'self' https://*.supabase.co https://*.google-analytics.com https://*.analytics.google.com https://hcaptcha.com https://*.hcaptcha.com",
+              "connect-src 'self' https://*.supabase.co https://*.google-analytics.com https://*.analytics.google.com https://hcaptcha.com https://*.hcaptcha.com https://*.ingest.sentry.io https://*.ingest.us.sentry.io",
               "frame-src 'self' https://hcaptcha.com https://*.hcaptcha.com",
               "frame-ancestors 'self'",
               "base-uri 'self'",
@@ -116,4 +118,14 @@ const nextConfig = {
   },
 };
 
-module.exports = nextConfig;
+module.exports = withSentryConfig(nextConfig, {
+  org: "grooverooster",
+  project: "grooverooster-web",
+  silent: !process.env.CI,
+  authToken: process.env.SENTRY_AUTH_TOKEN,
+  sourcemaps: {
+    // Skip upload unless CI/production provides a token so local and
+    // unauthenticated builds never fail on missing Sentry credentials.
+    upload: Boolean(process.env.SENTRY_AUTH_TOKEN),
+  },
+});

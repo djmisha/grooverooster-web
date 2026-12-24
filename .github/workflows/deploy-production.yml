@@ -51,6 +51,8 @@ jobs:
           NEXT_PUBLIC_BASE_URL: ${{ vars.NEXT_PUBLIC_BASE_URL || secrets.NEXT_PUBLIC_BASE_URL }}
           NEXT_PUBLIC_HCAPTCHA_SITE_KEY: ${{ vars.NEXT_PUBLIC_HCAPTCHA_SITE_KEY || secrets.NEXT_PUBLIC_HCAPTCHA_SITE_KEY }}
           NEXT_PUBLIC_ARTIST_IMAGE_BASE: ${{ vars.NEXT_PUBLIC_ARTIST_IMAGE_BASE || secrets.NEXT_PUBLIC_ARTIST_IMAGE_BASE }}
+          NEXT_PUBLIC_SENTRY_DSN: https://b938e7a48c60b4f1a9c14c696a737ab9@o4512658985189376.ingest.us.sentry.io/4512658986893312
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
 
       - name: Verify no sharp binaries in standalone output
         run: |
