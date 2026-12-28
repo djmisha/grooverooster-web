@@ -8,7 +8,7 @@ const ARTIST_IMAGE_BASE = (
   "https://images.grooverooster.com/artists"
 ).replace(/\/+$/, "");
 
-/** Image URL for an EDM Train artist ID (R2 keys are "{id}.webp", EDM Train originals). */
+/** Image URL for an artist ID (R2 keys are "{id}.webp"). */
 export const getArtistImageUrl = (id: string | number): string =>
   `${ARTIST_IMAGE_BASE}/${id}.webp`;
 
