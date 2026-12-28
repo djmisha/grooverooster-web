@@ -31,8 +31,8 @@ const nextConfig = {
       "https://images.grooverooster.com/artists";
     return [
       {
-        source: "/images/artists/:file",
-        destination: `${artistImageBase.replace(/\/+$/, "")}/:file`,
+        source: "/images/artists/:id(\\d+).jpg",
+        destination: `${artistImageBase.replace(/\/+$/, "")}/:id.webp`,
         permanent: false, // 307 until R2 has been stable for a while
       },
       // Duplicate "St. Louis" (id 5278, 0 events) merged into "Saint Louis" (id 105).
