@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import setDates from "@/utils/setDates";
 import { Event } from "@/types";
 import { getFirstArtistImageId } from "@/utils/artistImageLookup";
-import { getArtistImageUrl } from "@/utils/artistImageUrl";
+import { getArtistImageUrl, toArtistWebpUrl } from "@/utils/artistImageUrl";
 
 interface EventStructuredDataProps {
   event: Event;
@@ -77,7 +77,7 @@ const EventStructuredData = ({ event, url }: EventStructuredDataProps) => {
 
     // Prefer the event's own image, then the artist image; omit when neither exists
     const generateImageUrl = () => {
-      if (event.image) return event.image;
+      if (event.image) return toArtistWebpUrl(event.image);
       const artistImageId = getFirstArtistImageId(artistList);
       if (!artistImageId) return undefined;
       return getArtistImageUrl(artistImageId);

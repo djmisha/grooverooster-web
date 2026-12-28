@@ -1,5 +1,5 @@
 import Icon from "@/components/Icon/Icon";
-import { getArtistImageUrl } from "@/utils/artistImageUrl";
+import { getArtistImageUrl, toArtistWebpUrl } from "@/utils/artistImageUrl";
 
 interface ArtistImageProps {
   id?: number;
@@ -16,7 +16,7 @@ const ArtistImage = ({ id, image, large = false }: ArtistImageProps) => {
 
   if (image) {
     // If image is provided, use it
-    finalUrl = image;
+    finalUrl = toArtistWebpUrl(image);
   } else if (id) {
     // Missing images fall back to the icon rendered underneath
     finalUrl = getArtistImageUrl(id);

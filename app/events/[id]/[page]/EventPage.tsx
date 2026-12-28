@@ -16,6 +16,7 @@ import {
   todayPacific,
 } from "@/utils/eventUrl";
 import { groupCityVenues, slugifyVenue } from "@/utils/venues";
+import { toArtistWebpUrl } from "@/utils/artistImageUrl";
 
 const TITLE_MAX = 60; // no brand suffix: title is emitted with { absolute }
 const DESCRIPTION_MAX = 155;
@@ -91,13 +92,15 @@ export async function buildEventMetadata(
       description,
       url: canonical,
       type: "website",
-      ...(event.image ? { images: [{ url: event.image }] } : {}),
+      ...(event.image
+        ? { images: [{ url: toArtistWebpUrl(event.image) }] }
+        : {}),
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      images: [event.image ?? "/images/housemusic.png"],
+      images: [toArtistWebpUrl(event.image ?? "/images/housemusic.png")],
     },
   };
 }
