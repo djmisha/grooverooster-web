@@ -119,7 +119,10 @@ export const AppProvider = ({ children }: AppProviderProps) => {
         } = await supabase.auth.getUser();
 
         if (userError) {
-          console.error("Error fetching user:", userError);
+          // A missing session is expected for logged-out visitors; only log real errors
+          if (userError.name !== "AuthSessionMissingError") {
+            console.error("Error fetching user:", userError);
+          }
           setProfile(null);
           return;
         }
