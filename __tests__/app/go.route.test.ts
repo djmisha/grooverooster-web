@@ -47,6 +47,7 @@ describe("GET /go/[eventId]", () => {
 
   it("rejects unknown ids, bad placements and open-redirect params", async () => {
     expect((await callGo("/go/not-an-id")).status).toBe(404);
+    expect((await callGo("/go/12ab")).status).toBe(404);
     expect((await callGo("/go/1703753343?p=steal")).status).toBe(400);
     expect(
       (await callGo("/go/1703753343?u=https://evil.example")).status

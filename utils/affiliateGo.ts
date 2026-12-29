@@ -32,7 +32,7 @@ export type GoPlacement = (typeof GO_PLACEMENTS)[number];
 const ALLOWED_REDIRECT_HOSTS =
   /(^|\.)(ticketmaster\.evyy\.net|ticketmaster|livenation|ticketsnow|ticketweb|universe|edmtrain|gofevo)\.[a-z.]+$/i;
 
-const EVENT_ID_PATTERN = /^\d{6,}$/;
+const EVENT_ID_PATTERN = /^\d+$/;
 const CITY_SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 const BLOCKED_QUERY_KEYS = new Set([
