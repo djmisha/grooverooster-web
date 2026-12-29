@@ -93,6 +93,22 @@ describe("searchFilter – text search", () => {
     expect(result!.find((e) => e.id === 2)?.isVisible).toBe(false);
   });
 
+  it("returns the full array with isVisible flags so callers can render only matches", () => {
+    const events = [
+      makeEvent(1, { venue: { name: "Club Alpha" } }),
+      makeEvent(2, { venue: { name: "Club Beta" } }),
+      makeEvent(3, { venue: { name: "Club Gamma" } }),
+    ];
+    const result = searchFilter("alpha", events);
+    expect(result).toHaveLength(3);
+    expect(result!.some((event) => event.isVisible === false)).toBe(true);
+    expect(
+      result!
+        .filter((event) => event.isVisible !== false)
+        .map((event) => event.id)
+    ).toEqual([1]);
+  });
+
   it("supports artistList (camelCase) field", () => {
     const event = {
       ...makeEvent(1),

@@ -79,6 +79,7 @@ describe("EventsModule lazy loading", () => {
     mockLoadLocationEvents.mockReset();
     mockReplace.mockReset();
     mockPush.mockReset();
+    window.history.replaceState(null, "", "/events/san-diego");
     container = document.createElement("div");
     document.body.appendChild(container);
     root = createRoot(container);
@@ -120,10 +121,199 @@ describe("EventsModule lazy loading", () => {
     await act(async () => {
       mockSearch?.("Venue B");
       await Promise.resolve();
+      await Promise.resolve();
     });
 
     expect(mockLoadLocationEvents).toHaveBeenCalledTimes(1);
     expect(mockLoadLocationEvents).toHaveBeenCalledWith("san-diego");
     expect(container.textContent).toContain("Event B");
+  });
+
+  it("renders only matching events for a filter and keeps the result count", async () => {
+    const eventA = makeEvent(1, "Event A", venueA);
+    const eventB = makeEvent(2, "Event B", venueB);
+    const eventC = makeEvent(3, "Event C", venueA);
+    mockLoadLocationEvents.mockResolvedValue([eventA, eventB, eventC]);
+
+    const payload = {
+      pageEvents: [eventA],
+      filteredCount: 3,
+      facets: buildListFacets([eventA, eventB, eventC]),
+    };
+
+    await act(async () => {
+      root.render(
+        <EventsModule
+          locationData={locationData}
+          isHome={false}
+          payload={payload}
+        />
+      );
+    });
+
+    await act(async () => {
+      mockSearch?.("Venue B");
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(container.textContent).toContain("Event B");
+    expect(container.textContent).not.toContain("Event A");
+    expect(container.textContent).not.toContain("Event C");
+    expect(container.textContent).toContain("Showing 1 result");
+  });
+
+  it("shows a loading indicator and keeps current cards visible while loading", async () => {
+    const eventA = makeEvent(1, "Event A", venueA);
+    const eventB = makeEvent(2, "Event B", venueB);
+    let resolveRequest!: (events: Event[]) => void;
+    mockLoadLocationEvents.mockReturnValue(
+      new Promise<Event[]>((resolve) => {
+        resolveRequest = resolve;
+      })
+    );
+
+    const payload = {
+      pageEvents: [eventA],
+      filteredCount: 2,
+      facets: buildListFacets([eventA, eventB]),
+    };
+
+    await act(async () => {
+      root.render(
+        <EventsModule
+          locationData={locationData}
+          isHome={false}
+          payload={payload}
+        />
+      );
+    });
+
+    await act(async () => {
+      mockSearch?.("Venue B");
+    });
+
+    expect(container.textContent).toContain("Loading events…");
+    expect(container.textContent).toContain("Event A");
+    const grid = container.querySelector("#all-events .grid");
+    expect(grid?.getAttribute("aria-busy")).toBe("true");
+
+    await act(async () => {
+      resolveRequest([eventA, eventB]);
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(container.textContent).not.toContain("Loading events…");
+    expect(container.textContent).toContain("Event B");
+  });
+
+  it("dedupes overlapping full-list requests", async () => {
+    const eventA = makeEvent(1, "Event A", venueA);
+    const eventB = makeEvent(2, "Event B", venueB);
+    let resolveRequest!: (events: Event[]) => void;
+    mockLoadLocationEvents.mockReturnValue(
+      new Promise<Event[]>((resolve) => {
+        resolveRequest = resolve;
+      })
+    );
+
+    const payload = {
+      pageEvents: [eventA],
+      filteredCount: 2,
+      facets: buildListFacets([eventA, eventB]),
+    };
+
+    await act(async () => {
+      root.render(
+        <EventsModule
+          locationData={locationData}
+          isHome={false}
+          payload={payload}
+        />
+      );
+    });
+
+    await act(async () => {
+      mockSearch?.("Venue B");
+    });
+
+    const genreButton = container.querySelector(
+      'button[aria-label="Filter by Rock"]'
+    );
+    expect(genreButton).not.toBeNull();
+
+    await act(async () => {
+      genreButton?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    });
+
+    expect(mockLoadLocationEvents).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      resolveRequest([eventA, eventB]);
+      await Promise.resolve();
+      await Promise.resolve();
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(mockLoadLocationEvents).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows an error with retry and renders the selected filter after retry", async () => {
+    const consoleError = jest
+      .spyOn(console, "error")
+      .mockImplementation(() => {});
+    const eventA = makeEvent(1, "Event A", venueA);
+    const eventB = makeEvent(2, "Event B", venueB);
+    mockLoadLocationEvents
+      .mockRejectedValueOnce(new Error("network down"))
+      .mockResolvedValueOnce([eventA, eventB]);
+
+    const payload = {
+      pageEvents: [eventA],
+      filteredCount: 2,
+      facets: buildListFacets([eventA, eventB]),
+    };
+
+    await act(async () => {
+      root.render(
+        <EventsModule
+          locationData={locationData}
+          isHome={false}
+          payload={payload}
+        />
+      );
+    });
+
+    expect(mockLoadLocationEvents).not.toHaveBeenCalled();
+
+    await act(async () => {
+      mockSearch?.("Venue B");
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(mockLoadLocationEvents).toHaveBeenCalledTimes(1);
+    expect(container.textContent).toContain(
+      "Couldn't load events. Tap to retry."
+    );
+
+    const retryButton = Array.from(container.querySelectorAll("button")).find(
+      (button) => button.textContent === "Retry"
+    );
+    expect(retryButton).toBeDefined();
+
+    await act(async () => {
+      retryButton?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+      await Promise.resolve();
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(mockLoadLocationEvents).toHaveBeenCalledTimes(2);
+    expect(container.textContent).toContain("Event B");
+    expect(container.textContent).not.toContain("Couldn't load events");
+    consoleError.mockRestore();
   });
 });
