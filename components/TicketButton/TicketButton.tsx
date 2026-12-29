@@ -4,9 +4,9 @@ import type { MouseEvent, ReactNode } from "react";
 import Button from "@/components/Button/Button";
 import {
   trackTicketClick,
-  withPlacement,
   type TicketTracking,
 } from "@/utils/affiliateTracking";
+import { buildGoHref } from "@/utils/affiliateGo";
 
 interface TicketButtonProps {
   href: string | undefined;
@@ -17,9 +17,10 @@ interface TicketButtonProps {
 }
 
 /**
- * Ticket / details button that adds subId2 (placement) to impact links and
- * reports clicks to GA4. Client component because EventDetails also renders
- * inside a server component (the event page) and cannot hold click handlers.
+ * Ticket / details button that sends the browser through the first-party /go
+ * redirect and reports clicks to GA4. Client component because EventDetails
+ * also renders inside a server component (the event page) and cannot hold
+ * click handlers.
  */
 const TicketButton = ({
   href,
@@ -28,11 +29,15 @@ const TicketButton = ({
   ariaLabel,
   children,
 }: TicketButtonProps) => {
-  const report = () => trackTicketClick(tracking, href);
+  const resolvedHref =
+    href && tracking.event_id
+      ? buildGoHref(tracking.event_id, tracking.placement, tracking.city)
+      : href;
+  const report = () => trackTicketClick(tracking, resolvedHref);
 
   return (
     <Button
-      href={withPlacement(href, tracking.placement)}
+      href={resolvedHref}
       variant="primary"
       target="_blank"
       rel={rel}

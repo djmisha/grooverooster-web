@@ -51,11 +51,14 @@ const Button = ({
     .join(" ");
 
   if (href) {
-    // Check if it's an external link
+    // Check if it's an external link. /go is first-party but must not be
+    // prefetched: a prefetch would 302 the crawler or browser to impact.com.
     const isExternal =
       href.startsWith("http://") ||
       href.startsWith("https://") ||
-      href.startsWith("//");
+      href.startsWith("//") ||
+      href.startsWith("/go/") ||
+      href === "/go/site";
 
     if (isExternal) {
       return (

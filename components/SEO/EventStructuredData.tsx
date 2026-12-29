@@ -122,9 +122,12 @@ const EventStructuredData = ({ event, url }: EventStructuredDataProps) => {
     const generateOffers = () => {
       if (!link) return undefined;
       const currency = event.price_currency?.trim().toUpperCase();
+      // Use the event page URL. /go is noindex and disallowed in robots.txt,
+      // and the raw impact URL must not appear in JSON-LD.
+      const offerUrl = url || link;
       return {
         "@type": "Offer",
-        url: link,
+        url: offerUrl,
         ...(priceNumber !== undefined ? { price: priceNumber } : {}),
         ...(priceNumber !== undefined && currency
           ? { priceCurrency: currency }

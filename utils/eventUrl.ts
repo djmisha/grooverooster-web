@@ -103,11 +103,17 @@ export const isIndexableEvent = (event: Event): boolean => {
   } catch {
     host = "";
   }
+  const source = event.source || event.eventSource;
+  const ticketed =
+    source === "ticketmaster" ||
+    host.includes("ticketmaster") ||
+    Boolean(event.link?.startsWith("/go/"));
   const hasArtist = (event.artistlist ?? event.artistList ?? []).some(
     (artist) => artist.id != null
   );
   return (
-    host.includes("ticketmaster") &&
+    ticketed &&
+    source !== "edmtrain" &&
     hasArtist &&
     Boolean(event.image) &&
     Boolean(event.venue?.name?.trim())

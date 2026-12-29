@@ -60,6 +60,9 @@ describe("withPlacement", () => {
     expect(withPlacement(tagged, "main_list")).toBe(tagged);
     expect(withPlacement(IMPACT, "unknown")).toBe(IMPACT);
     expect(withPlacement(undefined, "main_list")).toBeUndefined();
+    expect(withPlacement("/go/1003289205?p=main_list", "main_list")).toBe(
+      "/go/1003289205?p=main_list"
+    );
   });
 });
 
@@ -94,6 +97,17 @@ describe("trackAffiliateClick", () => {
     window.gtag = gtag;
     const tracking = buildTicketTracking(makeEvent(), "main_list", 1);
     trackAffiliateClick(tracking, IMPACT);
+    expect(gtag).toHaveBeenCalledWith("event", "affiliate_click", {
+      ...tracking,
+      transport_type: "beacon",
+    });
+  });
+
+  it("sends affiliate_click for a first-party /go ticket link", () => {
+    const gtag = jest.fn();
+    window.gtag = gtag;
+    const tracking = buildTicketTracking(makeEvent(), "main_list", 1);
+    trackAffiliateClick(tracking, "/go/1003289205?p=main_list&c=san-diego");
     expect(gtag).toHaveBeenCalledWith("event", "affiliate_click", {
       ...tracking,
       transport_type: "beacon",
@@ -140,8 +154,10 @@ describe("trackOutboundClick and trackTicketClick", () => {
     window.gtag = gtag;
     const tracking = buildTicketTracking(makeEvent(), "main_list", 2);
     trackTicketClick(tracking, IMPACT);
+    trackTicketClick(tracking, "/go/1003289205?p=main_list&c=san-diego");
     trackTicketClick(tracking, "https://www.gofevo.com/event/1");
     expect(gtag.mock.calls.map((call) => call[1])).toEqual([
+      "affiliate_click",
       "affiliate_click",
       "outbound_click",
     ]);

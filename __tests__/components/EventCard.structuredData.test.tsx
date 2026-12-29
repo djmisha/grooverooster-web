@@ -84,7 +84,9 @@ describe("EventCard structured data", () => {
     expect(data.offers.priceCurrency).toBeUndefined();
     expect(data.offers.availability).toBeUndefined();
     expect(data.offers.validFrom).toBeUndefined();
-    expect(data.offers.url).toBe("https://www.ticketmaster.com/event");
+    expect(data.offers.url).toBe(
+      "https://www.grooverooster.com/events/san-diego/calvin-harris-live-petco-park-dec-20-2026-1003289205"
+    );
   });
 
   it("emits real Ticketmaster values when present", () => {
