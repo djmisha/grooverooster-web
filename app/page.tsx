@@ -1,7 +1,15 @@
 import { Metadata, Viewport } from "next";
 import Layout, { siteTitle } from "@/components/layout";
 import { getCanonicalUrl } from "@/utils/canonicalUrl";
-import HomeClient from "@/app/HomeClient";
+import ClientNavigationBar from "@/app/ClientNavigationBar";
+import Verify from "@/components/Auth/Verify";
+import Hero from "@/components/Homepage/Hero";
+import UpcomingFestivalsRow from "@/components/Homepage/UpcomingFestivalsRow";
+import PopularCityChips from "@/components/Homepage/PopularCityChips";
+import CitiesStates from "@/components/Homepage/CitiesStates";
+import WelcomeMessage from "@/components/Homepage/WelcomeMessage";
+import Footer from "@/components/Footer/Footer";
+import { getLocations } from "@/utils/getLocations";
 
 export const metadata: Metadata = {
   title: siteTitle,
@@ -64,10 +72,18 @@ export const revalidate = 86400;
  */
 export default function Home() {
   const canonicalUrl = getCanonicalUrl("/");
+  const locations = getLocations();
 
   return (
     <Layout home canonicalUrl={canonicalUrl}>
-      <HomeClient />
+      <ClientNavigationBar />
+      <Verify />
+      <Hero />
+      <UpcomingFestivalsRow />
+      <PopularCityChips />
+      <CitiesStates locations={locations} showCitiesOnly={true} trackCityPick />
+      <WelcomeMessage />
+      <Footer />
     </Layout>
   );
 }

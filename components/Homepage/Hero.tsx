@@ -1,52 +1,30 @@
-"use client";
-
+import Link from "next/link";
 import HomeSearchAutocomplete from "@/components/SearchAutoComplete/HomeSearchAutocomplete";
 import QuickLocationFinder from "@/components/QuickLocationFinder/QuickLocationFinder";
-import { useTheme } from "next-themes";
 
 /**
- * Hero component displays the main hero section with search and location finder
+ * Compact homepage hero: about 30-33% of the viewport on desktop, grows to fit on small phones.
  */
-const Hero = () => {
-  const { theme } = useTheme();
-  const isDarkMode = theme === "dark";
-
-  return (
-    <div
-      className={`relative h-dvh flex items-center justify-center overflow-hidden ${
-        isDarkMode ? "" : "bg-white"
-      }`}
-    >
-      {/* Animated wavy gradient background - darker with lighter accents */}
-      {isDarkMode && (
-        <div className="absolute inset-0 bg-gradient-to-br from-[#0f0f1e] via-[#1d1d33] to-[#0c162e] animate-gradient-shift bg-[length:200%_200%]" />
-      )}
-
-      <div className="relative z-10 w-full px-5 md:px-10 max-w-4xl -mt-20">
-        <div className="space-y-6 md:space-y-8">
-          <h1
-            className={`text-4xl md:text-5xl lg:text-6xl font-extralight text-left leading-tight ${
-              isDarkMode ? "text-white" : "text-black"
-            }`}
-          >
-            Find Music Events.
-          </h1>
-
-          <div className="w-full bg-white/10 backdrop-blur-md p-4 rounded-xl shadow-lg border border-white/20">
-            <HomeSearchAutocomplete />
-          </div>
-
-          <div className="flex items-center justify-center py-4">
-            <div className="h-px bg-gradient-to-r from-transparent via-white/30 to-transparent w-full max-w-xs" />
-          </div>
-
-          <div className="w-full md:max-w-md md:mx-auto">
-            <QuickLocationFinder />
-          </div>
+const Hero = () => (
+  <div className="relative flex items-center justify-center bg-white dark:bg-transparent min-h-[320px] md:min-h-[32vh] py-8">
+    <div className="absolute inset-0 hidden dark:block bg-gradient-to-br from-[#0f0f1e] via-[#1d1d33] to-[#0c162e] animate-gradient-shift bg-[length:200%_200%]" />
+    <div className="relative z-10 w-full px-5 md:px-10 max-w-4xl">
+      <div className="space-y-4 md:space-y-5">
+        <h1 className="text-3xl md:text-4xl lg:text-5xl font-extralight text-left leading-tight text-black dark:text-white">
+          Concerts, DJ sets and festivals in your city
+        </h1>
+        <div className="w-full md:max-w-md">
+          <QuickLocationFinder />
         </div>
+        <div className="w-full bg-white/10 backdrop-blur-md p-3 rounded-xl shadow-lg border border-white/20">
+          <HomeSearchAutocomplete />
+        </div>
+        <Link href="/artists" className="inline-block text-sm hover:underline">
+          Browse artists →
+        </Link>
       </div>
     </div>
-  );
-};
+  </div>
+);
 
 export default Hero;

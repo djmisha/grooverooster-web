@@ -147,3 +147,29 @@ export const unmatchedFestivalsForCity = (
       endDate,
     }));
 };
+
+export interface HomepageFestival extends BookSeatsFestivalSummary {
+  citySlug: string;
+}
+
+const MAX_HOMEPAGE_FESTIVALS = 6;
+
+/** Upcoming festivals across all cities, soonest first, for the homepage row. No url. */
+export const upcomingFestivalsForHomepage = (
+  today: string = todayPacific(),
+  limit: number = MAX_HOMEPAGE_FESTIVALS
+): HomepageFestival[] =>
+  festivals
+    .filter((festival) => festival.endDate >= today)
+    .sort(
+      (a, b) =>
+        a.startDate.localeCompare(b.startDate) || a.id.localeCompare(b.id)
+    )
+    .slice(0, limit)
+    .map(({ id, name, citySlug, startDate, endDate }) => ({
+      id,
+      name,
+      citySlug,
+      startDate,
+      endDate,
+    }));
