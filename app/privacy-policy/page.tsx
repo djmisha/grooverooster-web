@@ -3,8 +3,23 @@ import Layout from "@/components/layout";
 import { getCanonicalUrl } from "@/utils/canonicalUrl";
 import { Metadata, Viewport } from "next";
 
+const description =
+  "Privacy Policy for grooverooster.com, an event discovery site for concerts, DJ sets and festivals across the US & Canada.";
+
 export const metadata: Metadata = {
-  title: "Privacy Policy",
+  title: { absolute: "Privacy Policy" },
+  description,
+  openGraph: {
+    title: "Privacy Policy",
+    description,
+    type: "website",
+    url: "https://www.grooverooster.com/privacy-policy",
+  },
+  twitter: {
+    card: "summary",
+    title: "Privacy Policy",
+    description,
+  },
   other: {
     "impact-site-verification": "5cfd0d65-e35f-46d0-888f-cd6252e7d10c",
   },
@@ -26,7 +41,7 @@ export default function Page() {
         <h1 className="mt-[15px] text-[20px] text-blue font-normal md:mt-[15px] md:block md:text-[30px]">
           Privacy Policy
         </h1>
-        <p>Last updated: July 29, 2025</p>
+        <p>Last updated: December 29, 2026</p>
         <p>
           This Privacy Policy describes Our policies and procedures on the
           collection, use and disclosure of Your information when You use the
@@ -136,8 +151,8 @@ export default function Page() {
           </li>
           <li>
             <p>
-              <strong>Website</strong> refers to San Diego House Music,
-              accessible from{" "}
+              <strong>Website</strong> refers to grooverooster.com, accessible
+              from{" "}
               <Link
                 href="https://www.grooverooster.com/"
                 rel="external nofollow noopener"
@@ -248,49 +263,91 @@ export default function Page() {
         <ul>
           <li>
             <p>
-              <strong>Necessary / Essential Cookies</strong>
+              <strong>Analytics cookies (Google Analytics 4).</strong>
             </p>
-            <p>Type: Session Cookies</p>
-            <p>Administered by: Us</p>
+            <p>Type: Persistent Cookies</p>
+            <p>Administered by: Google</p>
             <p>
-              Purpose: These Cookies are essential to provide You with services
-              available through the Website and to enable You to use some of its
-              features. They help to authenticate users and prevent fraudulent
-              use of user accounts. Without these Cookies, the services that You
-              have asked for cannot be provided, and We only use these Cookies
-              to provide You with those services.
+              Purpose: We use Google Analytics 4 to understand how the Website
+              is used, for example which pages are visited and which ticket
+              links are clicked. Google Analytics sets cookies such as{" "}
+              <strong>_ga</strong> and <strong>_ga_VTWE8D138E</strong>. Google
+              Analytics loads only on www.grooverooster.com.
             </p>
           </li>
           <li>
             <p>
-              <strong>Cookies Policy / Notice Acceptance Cookies</strong>
+              <strong>Saved location cookie.</strong>
             </p>
-            <p>Type: Persistent Cookies</p>
+            <p>Type: Persistent Cookie</p>
             <p>Administered by: Us</p>
             <p>
-              Purpose: These Cookies identify if users have accepted the use of
-              cookies on the Website.
+              Purpose: If You choose or share a location, we save it in a cookie
+              named <strong>userLocation</strong> for up to one year, so we can
+              show You events near You on later visits. You can clear it by
+              clearing cookies in Your browser.
             </p>
           </li>
           <li>
             <p>
-              <strong>Functionality Cookies</strong>
+              <strong>Account cookies (Supabase).</strong>
             </p>
-            <p>Type: Persistent Cookies</p>
+            <p>Type: Session and Persistent Cookies</p>
             <p>Administered by: Us</p>
             <p>
-              Purpose: These Cookies allow us to remember choices You make when
-              You use the Website, such as remembering your login details or
-              language preference. The purpose of these Cookies is to provide
-              You with a more personal experience and to avoid You having to
-              re-enter your preferences every time You use the Website.
+              Purpose: Accounts are optional. If You sign in, our login
+              provider, Supabase, keeps You signed in with cookies whose names
+              start with <strong>sb-</strong> and end with{" "}
+              <strong>-auth-token</strong>. If You do not sign in, these cookies
+              are not used to identify You.
+            </p>
+          </li>
+          <li>
+            <p>
+              <strong>Cookie notice.</strong>
+            </p>
+            <p>Type: Browser local storage</p>
+            <p>Administered by: Us</p>
+            <p>
+              Purpose: When You dismiss the cookie notice, we save that choice
+              in Your browser&apos;s local storage (key{" "}
+              <strong>cookieNoticeDismissed</strong>) so the notice is not shown
+              again. Your theme choice (light or dark) is also saved in local
+              storage.
+            </p>
+          </li>
+          <li>
+            <p>
+              <strong>Affiliate links.</strong>
+            </p>
+            <p>Type: Third-party cookies, set on third-party sites</p>
+            <p>Administered by: Third parties</p>
+            <p>
+              Purpose: Ticket links on the Website go through our own redirect
+              links and then to ticketing partners such as Ticketmaster (through
+              the impact.com affiliate network) and BookSeats. If You follow one
+              of these links, those partners may set their own cookies on their
+              own websites to credit the referral. We may earn a commission if
+              You buy, at no extra cost to You. Those cookies are controlled by
+              the partners&apos; own privacy policies.
             </p>
           </li>
         </ul>
         <p>
-          For more information about the cookies we use and your choices
-          regarding cookies, please visit our Cookies Policy or the Cookies
-          section of our Privacy Policy.
+          We also use Sentry to monitor errors on the Website. When an error
+          occurs, Sentry receives technical details about it, such as the page
+          address, browser type and error message. We do not use Sentry session
+          replay.
+        </p>
+        <p>
+          The login, signup and password reset forms use hCaptcha to prevent
+          automated abuse. hCaptcha may collect information from Your browser to
+          tell humans and bots apart.
+        </p>
+        <p>
+          You can instruct Your browser to refuse or delete cookies, and You can
+          clear local storage. If You do, some features, such as staying signed
+          in or remembering Your location, may not work.
         </p>
         <h3 className="font-normal mt-10 text-lg text-blue md:inline-block">
           Use of Your Personal Data
@@ -527,6 +584,15 @@ export default function Page() {
           information and Your country requires consent from a parent, We may
           require Your parent&apos;s consent before We collect and use that
           information.
+        </p>
+        <h2 className="font-normal mt-10 text-lg text-blue md:inline-block md:text-xl">
+          Event Data Sources
+        </h2>
+        <p>
+          Event listings on the Website, such as dates, venues, lineups and
+          artist information, come from third-party event data sources,
+          including EDM Train, Ticketmaster and Last.fm. These listings are
+          about events and artists, not about You.
         </p>
         <h2 className="font-normal mt-10 text-lg text-blue md:inline-block md:text-xl">
           Links to Other Websites

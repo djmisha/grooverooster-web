@@ -6,6 +6,8 @@ import { ThemeProvider } from "@/components/ThemeProvider";
 import NextTopLoader from "nextjs-toploader";
 import GoogleAnalytics from "@/components/3rdParty/GoogleAnalytics";
 import OrganizationStructuredData from "@/components/SEO/OrganizationStructuredData";
+import LegalLinks from "@/components/LegalLinks/LegalLinks";
+import CookieNotice from "@/components/CookieNotice/CookieNotice";
 import "../styles/tailwind.css";
 import "../styles/global.scss";
 import type { Metadata } from "next";
@@ -98,6 +100,8 @@ export default function RootLayout({
           <SkipLink />
           <AppProvider>
             {children}
+            <LegalLinks />
+            <CookieNotice />
             <ToastProvider />
           </AppProvider>
         </ThemeProvider>
