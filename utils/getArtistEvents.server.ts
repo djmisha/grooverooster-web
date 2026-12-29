@@ -2,6 +2,8 @@ import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import { parseData } from "./getEvents";
 import { Event } from "@/types";
+import { toPublicEvents } from "./affiliateGo";
+import { rememberAffiliateTargets } from "./affiliateLookup.server";
 import {
   calculateVenueSimilarity,
   cityWordsOf,
@@ -26,7 +28,9 @@ const loadArtistEvents = cache(
       });
       if (!res.ok) throw new Error(`events-api artist ${id}: ${res.status}`);
       const json: { data?: Event[] } = await res.json();
-      return parseData(json.data ?? []);
+      const events = parseData(json.data ?? []);
+      rememberAffiliateTargets(events);
+      return events;
     },
     ["artist-events"],
     { revalidate: 86400 }
@@ -57,7 +61,7 @@ export const getArtistEvents = async (
   id: string | number
 ): Promise<Event[]> => {
   try {
-    return await loadArtistEvents(id);
+    return toPublicEvents(await loadArtistEvents(id));
   } catch (error) {
     console.error("Error fetching artist events:", error);
     return [];

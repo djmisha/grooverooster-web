@@ -116,4 +116,12 @@ describe("isIndexableEvent", () => {
     ).toBe(false);
     expect(isIndexableEvent(makeEvent({ link: undefined }))).toBe(false);
   });
+
+  it("accepts a first-party /go link for a Ticketmaster event", () => {
+    expect(
+      isIndexableEvent(
+        makeEvent({ source: "ticketmaster", link: "/go/1003289205" })
+      )
+    ).toBe(true);
+  });
 });

@@ -264,7 +264,7 @@ export const EventCard = ({
               <TicketButton
                 href={ticketHref}
                 tracking={buildTicketTracking(event, placement, listPosition)}
-                rel="noopener"
+                rel="sponsored nofollow noopener"
                 ariaLabel={`Get tickets for ${eventLabel}`}
               >
                 <span className="flex items-center gap-2">

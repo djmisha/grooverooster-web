@@ -74,6 +74,17 @@ const nextConfig = {
         headers: [{ key: "X-Robots-Tag", value: "noindex" }],
       },
       {
+        source: "/go/:path*",
+        headers: [
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
+          {
+            key: "Cache-Control",
+            value: "no-store, no-cache, must-revalidate, max-age=0",
+          },
+          { key: "CDN-Cache-Control", value: "no-store" },
+        ],
+      },
+      {
         // Apply security headers to all routes
         source: "/:path*",
         headers: [

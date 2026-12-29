@@ -7,6 +7,7 @@ Disallow: /change-password/
 Disallow: /verify-email/
 Disallow: /auth/
 Disallow: /api/
+Disallow: /go/
 
 # Host
 Host: https://www.grooverooster.com

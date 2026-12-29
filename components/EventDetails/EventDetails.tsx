@@ -215,7 +215,7 @@ const EventDetails = ({
           <TicketButton
             href={ticketHref}
             tracking={buildTicketTracking(event, placement, listPosition)}
-            rel="noopener"
+            rel="sponsored nofollow noopener"
           >
             <span className="flex items-center gap-2">
               {buttonText}

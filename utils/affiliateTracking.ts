@@ -35,6 +35,10 @@ const IMPACT_LINK_PREFIX = "https://ticketmaster.evyy.net/c/";
 export const isImpactLink = (href: string | undefined): boolean =>
   Boolean(href && href.startsWith(IMPACT_LINK_PREFIX));
 
+/** True for first-party /go ticket redirects. */
+export const isGoLink = (href: string | undefined): boolean =>
+  Boolean(href && (href === "/go/site" || href.startsWith("/go/")));
+
 /**
  * Appends subId2=<placement> to an impact link. Leaves every other link, and
  * links that already carry a subId2, untouched.
@@ -43,7 +47,8 @@ export const withPlacement = (
   href: string | undefined,
   placement: Placement | "unknown"
 ): string | undefined => {
-  if (!href || placement === "unknown" || !isImpactLink(href)) return href;
+  if (!href || placement === "unknown" || isGoLink(href) || !isImpactLink(href))
+    return href;
   if (/[?&]subId2=/i.test(href)) return href;
   return href + (href.includes("?") ? "&" : "?") + "subId2=" + placement;
 };
@@ -82,7 +87,7 @@ export const trackAffiliateClick = (
   if (typeof window === "undefined" || typeof window.gtag !== "function") {
     return;
   }
-  if (!isImpactLink(href)) return;
+  if (!isImpactLink(href) && !isGoLink(href)) return;
   window.gtag("event", "affiliate_click", {
     ...tracking,
     transport_type: "beacon",
@@ -120,8 +125,13 @@ export const trackTicketClick = (
   tracking: TicketTracking,
   href: string | undefined
 ): void => {
-  if (isImpactLink(href)) {
+  if (
+    isImpactLink(href) ||
+    (isGoLink(href) && tracking.data_source !== "edmtrain")
+  ) {
     trackAffiliateClick(tracking, href);
+  } else if (isGoLink(href)) {
+    trackOutboundClick(tracking, "https://edmtrain.com/");
   } else {
     trackOutboundClick(tracking, href);
   }
