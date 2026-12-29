@@ -57,10 +57,10 @@ const CitiesStates = ({
   };
 
   return (
-    <div className="[&_ul]:list-none [&_ul]:m-0 [&_ul]:p-0 [&_ul]:pl-3 [&_ul]:flex [&_ul]:flex-wrap [&_li]:w-1/2 [&_li]:py-3 md:[&_li]:w-1/4 [&_a]:no-underline [&_a]:text-black dark:[&_a]:text-gray-200 [&_a]:transition-colors [&_a]:duration-200">
+    <div className="px-3 [&_ul]:list-none [&_ul]:m-0 [&_ul]:px-2 [&_ul]:grid [&_ul]:grid-cols-2 sm:[&_ul]:grid-cols-3 md:[&_ul]:grid-cols-4 lg:[&_ul]:grid-cols-6 [&_ul]:gap-2 md:[&_ul]:gap-3 [&_a]:block [&_a]:h-full [&_a]:rounded-lg [&_a]:border [&_a]:border-gray-200 dark:[&_a]:border-gray-700 [&_a]:bg-white dark:[&_a]:bg-gray-800 [&_a]:px-3 [&_a]:py-2.5 [&_a]:text-sm [&_a]:no-underline [&_a]:text-black dark:[&_a]:text-gray-200 [&_a]:transition-colors [&_a]:duration-200 [&_a:hover]:border-gray-400 [&_a:hover]:bg-gray-50 dark:[&_a:hover]:border-gray-500 dark:[&_a:hover]:bg-gray-700">
       {!showStatesOnly && (
         <>
-          <h2 className="font-normal mt-10 text-lg text-blue md:inline-block md:text-xl text-lg mb-4 px-2">
+          <h2 className="font-normal mt-10 text-lg text-black dark:text-white md:inline-block md:text-xl text-lg mb-4 px-2">
             Popular Music Cities in the US & Canada
           </h2>
           <p className="mb-4 px-2 text-gray-900 dark:text-gray-300">
@@ -74,7 +74,7 @@ const CitiesStates = ({
       )}
       {!showCitiesOnly && (
         <>
-          <h2 className="font-normal mt-10 text-lg text-blue md:inline-block md:text-xl text-lg mb-4 px-2">
+          <h2 className="font-normal mt-10 text-lg text-black dark:text-white md:inline-block md:text-xl text-lg mb-4 px-2">
             Browse Music Events by State
           </h2>
 

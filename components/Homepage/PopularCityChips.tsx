@@ -24,7 +24,10 @@ export default function PopularCityChips() {
   const cities = POPULAR_CITY_SLUGS.filter((slug) => bySlug.has(slug));
 
   return (
-    <nav aria-label="Popular cities" className="px-3 pb-2">
+    <nav aria-label="Popular cities" className="px-3 pb-4">
+      <h2 className="font-normal mt-6 text-lg md:text-xl mb-4 px-2 text-black dark:text-white">
+        Popular cities
+      </h2>
       <ul className="flex flex-wrap gap-2 px-2">
         {cities.map((slug) => (
           <li key={slug}>

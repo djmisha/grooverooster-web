@@ -6,7 +6,7 @@ import { ThemeToggle } from "@/components/ThemeToggle";
  */
 const Footer = () => {
   return (
-    <footer className="py-20 px-4 pb-10 mt-36 bg-white dark:bg-gray-900 text-gray-400 dark:text-gray-500 border-t-2 border-gray-200 dark:border-gray-700 mt-10 transition-colors duration-200">
+    <footer className="pt-10 pb-10 px-4 mt-10 bg-white dark:bg-gray-900 text-gray-400 dark:text-gray-500 border-t-2 border-gray-200 dark:border-gray-700 transition-colors duration-200">
       <div className="mx-auto grid grid-cols-1 md:grid-cols-4 gap-8 md:gap-10 mb-10">
         <div className="flex items-start mt-8 min-w-[200px] col-span-1 md:col-span-1">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -21,7 +21,7 @@ const Footer = () => {
 
         <div className="col-span-2 flex flex-row gap-4 items-start">
           <div className="flex flex-col gap-2 flex-1 min-w-0">
-            <h3 className="font-normal mt-10 text-sm text-blue md:inline-block text-gray-700 dark:text-gray-300 mb-3 text-base">
+            <h3 className="font-normal mt-10 text-sm md:inline-block text-black dark:text-gray-100 mb-3 text-base">
               Music Events Near You
             </h3>
             <Link

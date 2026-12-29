@@ -80,15 +80,10 @@ describe("UpcomingFestivalsRow", () => {
       );
     });
 
-    const eventLinks = links.filter((link) =>
-      link.textContent?.startsWith("Events in ")
-    );
     expect(
-      eventLinks.map((link) => [link.textContent, link.getAttribute("href")])
-    ).toEqual([
-      ["Events in San Diego", "/events/san-diego"],
-      ["Events in Los Angeles", "/events/los-angeles"],
-    ]);
+      links.some((link) => link.textContent?.startsWith("Events in "))
+    ).toBe(false);
+    expect(links).toHaveLength(packageLinks.length);
   });
 
   it("fires affiliate_click with partner bookseats and homepage_festival_row", () => {
