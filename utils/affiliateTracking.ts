@@ -24,6 +24,7 @@ export interface TicketTracking {
     | "event_page_bookseats"
     | "event_card_bookseats"
     | "city_festival_card"
+    | "homepage_festival_row"
     | "unknown";
   list_position: number;
   partner?: "bookseats";

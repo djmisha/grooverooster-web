@@ -1,9 +1,9 @@
+"use client";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { ReactSearchAutocomplete } from "react-search-autocomplete";
 import { formatDataforSearch } from "./HomeSearchAutocomplete.helpers";
 import { toSlug } from "@/utils/getLocations";
-import { ToSlugArtist } from "@/utils/utilities";
 import Icon from "@/components/Icon/Icon";
 import { SearchItem } from "@/types";
 import { trackListInteraction } from "@/utils/affiliateTracking";
@@ -47,9 +47,6 @@ function HomeSearchAutocomplete() {
       city: type === "City" || type === "State" ? toSlug(name) : "",
       search_type: `homepage_${type.toLowerCase()}`,
     });
-    if (type === "Artist") {
-      router.push(`/artist/${ToSlugArtist(name)}`);
-    }
     if (type === "City" || type === "State") {
       router.push(`/events/${toSlug(item.name)}`);
     }
@@ -106,7 +103,7 @@ function HomeSearchAutocomplete() {
             onSelect={handleOnSelect}
             onSearch={handleOnSearch}
             formatResult={formatResult}
-            placeholder="Search for Artist or City"
+            placeholder="Search for a city or state"
             styling={{
               zIndex: 999,
             }}

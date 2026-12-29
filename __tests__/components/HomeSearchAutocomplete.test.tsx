@@ -28,15 +28,15 @@ jest.mock("react-search-autocomplete", () => ({
     <div>
       <button
         type="button"
-        onClick={() => onSelect({ id: 1, name: "NGHTMRE", type: "Artist" })}
-      >
-        pick artist
-      </button>
-      <button
-        type="button"
         onClick={() => onSelect({ id: 2, name: "San Diego", type: "City" })}
       >
         pick city
+      </button>
+      <button
+        type="button"
+        onClick={() => onSelect({ id: 3, name: "California", type: "State" })}
+      >
+        pick state
       </button>
     </div>
   ),
@@ -77,20 +77,20 @@ describe("HomeSearchAutocomplete", () => {
     });
   };
 
-  it("pushes artist and city routes instead of assigning window.location", () => {
+  it("pushes city and state routes instead of assigning window.location", () => {
     renderSearch();
 
-    const artist = container.querySelector("button");
-    const city = container.querySelectorAll("button")[1];
-    expect(artist?.textContent).toBe("pick artist");
+    const city = container.querySelector("button");
+    const state = container.querySelectorAll("button")[1];
     expect(city?.textContent).toBe("pick city");
+    expect(state?.textContent).toBe("pick state");
 
     act(() => {
-      artist?.click();
       city?.click();
+      state?.click();
     });
 
-    expect(mockPush).toHaveBeenNthCalledWith(1, "/artist/nghtmre");
-    expect(mockPush).toHaveBeenNthCalledWith(2, "/events/san-diego");
+    expect(mockPush).toHaveBeenNthCalledWith(1, "/events/san-diego");
+    expect(mockPush).toHaveBeenNthCalledWith(2, "/events/california");
   });
 });

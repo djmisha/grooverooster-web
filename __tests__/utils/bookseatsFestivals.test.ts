@@ -5,6 +5,7 @@ import {
   getBookSeatsFestival,
   normalizeFestivalText,
   unmatchedFestivalsForCity,
+  upcomingFestivalsForHomepage,
   withBookSeatsFestivalIds,
 } from "@/utils/bookseatsFestivals.server";
 
@@ -451,5 +452,64 @@ describe("unmatchedFestivalsForCity", () => {
     ]);
     expect(JSON.stringify(row)).not.toContain("bookseats.com");
     expect(JSON.stringify(row)).not.toContain("priceFrom");
+  });
+});
+
+describe("upcomingFestivalsForHomepage", () => {
+  it("selects non-expired rows sorted by startDate then id", () => {
+    const all = upcomingFestivalsForHomepage(TODAY, 100);
+    const ids = all.map((festival) => festival.id);
+    expect(ids[0]).toBe("countdown-nye-los-angeles-2027");
+    expect(ids).not.toContain("expired-fest-chicago-2026");
+    expect(ids).toEqual(
+      [...all]
+        .sort(
+          (a, b) =>
+            a.startDate.localeCompare(b.startDate) || a.id.localeCompare(b.id)
+        )
+        .map((festival) => festival.id)
+    );
+  });
+
+  it("breaks start date ties by id", () => {
+    const ids = upcomingFestivalsForHomepage(TODAY, 100).map(
+      (festival) => festival.id
+    );
+    expect(ids.indexOf("aaa-city-fest-chicago-2027")).toBeLessThan(
+      ids.indexOf("bbb-city-fest-chicago-2027")
+    );
+  });
+
+  it("caps results at 6 by default and honors a limit", () => {
+    expect(upcomingFestivalsForHomepage(TODAY)).toHaveLength(6);
+    expect(upcomingFestivalsForHomepage(TODAY, 3)).toHaveLength(3);
+  });
+
+  it("keeps a festival through its endDate and drops it the next day", () => {
+    expect(
+      upcomingFestivalsForHomepage("2026-12-02", 100).map((f) => f.id)
+    ).toContain("expired-fest-chicago-2026");
+    expect(
+      upcomingFestivalsForHomepage("2026-12-03", 100).map((f) => f.id)
+    ).not.toContain("expired-fest-chicago-2026");
+  });
+
+  it("returns only client-safe fields", () => {
+    const [row] = upcomingFestivalsForHomepage(TODAY);
+    expect(Object.keys(row).sort()).toEqual([
+      "citySlug",
+      "endDate",
+      "id",
+      "name",
+      "startDate",
+    ]);
+    const serialized = JSON.stringify(row);
+    expect(serialized).not.toContain("bookseats.com");
+    expect(serialized).not.toContain("pxf.io");
+    expect(serialized).not.toContain("priceFrom");
+  });
+
+  it("returns an empty list when nothing is upcoming", () => {
+    expect(upcomingFestivalsForHomepage("2028-01-01")).toEqual([]);
   });
 });
