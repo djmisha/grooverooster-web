@@ -72,6 +72,13 @@ const Footer = () => {
             >
               Privacy Policy
             </Link>
+            {" · "}
+            <Link
+              href="/terms-of-use"
+              className="hover:text-gray-800 dark:hover:text-gray-300"
+            >
+              Terms of Use
+            </Link>
             .
           </p>
         </div>
