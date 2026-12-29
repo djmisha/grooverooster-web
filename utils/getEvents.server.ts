@@ -3,6 +3,7 @@ import { unstable_cache } from "next/cache";
 import { fetchCityEvents } from "./sdhmEvents.server";
 import { toPublicEvents } from "./affiliateGo";
 import { rememberAffiliateTargets } from "./affiliateLookup.server";
+import { withBookSeatsFestivalIds } from "./bookseatsFestivals.server";
 import type { Event } from "@/types";
 
 /**
@@ -34,5 +35,7 @@ const getSDHMEventsRawCached = cache(
 /** City events with impact tracking URLs replaced by first-party /go paths. */
 export const getSDHMEventsCached = cache(
   async (locationId: number, city: string): Promise<Event[]> =>
-    toPublicEvents(await getSDHMEventsRawCached(locationId, city))
+    withBookSeatsFestivalIds(
+      toPublicEvents(await getSDHMEventsRawCached(locationId, city))
+    )
 );

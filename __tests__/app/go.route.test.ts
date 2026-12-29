@@ -42,16 +42,18 @@ describe("GET /go/[eventId]", () => {
     expect(response.status).toBe(302);
     expect(response.headers.get("location")).toContain("subId1=site");
     expect(response.headers.get("location")).toContain("subId2=footer");
-    expect(response.headers.get("location")).toContain("sharedid=grooverooster");
+    expect(response.headers.get("location")).toContain(
+      "sharedid=grooverooster"
+    );
   });
 
   it("rejects unknown ids, bad placements and open-redirect params", async () => {
     expect((await callGo("/go/not-an-id")).status).toBe(404);
     expect((await callGo("/go/12ab")).status).toBe(404);
     expect((await callGo("/go/1703753343?p=steal")).status).toBe(400);
-    expect(
-      (await callGo("/go/1703753343?u=https://evil.example")).status
-    ).toBe(400);
+    expect((await callGo("/go/1703753343?u=https://evil.example")).status).toBe(
+      400
+    );
     mockResolve.mockResolvedValue(null);
     expect((await callGo("/go/1703753343?p=main_list&c=denver")).status).toBe(
       404

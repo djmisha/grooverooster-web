@@ -149,10 +149,57 @@ export const ticketGoHref = (
   return buildGoHref(event.id, placement, getEventCitySlug(event));
 };
 
-export const hasBlockedRedirectQuery = (searchParams: URLSearchParams): boolean =>
+export const hasBlockedRedirectQuery = (
+  searchParams: URLSearchParams
+): boolean =>
   [...searchParams.keys()].some((key) =>
     BLOCKED_QUERY_KEYS.has(key.toLowerCase())
   );
+
+export const BOOKSEATS_GO_PREFIX = "/go/bs/";
+export const BOOKSEATS_FESTIVAL_ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+export const buildBookSeatsGoHref = (festivalId: string): string =>
+  `${BOOKSEATS_GO_PREFIX}${festivalId}`;
+
+/**
+ * impact.com deep-link base for the BookSeats program, without query string.
+ * Tracking domain bookseats.pxf.io, partner 5926009, ad 3967327, program 53276.
+ */
+export const BOOKSEATS_IMPACT_LINK_BASE =
+  "https://bookseats.pxf.io/c/5926009/3967327/53276";
+
+/** Only https BookSeats pages may be used as the deep-link destination. */
+export const isBookSeatsUrl = (value: string): boolean => {
+  try {
+    const url = new URL(value);
+    return (
+      url.protocol === "https:" && /(^|\.)bookseats\.com$/i.test(url.hostname)
+    );
+  } catch {
+    return false;
+  }
+};
+
+/**
+ * Builds the impact deep link, in the format supplied for BookSeats:
+ * base?u=<destination>&subId1=<city>&subId2=bookseats&subId3=<festivalId>
+ * No sharedid: the supplied BookSeats format omits it, and nothing on the site reads sharedid.
+ */
+export const buildBookSeatsImpactUrl = (
+  destination: string,
+  citySlug: string,
+  festivalId: string
+): string | null => {
+  if (!isBookSeatsUrl(destination)) return null;
+  const params = new URLSearchParams({
+    u: destination,
+    subId1: citySlug,
+    subId2: "bookseats",
+    subId3: festivalId,
+  });
+  return `${BOOKSEATS_IMPACT_LINK_BASE}?${params.toString()}`;
+};
 
 export const GO_RESPONSE_HEADERS = {
   "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",

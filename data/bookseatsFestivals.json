@@ -1,0 +1,218 @@
+[
+  {
+    "id": "crssd-festival-spring-2027-san-diego",
+    "name": "CRSSD Festival (Spring 2027)",
+    "citySlug": "san-diego",
+    "startDate": "2027-03-13",
+    "endDate": "2027-03-14",
+    "url": "https://bookseats.com/crssd-festival-tickets",
+    "aliases": ["CRSSD", "CRSSD Spring"],
+    "genre": "electronic"
+  },
+  {
+    "id": "ultra-music-festival-miami-2027",
+    "name": "Ultra Music Festival (Miami)",
+    "citySlug": "miami",
+    "startDate": "2027-03-26",
+    "endDate": "2027-03-28",
+    "url": "https://bookseats.com/ultra-music-festival-tickets",
+    "aliases": ["Ultra", "Ultra Miami"],
+    "genre": "electronic"
+  },
+  {
+    "id": "beyond-wonderland-socal-los-angeles-2027",
+    "name": "Beyond Wonderland SoCal",
+    "citySlug": "los-angeles",
+    "startDate": "2027-03-26",
+    "endDate": "2027-03-27",
+    "url": "https://bookseats.com/beyond-wonderland-tickets",
+    "genre": "electronic"
+  },
+  {
+    "id": "breakaway-tampa-2027",
+    "name": "Breakaway Tampa",
+    "citySlug": "tampa",
+    "startDate": "2027-04-16",
+    "endDate": "2027-04-17",
+    "url": "https://bookseats.com/breakaway-music-festival-tickets",
+    "genre": "electronic"
+  },
+  {
+    "id": "electric-daisy-carnival-edc-las-vegas-2027",
+    "name": "Electric Daisy Carnival (EDC Las Vegas)",
+    "citySlug": "las-vegas",
+    "startDate": "2027-05-14",
+    "endDate": "2027-05-23",
+    "url": "https://bookseats.com/electric-daisy-carnival-tickets",
+    "aliases": ["EDC"],
+    "genre": "electronic"
+  },
+  {
+    "id": "breakaway-atlanta-2027",
+    "name": "Breakaway Atlanta",
+    "citySlug": "atlanta",
+    "startDate": "2027-05-14",
+    "endDate": "2027-05-15",
+    "url": "https://bookseats.com/breakaway-music-festival-tickets",
+    "genre": "electronic"
+  },
+  {
+    "id": "breakaway-ohio-columbus-2027",
+    "name": "Breakaway Ohio",
+    "citySlug": "columbus",
+    "startDate": "2027-05-28",
+    "endDate": "2027-05-29",
+    "url": "https://bookseats.com/breakaway-music-festival-tickets",
+    "genre": "electronic"
+  },
+  {
+    "id": "movement-electronic-music-festival-detroit-2027",
+    "name": "Movement Electronic Music Festival",
+    "citySlug": "detroit",
+    "startDate": "2027-05-29",
+    "endDate": "2027-05-31",
+    "url": "https://bookseats.com/movement-electronic-music-festival-tickets",
+    "aliases": ["Movement", "Movement Detroit"],
+    "genre": "electronic"
+  },
+  {
+    "id": "beyond-wonderland-midwest-chicago-2027",
+    "name": "Beyond Wonderland Midwest",
+    "citySlug": "chicago",
+    "startDate": "2027-06-11",
+    "endDate": "2027-06-13",
+    "url": "https://bookseats.com/beyond-wonderland-tickets",
+    "genre": "electronic"
+  },
+  {
+    "id": "electric-forest-grand-rapids-2027",
+    "name": "Electric Forest",
+    "citySlug": "grand-rapids",
+    "startDate": "2027-06-24",
+    "endDate": "2027-06-27",
+    "url": "https://bookseats.com/electric-forest-tickets",
+    "genre": "electronic"
+  },
+  {
+    "id": "breakaway-minnesota-minneapolis-2027",
+    "name": "Breakaway Minnesota",
+    "citySlug": "minneapolis",
+    "startDate": "2027-06-25",
+    "endDate": "2027-06-26",
+    "url": "https://bookseats.com/breakaway-music-festival-tickets",
+    "genre": "electronic"
+  },
+  {
+    "id": "breakaway-michigan-grand-rapids-2027",
+    "name": "Breakaway Michigan",
+    "citySlug": "grand-rapids",
+    "startDate": "2027-08-13",
+    "endDate": "2027-08-14",
+    "url": "https://bookseats.com/breakaway-music-festival-tickets",
+    "genre": "electronic"
+  },
+  {
+    "id": "breakaway-mass-boston-2027",
+    "name": "Breakaway Mass",
+    "citySlug": "boston",
+    "startDate": "2027-08-20",
+    "endDate": "2027-08-21",
+    "url": "https://bookseats.com/breakaway-music-festival-tickets",
+    "genre": "electronic"
+  },
+  {
+    "id": "breakaway-carolina-charlotte-2027",
+    "name": "Breakaway Carolina",
+    "citySlug": "charlotte",
+    "startDate": "2027-09-24",
+    "endDate": "2027-09-25",
+    "url": "https://bookseats.com/breakaway-music-festival-tickets",
+    "genre": "electronic"
+  },
+  {
+    "id": "breakaway-utah-salt-lake-city-2027",
+    "name": "Breakaway Utah",
+    "citySlug": "salt-lake-city",
+    "startDate": "2027-10-08",
+    "endDate": "2027-10-09",
+    "url": "https://bookseats.com/breakaway-music-festival-tickets",
+    "genre": "electronic"
+  },
+  {
+    "id": "escape-halloween-los-angeles-2027",
+    "name": "Escape Halloween",
+    "citySlug": "los-angeles",
+    "startDate": "2027-10-29",
+    "endDate": "2027-10-30",
+    "url": "https://bookseats.com/escape-halloween-tickets",
+    "genre": "electronic"
+  },
+  {
+    "id": "edc-orlando-2027",
+    "name": "EDC Orlando",
+    "citySlug": "orlando",
+    "startDate": "2027-11-05",
+    "endDate": "2027-11-07",
+    "url": "https://bookseats.com/edc-orlando-tickets",
+    "genre": "electronic"
+  },
+  {
+    "id": "coachella-music-festival-los-angeles-2027",
+    "name": "Coachella Music Festival",
+    "citySlug": "los-angeles",
+    "startDate": "2027-04-09",
+    "endDate": "2027-04-18",
+    "url": "https://bookseats.com/coachella-music-festival-tickets",
+    "aliases": ["Coachella"],
+    "genre": "multi-genre"
+  },
+  {
+    "id": "bottlerock-festival-san-francisco-2027",
+    "name": "BottleRock Festival",
+    "citySlug": "san-francisco",
+    "startDate": "2027-05-28",
+    "endDate": "2027-05-30",
+    "url": "https://bookseats.com/bottlerock-festival-tickets",
+    "aliases": ["BottleRock", "BottleRock Napa Valley"],
+    "genre": "multi-genre"
+  },
+  {
+    "id": "governors-ball-music-festival-new-york-city-2027",
+    "name": "Governors Ball Music Festival",
+    "citySlug": "new-york-city",
+    "startDate": "2027-06-11",
+    "endDate": "2027-06-13",
+    "url": "https://bookseats.com/governors-ball-music-festival-tickets",
+    "aliases": ["Gov Ball", "Governors Ball"],
+    "genre": "multi-genre"
+  },
+  {
+    "id": "summerfest-milwaukee-2027",
+    "name": "Summerfest",
+    "citySlug": "milwaukee",
+    "startDate": "2027-06-24",
+    "endDate": "2027-07-10",
+    "url": "https://bookseats.com/summerfest-tickets",
+    "genre": "multi-genre"
+  },
+  {
+    "id": "osheaga-music-and-arts-festival-montreal-2027",
+    "name": "Osheaga Music and Arts Festival",
+    "citySlug": "montreal",
+    "startDate": "2027-07-30",
+    "endDate": "2027-08-01",
+    "url": "https://bookseats.com/osheaga-music-and-arts-festival-tickets",
+    "aliases": ["Osheaga"],
+    "genre": "multi-genre"
+  },
+  {
+    "id": "austin-city-limits-festival-2027",
+    "name": "Austin City Limits Festival",
+    "citySlug": "austin",
+    "startDate": "2027-10-01",
+    "endDate": "2027-10-10",
+    "url": "https://bookseats.com/austin-city-limits-festival-tickets",
+    "aliases": ["ACL", "ACL Festival"],
+    "genre": "multi-genre"
+  }
+]

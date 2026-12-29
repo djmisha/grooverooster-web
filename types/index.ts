@@ -81,6 +81,8 @@ export interface Event {
   createddate?: string;
   genres?: Genre[];
   primary_genre?: Genre;
+  /** BookSeats festival id matched server-side. Never contains a URL. */
+  bookseatsFestivalId?: string;
 }
 
 // Location Types
