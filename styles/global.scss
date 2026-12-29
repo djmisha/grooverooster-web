@@ -78,3 +78,8 @@
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
 }
+
+/* Reserve space for the cookie notice while it is visible (components/CookieNotice/CookieNotice.tsx). */
+html.has-cookie-notice body {
+  padding-bottom: var(--cookie-notice-h, 0px);
+}

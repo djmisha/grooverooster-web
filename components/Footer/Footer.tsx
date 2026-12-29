@@ -62,26 +62,6 @@ const Footer = () => {
         <div className="flex flex-col items-center gap-4 mb-4">
           <ThemeToggle />
         </div>
-        <div className="text-center">
-          <p className="my-2 text-gray-400 dark:text-gray-500 text-xs">
-            &copy; 2010 - {new Date().getFullYear()} grooverooster.com. All
-            rights reserved.{" "}
-            <Link
-              href="/privacy-policy"
-              className="hover:text-gray-800 dark:hover:text-gray-300"
-            >
-              Privacy Policy
-            </Link>
-            {" · "}
-            <Link
-              href="/terms-of-use"
-              className="hover:text-gray-800 dark:hover:text-gray-300"
-            >
-              Terms of Use
-            </Link>
-            .
-          </p>
-        </div>
       </div>
     </footer>
   );
