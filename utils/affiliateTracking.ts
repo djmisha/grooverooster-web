@@ -19,8 +19,14 @@ export interface TicketTracking {
   city: string;
   genre: string;
   data_source: string;
-  placement: Placement | "unknown";
+  placement:
+    | Placement
+    | "event_page_bookseats"
+    | "event_card_bookseats"
+    | "city_festival_card"
+    | "unknown";
   list_position: number;
+  partner?: "bookseats";
 }
 
 declare global {

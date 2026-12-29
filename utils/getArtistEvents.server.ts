@@ -4,6 +4,7 @@ import { parseData } from "./getEvents";
 import { Event } from "@/types";
 import { toPublicEvents } from "./affiliateGo";
 import { rememberAffiliateTargets } from "./affiliateLookup.server";
+import { withBookSeatsFestivalIds } from "./bookseatsFestivals.server";
 import {
   calculateVenueSimilarity,
   cityWordsOf,
@@ -61,7 +62,7 @@ export const getArtistEvents = async (
   id: string | number
 ): Promise<Event[]> => {
   try {
-    return toPublicEvents(await loadArtistEvents(id));
+    return withBookSeatsFestivalIds(toPublicEvents(await loadArtistEvents(id)));
   } catch (error) {
     console.error("Error fetching artist events:", error);
     return [];

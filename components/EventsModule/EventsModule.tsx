@@ -13,6 +13,8 @@ import EventsPagination from "@/components/EventsPagination/EventsPagination";
 import GenreNav from "@/components/GenreNav/GenreNav";
 import CityIntro from "@/components/CityIntro/CityIntro";
 import type { PopularVenueLink } from "@/components/CityIntro/CityIntro";
+import FestivalPackagesCard from "@/components/FestivalPackagesCard/FestivalPackagesCard";
+import type { BookSeatsFestivalSummary } from "@/utils/bookseatsFestivals.server";
 import { useEventModalManager } from "@/hooks/useEventModal";
 import { Event, Location } from "@/types";
 import { CityIntro as CityIntroData } from "@/utils/cityIntro";
@@ -33,6 +35,7 @@ interface EventsModuleProps {
   eventId?: string;
   intro?: CityIntroData | null;
   popularVenues?: PopularVenueLink[];
+  festivalPackages?: BookSeatsFestivalSummary[];
 }
 
 /**
@@ -46,6 +49,7 @@ const EventsModule = ({
   eventId: _eventId,
   intro = null,
   popularVenues,
+  festivalPackages = [],
 }: EventsModuleProps) => {
   const router = useRouter();
   const pathname = usePathname();
@@ -290,6 +294,10 @@ const EventsModule = ({
               intro={intro}
               popularVenues={popularVenues}
             />
+          )}
+
+          {showCityDetails && city && festivalPackages.length > 0 && (
+            <FestivalPackagesCard city={city} festivals={festivalPackages} />
           )}
 
           <div id="all-events" className="scroll-mt-24">

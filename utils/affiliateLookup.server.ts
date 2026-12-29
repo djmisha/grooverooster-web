@@ -67,7 +67,8 @@ export const resolveAffiliateTarget = async (
     }
   }
 
-  const slug = citySlug && isCitySlug(citySlug) ? citySlug : remembered?.citySlug;
+  const slug =
+    citySlug && isCitySlug(citySlug) ? citySlug : remembered?.citySlug;
   if (!slug) return null;
 
   const location = getLocationData(slug);

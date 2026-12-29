@@ -4,9 +4,21 @@ import type { MouseEvent, ReactNode } from "react";
 import Button from "@/components/Button/Button";
 import {
   trackTicketClick,
+  type Placement,
   type TicketTracking,
 } from "@/utils/affiliateTracking";
 import { buildGoHref } from "@/utils/affiliateGo";
+
+const TICKET_PLACEMENTS: ReadonlySet<string> = new Set([
+  "dance_carousel",
+  "concerts_carousel",
+  "main_list",
+  "event_page",
+  "artist_page",
+  "home_near_you",
+  "related_events",
+  "unknown",
+]);
 
 interface TicketButtonProps {
   href: string | undefined;
@@ -29,9 +41,14 @@ const TicketButton = ({
   ariaLabel,
   children,
 }: TicketButtonProps) => {
+  const ticketPlacement: Placement | "unknown" = TICKET_PLACEMENTS.has(
+    tracking.placement
+  )
+    ? (tracking.placement as Placement | "unknown")
+    : "unknown";
   const resolvedHref =
     href && tracking.event_id
-      ? buildGoHref(tracking.event_id, tracking.placement, tracking.city)
+      ? buildGoHref(tracking.event_id, ticketPlacement, tracking.city)
       : href;
   const report = () => trackTicketClick(tracking, resolvedHref);
 

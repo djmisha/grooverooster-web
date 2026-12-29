@@ -6,6 +6,7 @@ import EventPills from "@/components/EventPills/EventPills";
 import { formatTimeRange } from "@/utils/formatEventTime";
 import Icon from "@/components/Icon/Icon";
 import TicketButton from "@/components/TicketButton/TicketButton";
+import BookSeatsButton from "@/components/BookSeatsButton/BookSeatsButton";
 import { Event } from "@/types";
 import { getFirstArtistImageId } from "@/utils/artistImageLookup";
 import RelatedEvents from "@/components/RelatedEvents/RelatedEvents";
@@ -211,7 +212,7 @@ const EventDetails = ({
           <EventPills event={event} />
         </div>
 
-        <div className="mt-8">
+        <div className="mt-8 flex flex-wrap items-center gap-2">
           <TicketButton
             href={ticketHref}
             tracking={buildTicketTracking(event, placement, listPosition)}
@@ -222,6 +223,18 @@ const EventDetails = ({
               <Icon lib="fa" name="fa-external-link-alt" className="text-sm" />
             </span>
           </TicketButton>
+          {event.bookseatsFestivalId && (
+            <BookSeatsButton
+              event={event}
+              festivalId={event.bookseatsFestivalId}
+              placement={
+                pageType === "event_page"
+                  ? "event_page_bookseats"
+                  : "event_card_bookseats"
+              }
+              listPosition={listPosition}
+            />
+          )}
         </div>
       </div>
 

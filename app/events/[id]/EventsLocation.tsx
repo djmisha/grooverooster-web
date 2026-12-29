@@ -19,6 +19,7 @@ import CityEditorialBlock from "@/components/CityEditorialBlock/CityEditorialBlo
 import NearbyCitiesBlock from "@/components/NearbyCitiesBlock/NearbyCitiesBlock";
 import StateLandingPage from "@/components/StateLandingPage/StateLandingPage";
 import { getSDHMEventsCached } from "@/utils/getEvents.server";
+import { unmatchedFestivalsForCity } from "@/utils/bookseatsFestivals.server";
 import { getCanonicalUrl } from "@/utils/canonicalUrl";
 import { getEventsPageHref, getTotalPages } from "@/utils/pagination";
 import { stateRobots } from "@/utils/stateRobots";
@@ -315,6 +316,10 @@ export default async function EventsLocation({
     initialPage === 1
       ? buildCityIntro(upcomingEvents, locationData.slug)
       : null;
+  const festivalPackages =
+    initialPage === 1
+      ? unmatchedFestivalsForCity(locationData.slug, upcomingEvents)
+      : [];
   const popularVenueLinks =
     initialPage === 1
       ? groupCityVenues(upcomingEvents, locationData.slug)
@@ -362,6 +367,7 @@ export default async function EventsLocation({
         popularVenues={
           popularVenueLinks.length >= 3 ? popularVenueLinks : undefined
         }
+        festivalPackages={festivalPackages}
       />
       {initialPage === 1 && intro && intro.eventCount > 0 && (
         <NearbyCitiesBlock

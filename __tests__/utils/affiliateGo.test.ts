@@ -1,9 +1,12 @@
 import {
   applyPlacement,
+  buildBookSeatsGoHref,
+  buildBookSeatsImpactUrl,
   buildGoHref,
   FOOTER_IMPACT_URL,
   hasBlockedRedirectQuery,
   isAllowedRedirectTarget,
+  isBookSeatsUrl,
   toPublicEvent,
   toPublicEvents,
 } from "@/utils/affiliateGo";
@@ -39,9 +42,7 @@ describe("buildGoHref", () => {
   });
 
   it("omits unknown placement and invalid city values", () => {
-    expect(buildGoHref(1703753343, "unknown", "Denver")).toBe(
-      "/go/1703753343"
-    );
+    expect(buildGoHref(1703753343, "unknown", "Denver")).toBe("/go/1703753343");
   });
 });
 
@@ -66,6 +67,36 @@ describe("toPublicEvent", () => {
       })
     );
     expect(publicEvent.link).toBe("https://edmtrain.com/event/1");
+  });
+});
+
+describe("BookSeats /go helpers", () => {
+  it("builds a first-party BookSeats path and impact deep link", () => {
+    expect(buildBookSeatsGoHref("crssd-festival-spring-2027-san-diego")).toBe(
+      "/go/bs/crssd-festival-spring-2027-san-diego"
+    );
+    expect(
+      buildBookSeatsImpactUrl(
+        "https://bookseats.com/crssd-festival-tickets",
+        "san-diego",
+        "crssd-festival-spring-2027-san-diego"
+      )
+    ).toBe(
+      "https://bookseats.pxf.io/c/5926009/3967327/53276?u=https%3A%2F%2Fbookseats.com%2Fcrssd-festival-tickets&subId1=san-diego&subId2=bookseats&subId3=crssd-festival-spring-2027-san-diego"
+    );
+  });
+
+  it("rejects destinations that are not https BookSeats pages", () => {
+    expect(isBookSeatsUrl("https://bookseats.com/crssd-festival-tickets")).toBe(
+      true
+    );
+    expect(isBookSeatsUrl("https://www.bookseats.com/x")).toBe(true);
+    expect(isBookSeatsUrl("https://evil.example/")).toBe(false);
+    expect(isBookSeatsUrl("https://bookseats.com.evil.example/")).toBe(false);
+    expect(isBookSeatsUrl("http://bookseats.com/")).toBe(false);
+    expect(
+      buildBookSeatsImpactUrl("https://evil.example/", "san-diego", "x")
+    ).toBeNull();
   });
 });
 

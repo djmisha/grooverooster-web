@@ -4,6 +4,7 @@ import ArtistImage from "@/components/Artists/ArtistImage";
 import setDates from "@/utils/setDates";
 import Modal from "@/components/Modal/Modal";
 import TicketButton from "@/components/TicketButton/TicketButton";
+import BookSeatsButton from "@/components/BookSeatsButton/BookSeatsButton";
 import EventDetails from "@/components/EventDetails/EventDetails";
 import EventStructuredData from "@/components/SEO/EventStructuredData";
 import EventPills from "@/components/EventPills/EventPills";
@@ -251,9 +252,10 @@ export const EventCard = ({
             <EventPills event={event} />
           </div>
 
-          {eventSource === "ticketmaster" && ticketHref && (
+          {((eventSource === "ticketmaster" && ticketHref) ||
+            event.bookseatsFestivalId) && (
             <div
-              className="w-fit"
+              className="flex flex-wrap items-center gap-2"
               onClick={(clickEvent) => clickEvent.stopPropagation()}
               onKeyDown={(keyEvent) => {
                 if (keyEvent.key === "Enter" || keyEvent.key === " ") {
@@ -261,22 +263,32 @@ export const EventCard = ({
                 }
               }}
             >
-              <TicketButton
-                href={ticketHref}
-                tracking={buildTicketTracking(event, placement, listPosition)}
-                rel="sponsored nofollow noopener"
-                ariaLabel={`Get tickets for ${eventLabel}`}
-              >
-                <span className="flex items-center gap-2">
-                  Get Tickets
-                  <Icon
-                    lib="fa"
-                    name="fa-external-link-alt"
-                    aria-hidden
-                    className="text-sm"
-                  />
-                </span>
-              </TicketButton>
+              {eventSource === "ticketmaster" && ticketHref && (
+                <TicketButton
+                  href={ticketHref}
+                  tracking={buildTicketTracking(event, placement, listPosition)}
+                  rel="sponsored nofollow noopener"
+                  ariaLabel={`Get tickets for ${eventLabel}`}
+                >
+                  <span className="flex items-center gap-2">
+                    Get Tickets
+                    <Icon
+                      lib="fa"
+                      name="fa-external-link-alt"
+                      aria-hidden
+                      className="text-sm"
+                    />
+                  </span>
+                </TicketButton>
+              )}
+              {event.bookseatsFestivalId && (
+                <BookSeatsButton
+                  event={event}
+                  festivalId={event.bookseatsFestivalId}
+                  placement="event_card_bookseats"
+                  listPosition={listPosition}
+                />
+              )}
             </div>
           )}
         </div>
