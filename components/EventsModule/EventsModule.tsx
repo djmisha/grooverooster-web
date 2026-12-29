@@ -13,6 +13,7 @@ import EventsPagination from "@/components/EventsPagination/EventsPagination";
 import GenreNav from "@/components/GenreNav/GenreNav";
 import CityIntro from "@/components/CityIntro/CityIntro";
 import type { PopularVenueLink } from "@/components/CityIntro/CityIntro";
+import LoadingIndicator from "@/components/LoadingIndicator/LoadingIndicator";
 import FestivalPackagesCard from "@/components/FestivalPackagesCard/FestivalPackagesCard";
 import type { BookSeatsFestivalSummary } from "@/utils/bookseatsFestivals.server";
 import { useEventModalManager } from "@/hooks/useEventModal";
@@ -57,11 +58,17 @@ const EventsModule = ({
   const [filterVisible, setFilterVisible] = useState(false);
 
   const [fullEvents, setFullEvents] = useState<Event[] | null>(null);
+  const [fullEventsStatus, setFullEventsStatus] = useState<
+    "idle" | "loading" | "error"
+  >("idle");
   const [events, setEvents] = useState<Event[]>([]); // search/filter results only
   const [currentPage, setCurrentPage] = useState(initialPage);
   const [lastPageBeforeFilter, setLastPageBeforeFilter] = useState(initialPage); // Remember page before filtering
   const [selectedGenre, setSelectedGenre] = useState<string | null>(null); // Track selected genre
   const [genrePayload, setGenrePayload] = useState<ListPayload | null>(null);
+  const [genrePayloadGenre, setGenrePayloadGenre] = useState<string | null>(
+    null
+  );
   const eventsPerPage = EVENTS_PER_PAGE;
   const { city, state, id } = locationData;
   const locationSlug = locationData.slug ?? "";
@@ -69,16 +76,33 @@ const EventsModule = ({
   const [searchTerm, setSearchTerm] = useState<string | undefined>();
   const dataFetchedRef = useRef<string | number | undefined>(undefined);
   const searchTermRef = useRef<string>("");
+  const fullEventsRequestRef = useRef<Promise<Event[] | null> | null>(null);
   const pageFromPath = useMemo(() => {
     const pageMatch = pathname?.match(/\/page-([1-9]\d*)\/?$/);
-    return pageMatch ? Number(pageMatch[1]) : initialPage;
-  }, [pathname, initialPage]);
+    return pageMatch ? Number(pageMatch[1]) : 1;
+  }, [pathname]);
 
-  const ensureFullEvents = useCallback(async () => {
+  const ensureFullEvents = useCallback(async (): Promise<Event[] | null> => {
     if (fullEvents) return fullEvents;
-    const loaded = await loadLocationEvents(locationSlug);
-    setFullEvents(loaded);
-    return loaded;
+    if (fullEventsRequestRef.current) return fullEventsRequestRef.current;
+
+    setFullEventsStatus("loading");
+    const request = loadLocationEvents(locationSlug)
+      .then((loaded) => {
+        fullEventsRequestRef.current = null;
+        setFullEvents(loaded);
+        setFullEventsStatus("idle");
+        return loaded;
+      })
+      .catch((error: unknown) => {
+        console.error("Failed to load events:", error);
+        fullEventsRequestRef.current = null;
+        setFullEventsStatus("error");
+        return null;
+      });
+
+    fullEventsRequestRef.current = request;
+    return request;
   }, [fullEvents, locationSlug]);
 
   useEffect(() => {
@@ -89,7 +113,10 @@ const EventsModule = ({
     setCurrentPage(initialPage); // Use initial page from props
     setLastPageBeforeFilter(initialPage);
     setFullEvents(null);
+    setFullEventsStatus("idle");
     setGenrePayload(null);
+    setGenrePayloadGenre(null);
+    fullEventsRequestRef.current = null;
   }, [id, initialPage]);
 
   // Keep the client page in sync with the route (back/forward, direct loads,
@@ -116,14 +143,16 @@ const EventsModule = ({
   useEffect(() => {
     if (!selectedGenre || filterVisible) {
       setGenrePayload(null);
+      setGenrePayloadGenre(null);
       return;
     }
     let cancelled = false;
 
     const loadGenrePayload = async () => {
       const all = await ensureFullEvents();
-      if (cancelled) return;
+      if (cancelled || !all) return;
       setGenrePayload(buildListPayload(all, pageFromPath, selectedGenre));
+      setGenrePayloadGenre(selectedGenre);
     };
 
     void loadGenrePayload();
@@ -138,7 +167,7 @@ const EventsModule = ({
 
     const runSearch = async () => {
       const all = await ensureFullEvents();
-      if (cancelled) return;
+      if (cancelled || !all) return;
       const filteredEvents = searchFilter(searchTerm, all);
       if (filteredEvents) {
         // Store current page before filtering
@@ -185,14 +214,42 @@ const EventsModule = ({
     [filterVisible, fullEvents, events, payload.facets]
   );
 
-  const genreListReady = !selectedGenre || Boolean(genrePayload);
+  const genrePayloadReady =
+    selectedGenre !== null &&
+    genrePayload !== null &&
+    genrePayloadGenre === selectedGenre;
+  const genreListReady = !selectedGenre || genrePayloadReady;
+
+  const hasLoadError = fullEventsStatus === "error";
+  const isGenreLoading =
+    Boolean(selectedGenre) && !genrePayloadReady && !hasLoadError;
+  const isFilterLoading =
+    Boolean(searchTerm) && !filterVisible && !hasLoadError;
+  const needsFullEventsPageSlice =
+    !filterVisible && !selectedGenre && pageFromPath !== initialPage;
+  const isPageSliceLoading =
+    needsFullEventsPageSlice && !fullEvents && !hasLoadError;
+  const isGridLoading = isGenreLoading || isFilterLoading || isPageSliceLoading;
+
+  useEffect(() => {
+    if (!needsFullEventsPageSlice || fullEvents) return;
+    void ensureFullEvents();
+  }, [needsFullEventsPageSlice, fullEvents, ensureFullEvents]);
+
+  const unfilteredPageEvents =
+    pageFromPath !== initialPage && fullEvents
+      ? fullEvents.slice(
+          (pageFromPath - 1) * eventsPerPage,
+          pageFromPath * eventsPerPage
+        )
+      : payload.pageEvents;
 
   /** Returns the slice of events to display on the current page */
-  let displayEvents = payload.pageEvents;
+  let displayEvents = unfilteredPageEvents;
   if (filterVisible) {
-    displayEvents = events;
+    displayEvents = events.filter((event) => event.isVisible !== false);
   } else if (selectedGenre) {
-    displayEvents = genrePayload?.pageEvents ?? [];
+    displayEvents = genrePayload?.pageEvents ?? unfilteredPageEvents;
   }
 
   /** Total number of events used by the pagination widget */
@@ -209,16 +266,17 @@ const EventsModule = ({
   // (e.g. a direct link to a genre page that no longer exists).
   useEffect(() => {
     if (filterVisible) return;
-    if (selectedGenre && !genrePayload) return;
+    if (selectedGenre && !genrePayloadReady) return;
     const totalPages = Math.max(
       1,
       Math.ceil(visibleEventsCount / eventsPerPage)
     );
     if (pageFromPath > totalPages) {
       setCurrentPage(totalPages);
-      router.replace(
-        getEventsPageHref(locationSlug, totalPages, selectedGenre),
-        { scroll: false }
+      window.history.replaceState(
+        null,
+        "",
+        getEventsPageHref(locationSlug, totalPages, selectedGenre)
       );
     }
   }, [
@@ -228,8 +286,7 @@ const EventsModule = ({
     filterVisible,
     locationSlug,
     selectedGenre,
-    genrePayload,
-    router,
+    genrePayloadReady,
   ]);
 
   /** Handles genre pill selection and resets to page 1 */
@@ -237,12 +294,14 @@ const EventsModule = ({
     (genre: string | null) => {
       setSelectedGenre(genre);
       setCurrentPage(1);
-      router.replace(getEventsPageHref(locationSlug, 1, genre), {
-        scroll: false,
-      });
+      window.history.pushState(
+        null,
+        "",
+        getEventsPageHref(locationSlug, 1, genre)
+      );
       scrollToAllEvents();
     },
-    [locationSlug, router]
+    [locationSlug]
   );
 
   /** Handles pagination page changes */
@@ -262,13 +321,18 @@ const EventsModule = ({
     setFilterVisible(false);
     setCurrentPage(lastPageBeforeFilter);
     scrollToAllEvents();
-    router.replace(
-      getEventsPageHref(locationSlug, lastPageBeforeFilter, selectedGenre),
-      {
-        scroll: false,
-      }
+    window.history.replaceState(
+      null,
+      "",
+      getEventsPageHref(locationSlug, lastPageBeforeFilter, selectedGenre)
     );
-  }, [lastPageBeforeFilter, locationSlug, router, selectedGenre]);
+  }, [lastPageBeforeFilter, locationSlug, selectedGenre]);
+
+  /** Retries loading the full city list after a failed request */
+  const handleRetryFullEvents = useCallback(() => {
+    setFullEventsStatus("idle");
+    void ensureFullEvents();
+  }, [ensureFullEvents]);
 
   return (
     <>
@@ -326,7 +390,28 @@ const EventsModule = ({
                 citySlug={locationSlug}
               />
             )}
-            <div className="grid grid-cols-1 gap-4 p-0 px-2.5 pb-10 pt-4 md:pt-10 transition-all duration-300 ease-out md:grid-cols-2 md:gap-8 xl:grid-cols-3">
+            {isGridLoading && <LoadingIndicator />}
+            {hasLoadError && (
+              <div
+                role="alert"
+                className="flex flex-col items-center gap-2 px-2.5 py-6 text-center text-sm text-gray-600"
+              >
+                <p>{"Couldn't load events. Tap to retry."}</p>
+                <button
+                  type="button"
+                  onClick={handleRetryFullEvents}
+                  className="rounded-lg bg-pink px-4 py-2 text-sm font-medium text-white focus:outline-none focus:ring-2 focus:ring-pink focus:ring-offset-2"
+                >
+                  Retry
+                </button>
+              </div>
+            )}
+            <div
+              className={`grid grid-cols-1 gap-4 p-0 px-2.5 pb-10 pt-4 md:pt-10 transition-all duration-300 ease-out md:grid-cols-2 md:gap-8 xl:grid-cols-3 ${
+                isGridLoading ? "pointer-events-none opacity-50" : ""
+              }`}
+              aria-busy={isGridLoading}
+            >
               {displayEvents?.map((event, index) => (
                 <EventCard
                   event={event}
