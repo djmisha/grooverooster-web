@@ -29,6 +29,8 @@ describe("PopularCityChips", () => {
       root.render(<PopularCityChips />);
     });
 
+    expect(container.querySelector("h2")?.textContent).toBe("Popular cities");
+
     const links = Array.from(container.querySelectorAll("a"));
     expect(links.map((link) => link.getAttribute("href"))).toEqual([
       "/events/san-francisco",

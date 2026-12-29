@@ -1,10 +1,9 @@
-import Link from "next/link";
 import { upcomingFestivalsForHomepage } from "@/utils/bookseatsFestivals.server";
 import { getLocations } from "@/utils/getLocations";
 import BookSeatsPackageLink from "./BookSeatsPackageLink";
 
 const CARD_CLASS =
-  "rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm p-4";
+  "flex flex-col rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm p-4";
 
 // Same format as FestivalPackagesCard fmt.
 const fmt = (d: string) =>
@@ -28,10 +27,10 @@ export default function UpcomingFestivalsRow() {
 
   return (
     <section aria-label="Upcoming festivals" className="px-3 pb-4">
-      <h2 className="font-normal mt-6 text-lg md:text-xl mb-4 px-2">
+      <h2 className="font-normal mt-6 text-lg md:text-xl mb-4 px-2 text-black dark:text-white">
         Upcoming festivals
       </h2>
-      <ul className="flex gap-3 overflow-x-auto scrollbar-hide snap-x px-2 pb-2 md:grid md:grid-cols-6 md:overflow-visible">
+      <ul className="flex gap-3 overflow-x-auto scrollbar-hide snap-x scroll-pl-2 px-2 pb-2 md:grid md:grid-cols-6 md:overflow-visible">
         {festivals.map((festival, index) => {
           const city = cityNames.get(festival.citySlug) ?? festival.citySlug;
           return (
@@ -51,13 +50,8 @@ export default function UpcomingFestivalsRow() {
                 festivalName={festival.name}
                 citySlug={festival.citySlug}
                 listPosition={index + 1}
+                className="mt-auto w-full text-center"
               />
-              <Link
-                href={`/events/${festival.citySlug}`}
-                className="mt-2 block text-sm hover:underline"
-              >
-                Events in {city}
-              </Link>
             </li>
           );
         })}

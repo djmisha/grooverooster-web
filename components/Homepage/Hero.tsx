@@ -13,10 +13,10 @@ const Hero = () => (
         <h1 className="text-3xl md:text-4xl lg:text-5xl font-extralight text-left leading-tight text-black dark:text-white">
           Concerts, DJ sets and festivals in your city
         </h1>
-        <div className="w-full md:max-w-md">
+        <div className="w-full">
           <QuickLocationFinder />
         </div>
-        <div className="w-full bg-white/10 backdrop-blur-md p-3 rounded-xl shadow-lg border border-white/20">
+        <div className="w-full bg-white/10 backdrop-blur-md p-3 rounded-xl shadow-lg border border-gray-200 dark:border-white/20">
           <HomeSearchAutocomplete />
         </div>
         <Link href="/artists" className="inline-block text-sm hover:underline">

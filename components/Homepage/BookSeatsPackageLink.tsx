@@ -9,6 +9,7 @@ interface Props {
   festivalName: string;
   citySlug: string;
   listPosition: number;
+  className?: string;
 }
 
 export default function BookSeatsPackageLink({
@@ -16,6 +17,7 @@ export default function BookSeatsPackageLink({
   festivalName,
   citySlug,
   listPosition,
+  className = "",
 }: Props) {
   const href = buildBookSeatsGoHref(festivalId);
   const report = () =>
@@ -39,7 +41,7 @@ export default function BookSeatsPackageLink({
       href={href}
       target="_blank"
       rel="sponsored nofollow noopener noreferrer"
-      className="inline-block rounded-md bg-pink px-3 py-1.5 text-sm text-white hover:opacity-90"
+      className={`inline-block rounded-md bg-pink px-3 py-1.5 text-sm text-white hover:opacity-90 ${className}`}
       onClickCapture={report}
       onAuxClick={(event: MouseEvent<HTMLAnchorElement>) => {
         if (event.button === 1) report();
