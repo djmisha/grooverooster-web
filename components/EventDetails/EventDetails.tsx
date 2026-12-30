@@ -9,7 +9,6 @@ import TicketButton from "@/components/TicketButton/TicketButton";
 import BookSeatsButton from "@/components/BookSeatsButton/BookSeatsButton";
 import { Event } from "@/types";
 import { getFirstArtistImageId } from "@/utils/artistImageLookup";
-import RelatedEvents from "@/components/RelatedEvents/RelatedEvents";
 import EventViewTracker from "@/components/EventViewTracker/EventViewTracker";
 import {
   buildTicketTracking,
@@ -19,7 +18,6 @@ import {
 
 interface EventDetailsProps {
   event: Event;
-  allEvents?: Event[];
   placement?: Placement;
   listPosition?: number;
   /** "event_page" on the event detail page; modals use the default "modal". */
@@ -31,7 +29,6 @@ interface EventDetailsProps {
  */
 const EventDetails = ({
   event,
-  allEvents,
   placement,
   listPosition,
   pageType = "modal",
@@ -237,11 +234,6 @@ const EventDetails = ({
           )}
         </div>
       </div>
-
-      {/* Related Events Section */}
-      {allEvents && allEvents.length > 0 && (
-        <RelatedEvents currentEvent={event} allEvents={allEvents} />
-      )}
     </div>
   );
 };

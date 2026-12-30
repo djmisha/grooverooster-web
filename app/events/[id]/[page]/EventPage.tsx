@@ -17,6 +17,7 @@ import {
 } from "@/utils/eventUrl";
 import { groupCityVenues, slugifyVenue } from "@/utils/venues";
 import { toArtistWebpUrl } from "@/utils/artistImageUrl";
+import { pickSimilarShows } from "@/utils/similarShows";
 
 const TITLE_MAX = 60; // no brand suffix: title is emitted with { absolute }
 const DESCRIPTION_MAX = 155;
@@ -172,13 +173,11 @@ export default async function EventPage({
 
   const city = location.city as string;
   const today = todayPacific();
-  const weekEnd = dayjs(today).add(7, "day").format("YYYY-MM-DD");
   const venueName = event.venue?.name?.trim().toLowerCase();
   const displayVenueName =
     event.venue?.canonical_name?.trim() ||
     event.venue?.name?.trim() ||
     "this venue";
-  const genre = event.primary_genre?.name;
   const upcoming = events.filter(
     (e) => String(e.id) !== eventId && e.date.slice(0, 10) >= today
   );
@@ -206,14 +205,7 @@ export default async function EventPage({
   const moreLabel = moreHref
     ? `See all upcoming shows at ${displayVenueName} →`
     : undefined;
-  const thisWeek = upcoming
-    .filter(
-      (e) =>
-        e.date.slice(0, 10) <= weekEnd &&
-        !atVenue.includes(e) &&
-        (!genre || e.primary_genre?.name === genre)
-    )
-    .slice(0, 6);
+  const similar = pickSimilarShows({ event, events, atVenue, today });
   const canonicalUrl = getCanonicalUrl(path);
 
   return (
@@ -259,8 +251,8 @@ export default async function EventPage({
             moreLabel={moreLabel}
           />
           <EventLinkList
-            title={`Similar shows this week in ${city}`}
-            events={thisWeek}
+            title={`${similar.title} in ${city}`}
+            events={similar.events}
             citySlug={citySlug}
           />
         </article>

@@ -188,12 +188,6 @@ const EventsModule = ({
     };
   }, [searchTerm, ensureFullEvents, currentPage, filterVisible]);
 
-  useEffect(() => {
-    if (openEventId != null) {
-      void ensureFullEvents();
-    }
-  }, [openEventId, ensureFullEvents]);
-
   /** H2 above the full list; same ranked genres as the page <title> */
   const allEventsHeading = useMemo(
     () =>
@@ -418,7 +412,6 @@ const EventsModule = ({
                   key={event.id}
                   openEventId={openEventId}
                   setOpenEventId={setOpenEventId}
-                  allEvents={fullEvents ?? payload.pageEvents}
                   placement="main_list"
                   listPosition={
                     filterVisible

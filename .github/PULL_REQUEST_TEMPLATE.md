@@ -39,10 +39,6 @@ Fixes #(issue number)
 - [ ] Tested on different screen sizes (mobile, tablet, desktop)
 - [ ] No console errors or warnings
 
-## Screenshots (if applicable)
-
-<!-- Add screenshots to help explain your changes, especially for UI changes -->
-
 ## Checklist
 
 <!-- Mark completed items with an 'x' -->

@@ -34,6 +34,15 @@ describe("GET /go/[eventId]", () => {
     expect(mockResolve).toHaveBeenCalledWith("1703753343", "denver");
   });
 
+  it("302s legacy related_events placements to tickets", async () => {
+    mockResolve.mockResolvedValue(IMPACT);
+    const response = await callGo("/go/1703753343?p=related_events&c=denver");
+    expect(response.status).toBe(302);
+    expect(
+      response.headers.get("location")?.endsWith("subId2=related_events")
+    ).toBe(true);
+  });
+
   it("redirects the footer variant to the site impact URL", async () => {
     mockResolve.mockResolvedValue(
       "https://ticketmaster.evyy.net/c/5926009/264167/4272?u=https%3A%2F%2Fwww.ticketmaster.com&subId1=site&subId2=footer&sharedid=grooverooster"
