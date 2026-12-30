@@ -547,9 +547,8 @@ Types: `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore`
 1. Fill out the PR template completely.
 2. Link the related issue.
 3. Describe testing steps.
-4. Attach screenshots for UI changes.
-5. Ensure all checklist items in the PR template are satisfied.
-6. Request review from at least one maintainer.
+4. Ensure all checklist items in the PR template are satisfied.
+5. Request review from at least one maintainer.
 
 ---
 
