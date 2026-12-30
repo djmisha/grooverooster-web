@@ -5,6 +5,7 @@ import Link from "next/link";
 import type { VenueUpcomingEvent } from "@/utils/venues";
 
 const INITIAL_EVENTS = 15;
+const DETAILS_EVENTS = 50;
 
 const formatRowDate = (iso: string): string =>
   new Date(`${iso.slice(0, 10)}T12:00:00Z`).toLocaleDateString("en-US", {
@@ -19,14 +20,46 @@ interface VenueEventsListProps {
   n365: number;
 }
 
+const EventRow = ({
+  event,
+  plain,
+}: {
+  event: VenueUpcomingEvent;
+  plain?: boolean;
+}) => (
+  <li className="text-sm text-gray-700 dark:text-gray-300">
+    <span>{formatRowDate(event.date)}</span>
+    {" · "}
+    {event.href ? (
+      plain ? (
+        <a href={event.href} className="hover:underline">
+          {event.title}
+        </a>
+      ) : (
+        <Link href={event.href} className="hover:underline">
+          {event.title}
+        </Link>
+      )
+    ) : (
+      event.title
+    )}
+    {event.label && event.label.trim().toLowerCase() !== "undefined" ? (
+      <span className="text-gray-500 dark:text-gray-400"> · {event.label}</span>
+    ) : null}
+  </li>
+);
+
 /**
- * Compact upcoming-show rows. The first 15 render on the server; the rest
- * stay behind one button so long venue calendars stay scannable.
+ * Compact upcoming-show rows. The first 15 render as links; rows 16–50 sit
+ * in a closed native details so they stay in the server HTML; rows 51+ stay
+ * behind one button.
  */
-const VenueEventsList = ({ events, n365 }: VenueEventsListProps) => {
+const VenueEventsList = ({ events }: VenueEventsListProps) => {
   const [showAll, setShowAll] = useState(false);
-  const visible = showAll ? events : events.slice(0, INITIAL_EVENTS);
-  const hiddenCount = events.length - INITIAL_EVENTS;
+  const total = events.length;
+  const first = events.slice(0, INITIAL_EVENTS);
+  const middle = events.slice(INITIAL_EVENTS, DETAILS_EVENTS);
+  const rest = showAll ? events.slice(DETAILS_EVENTS) : [];
 
   return (
     <section
@@ -35,36 +68,36 @@ const VenueEventsList = ({ events, n365 }: VenueEventsListProps) => {
     >
       <h2 className="mb-3 text-lg font-normal text-pink">Upcoming events</h2>
       <ul className="flex flex-col gap-2">
-        {visible.map((event) => (
-          <li
-            key={`${event.id}-${event.date}`}
-            className="text-sm text-gray-700 dark:text-gray-300"
-          >
-            <span>{formatRowDate(event.date)}</span>
-            {" · "}
-            {event.href ? (
-              <Link href={event.href} className="hover:underline">
-                {event.title}
-              </Link>
-            ) : (
-              event.title
-            )}
-            {event.label && event.label.trim().toLowerCase() !== "undefined" ? (
-              <span className="text-gray-500 dark:text-gray-400">
-                {" "}
-                · {event.label}
-              </span>
-            ) : null}
-          </li>
+        {first.map((event) => (
+          <EventRow key={event.id + "-" + event.date} event={event} />
         ))}
       </ul>
-      {!showAll && hiddenCount > 0 ? (
+      {middle.length > 0 ? (
+        <details className="mt-3">
+          <summary className="cursor-pointer text-sm text-pink hover:underline">
+            Show {middle.length} more upcoming events
+          </summary>
+          <ul className="mt-2 flex flex-col gap-2">
+            {middle.map((event) => (
+              <EventRow key={event.id + "-" + event.date} event={event} plain />
+            ))}
+          </ul>
+        </details>
+      ) : null}
+      {rest.length > 0 ? (
+        <ul className="mt-2 flex flex-col gap-2">
+          {rest.map((event) => (
+            <EventRow key={event.id + "-" + event.date} event={event} />
+          ))}
+        </ul>
+      ) : null}
+      {!showAll && total > DETAILS_EVENTS ? (
         <button
           type="button"
           onClick={() => setShowAll(true)}
           className="mt-3 text-left text-sm text-pink hover:underline"
         >
-          Show all {n365} upcoming events
+          Show all {total} upcoming events
         </button>
       ) : null}
     </section>

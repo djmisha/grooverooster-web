@@ -6,10 +6,11 @@ jest.mock("@/utils/getEvents.server", () => ({
   getSDHMEventsCached: (...args: unknown[]) => mockGetSDHMEventsCached(...args),
 }));
 
-import sitemap, {
+import {
   MIN_SITEMAP_EVENTS,
   fetchCitySitemapData,
-} from "@/app/sitemap";
+  buildSitemapXml,
+} from "@/utils/sitemap.server";
 
 const SITE = "https://www.grooverooster.com";
 
@@ -24,6 +25,9 @@ const makeEvent = (
   ...extra,
   venue: { name: venueName, ...extra.venue },
 });
+
+const locValues = (xml: string): string[] =>
+  [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
 
 describe("sitemap venue urls", () => {
   beforeEach(() => {
@@ -42,7 +46,7 @@ describe("sitemap venue urls", () => {
     mockGetSDHMEventsCached.mockReset();
     mockGetSDHMEventsCached.mockImplementation(
       async (_id: number, city: string) => {
-        if (city === "Los Angeles") throw new Error("upstream down");
+        if (city === "Los Angeles") return [];
         if (city === "San Diego") {
           return [
             makeEvent(1, "Nova SD", {
@@ -90,11 +94,17 @@ describe("sitemap venue urls", () => {
     expect(MIN_SITEMAP_EVENTS).toBe(10);
   });
 
-  it("returns no venue slugs and an infinite count when the fetch fails", async () => {
-    await expect(fetchCitySitemapData(81, "Los Angeles")).resolves.toEqual({
-      upcomingCount: Number.POSITIVE_INFINITY,
-      indexableVenueSlugs: [],
-    });
+  it("rejects when a city fetch fails", async () => {
+    mockGetSDHMEventsCached.mockImplementation(
+      async (_id: number, city: string) => {
+        if (city === "Los Angeles") throw new Error("upstream down");
+        return [];
+      }
+    );
+    await expect(fetchCitySitemapData(81, "Los Angeles")).rejects.toThrow(
+      "upstream down"
+    );
+    await expect(buildSitemapXml()).rejects.toThrow("upstream down");
   });
 
   it("lists only indexable non-placeholder venue slugs", async () => {
@@ -106,8 +116,15 @@ describe("sitemap venue urls", () => {
     });
   });
 
-  it("emits venue hubs and indexable venue urls and skips thin, placeholder, and failed cities", async () => {
-    const urls = (await sitemap()).map((entry) => entry.url);
+  it("emits venue hubs and indexable venue urls and skips thin, placeholder, and empty cities", async () => {
+    const xml = await buildSitemapXml();
+    const urls = locValues(xml);
+
+    expect(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>')).toBe(true);
+    expect(xml).toContain(
+      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+    );
+    expect(xml).not.toContain("<lastmod>");
 
     expect(urls).toContain(`${SITE}/events/san-diego/venues`);
     expect(urls).toContain(`${SITE}/events/san-diego/venues/nova-sd`);
@@ -119,20 +136,25 @@ describe("sitemap venue urls", () => {
       []
     );
 
-    expect(urls).toContain(`${SITE}/events/los-angeles`);
+    expect(urls).not.toContain(`${SITE}/events/los-angeles`);
     expect(urls).not.toContain(`${SITE}/events/los-angeles/venues`);
 
     expect(urls).toContain(`${SITE}/events/austin`);
     expect(urls).not.toContain(`${SITE}/events/austin/venues`);
     expect(urls).not.toContain(`${SITE}/events/honolulu`);
 
-    const venueEntries = (await sitemap()).filter((entry) =>
-      entry.url.includes("/venues")
-    );
     expect(
-      venueEntries.every(
-        (entry) => entry.changeFrequency === "weekly" && entry.priority === 0.7
-      )
+      urls.filter((url) => /\/events\/[^/]+\/[^/]+-\d{6,}$/.test(url))
+    ).toEqual([]);
+
+    const venueBlocks = [
+      ...xml.matchAll(
+        /<url>\n<loc>([^<]*\/venues[^<]*)<\/loc>\n<changefreq>([^<]+)<\/changefreq>\n<priority>([^<]+)<\/priority>\n<\/url>/g
+      ),
+    ];
+    expect(venueBlocks.length).toBeGreaterThan(0);
+    expect(
+      venueBlocks.every((match) => match[2] === "weekly" && match[3] === "0.7")
     ).toBe(true);
   });
 });

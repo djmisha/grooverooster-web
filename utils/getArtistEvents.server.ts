@@ -15,7 +15,7 @@ import {
 /**
  * Upcoming events for one artist (EDM Train artist id) from events-api / our DB.
  * Cached 24 h like city events (utils/getEvents.server.ts). Throws inside the cache
- * so failures are never cached; callers get [] and the page renders bio-only.
+ * so failures are never cached.
  *
  * events-api returns canonical rows (same dedupe + city-list reconciliation the
  * city pages use), so this module does not fan out to per-city event lists.
@@ -29,7 +29,9 @@ const loadArtistEvents = cache(
       });
       if (!res.ok) throw new Error(`events-api artist ${id}: ${res.status}`);
       const json: { data?: Event[] } = await res.json();
-      const events = parseData(json.data ?? []);
+      if (!Array.isArray(json.data))
+        throw new Error(`events-api artist ${id}: malformed data`);
+      const events = parseData(json.data);
       rememberAffiliateTargets(events);
       return events;
     },
@@ -58,13 +60,27 @@ export const dedupeArtistEvents = (events: Event[]): Event[] =>
     isSameVenue(a as Event, b as Event)
   );
 
+export type ArtistEventsResult = { ok: true; events: Event[] } | { ok: false };
+
+export const getArtistEventsResult = cache(
+  async (id: string | number): Promise<ArtistEventsResult> => {
+    try {
+      return {
+        ok: true,
+        events: withBookSeatsFestivalIds(
+          toPublicEvents(await loadArtistEvents(id))
+        ),
+      };
+    } catch (error) {
+      console.error("Error fetching artist events:", error);
+      return { ok: false };
+    }
+  }
+);
+
 export const getArtistEvents = async (
   id: string | number
 ): Promise<Event[]> => {
-  try {
-    return withBookSeatsFestivalIds(toPublicEvents(await loadArtistEvents(id)));
-  } catch (error) {
-    console.error("Error fetching artist events:", error);
-    return [];
-  }
+  const result = await getArtistEventsResult(id);
+  return result.ok ? result.events : [];
 };
