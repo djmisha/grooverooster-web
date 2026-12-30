@@ -5,29 +5,18 @@
   "display": "standalone",
   "background_color": "#ce3197","theme_color": "#ce3197",
   "description": "Dance music events in your city in North America.",
-  "icons": [{
-    "src": "assets/images/housemusic48.png",
-    "sizes": "48x48",
-    "type": "image/png"
-  }, {
-    "src": "assets/images/housemusic72.png",
-    "sizes": "72x72",
-    "type": "image/png"
-  }, {
-    "src": "assets/images/housemusic96.png",
-    "sizes": "96x96",
-    "type": "image/png"
-  }, {
-    "src": "assets/images/housemusic144.png",
-    "sizes": "144x144",
-    "type": "image/png"
-  }, {
-    "src": "assets/images/housemusic168.png",
-    "sizes": "168x168",
-    "type": "image/png"
-  }, {
-    "src": "assets/images/housemusic512.png",
-    "sizes": "512x512",
-    "type": "image/png"
-  }]
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
 }

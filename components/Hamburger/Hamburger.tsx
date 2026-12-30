@@ -6,6 +6,7 @@ import MenuOverlay from "@/components/ui/MenuOverlay";
 import MenuTrigger from "@/components/ui/MenuTrigger";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import Icon from "@/components/Icon/Icon";
+import { BRAND_LOGO_URL } from "@/utils/brandImages";
 
 interface LocationLinkProps {
   city?: string;
@@ -158,7 +159,7 @@ const Hamburger = () => {
         <img
           width={100}
           height={100}
-          src="/images/logo.png"
+          src={BRAND_LOGO_URL}
           alt="GrooveRooster Logo"
           className="max-w-full h-auto mb-2"
         />

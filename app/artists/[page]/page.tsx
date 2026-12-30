@@ -3,6 +3,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import ArtistsList, { getArtistsPageHref } from "@/app/artists/ArtistsList";
 import { parsePageSegment } from "@/utils/pagination";
 import { getCanonicalUrl } from "@/utils/canonicalUrl";
+import { BRAND_SHARE_IMAGE } from "@/utils/brandImages";
 
 export const revalidate = 86400;
 
@@ -29,9 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       type: "website",
       images: [
         {
-          url: "/images/housemusic.png",
-          width: 1200,
-          height: 630,
+          ...BRAND_SHARE_IMAGE,
           alt: "Top Touring Artists & Bands",
         },
       ],
@@ -40,7 +39,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       card: "summary_large_image",
       title,
       description,
-      images: ["/images/housemusic.png"],
+      images: [BRAND_SHARE_IMAGE],
     },
   };
 }
