@@ -10,6 +10,7 @@ import CitiesStates from "@/components/Homepage/CitiesStates";
 import WelcomeMessage from "@/components/Homepage/WelcomeMessage";
 import Footer from "@/components/Footer/Footer";
 import { getLocations } from "@/utils/getLocations";
+import { BRAND_SHARE_IMAGE } from "@/utils/brandImages";
 
 export const metadata: Metadata = {
   title: siteTitle,
@@ -38,9 +39,7 @@ export const metadata: Metadata = {
     type: "website",
     images: [
       {
-        url: "/images/housemusic.png",
-        width: 1200,
-        height: 630,
+        ...BRAND_SHARE_IMAGE,
         alt: "Music Events Near You: Concerts, EDM, Festivals & DJ Shows",
       },
     ],
@@ -50,7 +49,7 @@ export const metadata: Metadata = {
     title: siteTitle,
     description:
       "Discover music events near you across the US & Canada, from EDM and house music to rock, pop, hip-hop and country concerts. Browse by city, state and artist.",
-    images: ["/images/housemusic.png"],
+    images: [BRAND_SHARE_IMAGE],
   },
   other: {
     "impact-site-verification": "4526d940-7029-478f-a357-69a9a16f3d0f",

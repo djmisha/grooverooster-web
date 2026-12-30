@@ -8,6 +8,7 @@ import GoogleAnalytics from "@/components/3rdParty/GoogleAnalytics";
 import OrganizationStructuredData from "@/components/SEO/OrganizationStructuredData";
 import LegalLinks from "@/components/LegalLinks/LegalLinks";
 import CookieNotice from "@/components/CookieNotice/CookieNotice";
+import { BRAND_SHARE_IMAGE } from "@/utils/brandImages";
 import "../styles/tailwind.css";
 import "../styles/global.scss";
 import type { Metadata } from "next";
@@ -48,9 +49,7 @@ export const metadata: Metadata = {
       "Discover music events near you across the US & Canada, from EDM and house music to rock, pop, hip-hop and country concerts. Browse by city, state and artist.",
     images: [
       {
-        url: "/images/housemusic.png",
-        width: 1200,
-        height: 630,
+        ...BRAND_SHARE_IMAGE,
         alt: "Music Events Near You: Concerts, EDM, Festivals & DJ Shows",
       },
     ],
@@ -60,7 +59,16 @@ export const metadata: Metadata = {
     title: "Music Events Near You: Concerts, EDM, Festivals & DJ Shows",
     description:
       "Discover music events near you across the US & Canada, from EDM and house music to rock, pop, hip-hop and country concerts. Browse by city, state and artist.",
-    images: ["/images/housemusic.png"],
+    images: [BRAND_SHARE_IMAGE],
+  },
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "16x16 32x32 48x48", type: "image/x-icon" },
+      { url: "/favicon-48.png", sizes: "48x48", type: "image/png" },
+    ],
+    apple: [
+      { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+    ],
   },
 };
 

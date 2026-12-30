@@ -1,3 +1,5 @@
+import { BRAND_ORGANIZATION_LOGO } from "@/utils/brandImages";
+
 /**
  * OrganizationStructuredData renders JSON-LD structured data for the
  * GrooveRooster organization, improving Knowledge Panel visibility in
@@ -11,9 +13,7 @@ const OrganizationStructuredData = () => {
     url: "https://www.grooverooster.com",
     logo: {
       "@type": "ImageObject",
-      url: "https://www.grooverooster.com/images/housemusic.png",
-      width: 1200,
-      height: 630,
+      ...BRAND_ORGANIZATION_LOGO,
     },
     description:
       "Find concerts, live music and EDM events, shows, and festivals near you across the US & Canada. Track your favorite artists and never miss a beat.",
