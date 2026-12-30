@@ -7,7 +7,33 @@ import { groupCityVenues, isIndexableVenue } from "@/utils/venues";
 export const MIN_SITEMAP_EVENTS = 10;
 
 const SITE = "https://www.grooverooster.com";
-const FETCH_BATCH = 4; // was 8: gentler on events-api
+const FETCH_BATCH = 1; // one city at a time so rebuilds stay gentle on events-api
+
+/** Sitemap-only timeout. City pages keep using getSDHMEventsCached with no extra timeout. */
+export const CITY_FETCH_TIMEOUT_MS = 20_000;
+
+const withCityTimeout = async <T>(
+  promise: Promise<T>,
+  city: string
+): Promise<T> => {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise<T>((_, reject) => {
+        timer = setTimeout(() => {
+          reject(
+            new Error(
+              `sitemap city fetch timed out after ${CITY_FETCH_TIMEOUT_MS}ms: ${city}`
+            )
+          );
+        }, CITY_FETCH_TIMEOUT_MS);
+      }),
+    ]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+};
 
 export interface CitySitemapData {
   upcomingCount: number;
@@ -27,7 +53,10 @@ export const fetchCitySitemapData = async (
   locationSlug: string = toSlug(city)
 ): Promise<CitySitemapData> => {
   const locationId = typeof id === "string" ? parseInt(id, 10) : id;
-  const events = await getSDHMEventsCached(locationId, city);
+  const events = await withCityTimeout(
+    getSDHMEventsCached(locationId, city),
+    city
+  );
   return {
     upcomingCount: filterPastEventsClientSide(events).length,
     indexableVenueSlugs: groupCityVenues(events, locationSlug)

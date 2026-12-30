@@ -8,6 +8,7 @@ jest.mock("@/utils/getEvents.server", () => ({
 
 import {
   MIN_SITEMAP_EVENTS,
+  CITY_FETCH_TIMEOUT_MS,
   fetchCitySitemapData,
   buildSitemapXml,
 } from "@/utils/sitemap.server";
@@ -156,5 +157,18 @@ describe("sitemap venue urls", () => {
     expect(
       venueBlocks.every((match) => match[2] === "weekly" && match[3] === "0.7")
     ).toBe(true);
+  });
+
+  it("times out a hung city fetch without waiting forever", async () => {
+    jest.useFakeTimers();
+    mockGetSDHMEventsCached.mockImplementation(
+      () => new Promise(() => undefined)
+    );
+    const pending = fetchCitySitemapData(3, "Austin", "austin");
+    const assertion = expect(pending).rejects.toThrow(
+      `sitemap city fetch timed out after ${CITY_FETCH_TIMEOUT_MS}ms: Austin`
+    );
+    await jest.advanceTimersByTimeAsync(CITY_FETCH_TIMEOUT_MS);
+    await assertion;
   });
 });
