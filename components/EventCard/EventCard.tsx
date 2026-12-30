@@ -20,7 +20,6 @@ interface EventCardProps {
   event: Event;
   openEventId: string | number | null;
   setOpenEventId: (id: string | number | null) => void;
-  allEvents?: Event[];
   showStructuredData?: boolean;
   renderModal?: boolean;
   placement?: Placement;
@@ -34,7 +33,6 @@ export const EventCard = ({
   event,
   openEventId,
   setOpenEventId,
-  allEvents,
   showStructuredData = true,
   renderModal = true,
   placement,
@@ -298,7 +296,6 @@ export const EventCard = ({
           component={() => (
             <EventDetails
               event={event}
-              allEvents={allEvents}
               placement={placement}
               listPosition={listPosition}
             />

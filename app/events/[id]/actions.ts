@@ -5,7 +5,7 @@ import { getLocationData } from "@/utils/getLocations";
 import { getSDHMEventsCached } from "@/utils/getEvents.server";
 import { filterPastEventsClientSide } from "@/utils/dateFilterHelpers";
 
-/** Full upcoming list for a city, loaded lazily by the client for search, filters, dates and modals. */
+/** Full upcoming list for a city, loaded lazily by the client for search, filters and dates. */
 export async function loadLocationEvents(slug: string): Promise<Event[]> {
   const location = getLocationData(slug);
   if (!location?.id || !location.city) return [];

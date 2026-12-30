@@ -25,9 +25,22 @@ jest.mock("@/components/Navigation/NavigataionBar", () => ({
 
 jest.mock("@/components/EventCard/EventCard", () => ({
   __esModule: true,
-  default: ({ event }: { event: Event }) => {
+  default: ({
+    event,
+    setOpenEventId,
+  }: {
+    event: Event;
+    setOpenEventId: (id: string | number | null) => void;
+  }) => {
     const React = require("react");
-    return React.createElement("div", null, event.name);
+    return React.createElement(
+      "button",
+      {
+        type: "button",
+        onClick: () => setOpenEventId(event.id),
+      },
+      event.name
+    );
   },
 }));
 
@@ -116,6 +129,19 @@ describe("EventsModule lazy loading", () => {
 
     expect(container.textContent).toContain("Event A");
     expect(container.textContent).not.toContain("Event B");
+    expect(mockLoadLocationEvents).not.toHaveBeenCalled();
+
+    const openPopup = Array.from(container.querySelectorAll("button")).find(
+      (button) => button.textContent === "Event A"
+    );
+    expect(openPopup).toBeDefined();
+
+    await act(async () => {
+      openPopup?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
     expect(mockLoadLocationEvents).not.toHaveBeenCalled();
 
     await act(async () => {
