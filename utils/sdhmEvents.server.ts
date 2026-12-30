@@ -221,7 +221,7 @@ export const processSDHMEvents = (
     return finalEvents;
   } catch (error) {
     console.error("Error processing SDHM events:", error);
-    return [];
+    throw error;
   }
 };
 
@@ -245,5 +245,6 @@ export async function fetchCityEvents(
   if (!res.ok)
     throw new Error(`events-api ${locationId}/${city}: ${res.status}`);
   const json = await res.json();
-  return processSDHMEvents(json.data || [], city) as Event[];
+  if (!Array.isArray(json.data)) throw new Error("events-api: malformed data");
+  return processSDHMEvents(json.data, city) as Event[];
 }

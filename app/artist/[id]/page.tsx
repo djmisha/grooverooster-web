@@ -2,9 +2,8 @@ import { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import Layout from "@/components/layout";
 import { getArtistData } from "@/utils/getArtists";
-import { getArtistEvents } from "@/utils/getArtistEvents.server";
+import { getArtistEventsResult } from "@/utils/getArtistEvents.server";
 import ArtistImage from "@/components/Artists/ArtistImage";
-import ArtistBio from "@/components/Artists/ArtistBio";
 import GoogleAutoAds from "@/components/3rdParty/googleAds";
 import ClientNavigationBar from "@/app/artist/[id]/ClientNavigationBar";
 import { getCanonicalUrl } from "@/utils/canonicalUrl";
@@ -33,11 +32,22 @@ export async function generateMetadata({
     const title = `${artistData.name} - Upcoming Events & Artist Information`;
     const description = `${artistData.name} tour dates, concerts & live shows. Find tickets and upcoming events for ${artistData.name} near you.`;
     const canonicalUrl = getCanonicalUrl(`/artist/${artistData.slug}`);
+    const result = await getArtistEventsResult(artistData.id);
+    const noindex = result.ok && result.events.length === 0;
 
     return {
       title: { absolute: title },
       description,
       alternates: { canonical: canonicalUrl },
+      ...(noindex
+        ? {
+            robots: {
+              index: false,
+              follow: true,
+              googleBot: { index: false, follow: true },
+            },
+          }
+        : {}),
       openGraph: {
         title,
         description,
@@ -73,7 +83,8 @@ export default async function Artist({ params }: ArtistPageProps) {
   if (id !== artistData.slug) permanentRedirect(`/artist/${artistData.slug}`);
 
   try {
-    const events = await getArtistEvents(artistData.id);
+    const result = await getArtistEventsResult(artistData.id);
+    const events = result.ok ? result.events : [];
     const { name, slug } = artistData;
     const canonicalUrl = getCanonicalUrl(`/artist/${slug}`);
 
@@ -90,7 +101,6 @@ export default async function Artist({ params }: ArtistPageProps) {
               {name}
             </h1>
           </div>
-          <ArtistBio name={name} />
           {events?.length != 0 && (
             <>
               <h2 className="font-normal mt-10 text-lg text-pink md:inline-block md:text-xl pb-3">
