@@ -4,6 +4,7 @@ import CitiesStates from "@/components/Homepage/CitiesStates";
 import { getLocations } from "@/utils/getLocations";
 import ClientNavigationBar from "@/app/states/ClientNavigationBar";
 import { getCanonicalUrl } from "@/utils/canonicalUrl";
+import { BRAND_SHARE_IMAGE } from "@/utils/brandImages";
 
 export const metadata: Metadata = {
   title: { absolute: "Events By State" },
@@ -20,9 +21,7 @@ export const metadata: Metadata = {
     url: "https://www.grooverooster.com/states",
     images: [
       {
-        url: "/images/housemusic.png",
-        width: 1200,
-        height: 630,
+        ...BRAND_SHARE_IMAGE,
         alt: "Music Events By State",
       },
     ],
@@ -32,7 +31,7 @@ export const metadata: Metadata = {
     title: "Events By State",
     description:
       "Find concerts, live music and EDM events by state across the US & Canada.",
-    images: ["/images/housemusic.png"],
+    images: [BRAND_SHARE_IMAGE],
   },
 };
 

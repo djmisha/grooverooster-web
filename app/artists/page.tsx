@@ -1,5 +1,6 @@
 import ArtistsList from "@/app/artists/ArtistsList";
 import { Metadata, Viewport } from "next";
+import { BRAND_SHARE_IMAGE } from "@/utils/brandImages";
 
 const title = "Top Touring Artists & Bands";
 
@@ -18,9 +19,7 @@ export const metadata: Metadata = {
     url: "https://www.grooverooster.com/artists",
     images: [
       {
-        url: "/images/housemusic.png",
-        width: 1200,
-        height: 630,
+        ...BRAND_SHARE_IMAGE,
         alt: "Top Touring Artists & Bands",
       },
     ],
@@ -30,7 +29,7 @@ export const metadata: Metadata = {
     title: title,
     description:
       "Browse top touring artists and bands. Find upcoming shows, tour dates and events across EDM, rock, pop, hip-hop and more.",
-    images: ["/images/housemusic.png"],
+    images: [BRAND_SHARE_IMAGE],
   },
 };
 

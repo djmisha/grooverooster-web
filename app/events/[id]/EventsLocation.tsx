@@ -25,6 +25,7 @@ import { getEventsPageHref, getTotalPages } from "@/utils/pagination";
 import { stateRobots } from "@/utils/stateRobots";
 import { notFound } from "next/navigation";
 import BreadcrumbStructuredData from "@/components/SEO/BreadcrumbStructuredData";
+import { BRAND_SHARE_IMAGE } from "@/utils/brandImages";
 
 interface EventsLocationProps {
   slug: string;
@@ -106,9 +107,7 @@ export async function buildLocationMetadata(
           type: "website",
           images: [
             {
-              url: "/images/housemusic.png",
-              width: 1200,
-              height: 630,
+              ...BRAND_SHARE_IMAGE,
               alt: `EDM & House Music Events in ${stateInfo.name}`,
             },
           ],
@@ -117,7 +116,7 @@ export async function buildLocationMetadata(
           card: "summary_large_image",
           title,
           description,
-          images: ["/images/housemusic.png"],
+          images: [BRAND_SHARE_IMAGE],
         },
       };
     }
@@ -151,9 +150,7 @@ export async function buildLocationMetadata(
         type: "website",
         images: [
           {
-            url: "/images/housemusic.png",
-            width: 1200,
-            height: 630,
+            ...BRAND_SHARE_IMAGE,
             alt: `EDM & House Music Events in ${city ? `${city}, ${state}` : state}`,
           },
         ],
@@ -162,7 +159,7 @@ export async function buildLocationMetadata(
         card: "summary_large_image",
         title,
         description,
-        images: ["/images/housemusic.png"],
+        images: [BRAND_SHARE_IMAGE],
       },
     };
   }

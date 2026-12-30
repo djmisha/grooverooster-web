@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { BRAND_LOGO_URL } from "@/utils/brandImages";
 
 /**
  * Footer component displays site navigation, data partners, and copyright information
@@ -13,7 +14,7 @@ const Footer = () => {
           <img
             width={100}
             height={100}
-            src="/images/logo.png"
+            src={BRAND_LOGO_URL}
             alt="grooverooster.com"
             className="max-w-full h-auto"
           />

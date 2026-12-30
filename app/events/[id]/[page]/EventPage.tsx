@@ -18,6 +18,7 @@ import {
 import { groupCityVenues, slugifyVenue } from "@/utils/venues";
 import { toArtistWebpUrl } from "@/utils/artistImageUrl";
 import { pickSimilarShows } from "@/utils/similarShows";
+import { BRAND_SHARE_IMAGE } from "@/utils/brandImages";
 
 const TITLE_MAX = 60; // no brand suffix: title is emitted with { absolute }
 const DESCRIPTION_MAX = 155;
@@ -101,7 +102,9 @@ export async function buildEventMetadata(
       card: "summary_large_image",
       title,
       description,
-      images: [toArtistWebpUrl(event.image ?? "/images/housemusic.png")],
+      images: [
+        event.image != null ? toArtistWebpUrl(event.image) : BRAND_SHARE_IMAGE,
+      ],
     },
   };
 }

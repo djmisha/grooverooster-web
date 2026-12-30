@@ -9,6 +9,7 @@ import GoogleAutoAds from "@/components/3rdParty/googleAds";
 import ClientNavigationBar from "@/app/artist/[id]/ClientNavigationBar";
 import { getCanonicalUrl } from "@/utils/canonicalUrl";
 import ArtistEventsClient from "@/app/artist/[id]/ArtistEventsClient";
+import { BRAND_SHARE_IMAGE } from "@/utils/brandImages";
 
 export const revalidate = 86400;
 
@@ -44,9 +45,7 @@ export async function generateMetadata({
         type: "profile",
         images: [
           {
-            url: "/images/housemusic.png",
-            width: 1200,
-            height: 630,
+            ...BRAND_SHARE_IMAGE,
             alt: `${artistData.name} - Upcoming Events`,
           },
         ],
@@ -55,7 +54,7 @@ export async function generateMetadata({
         card: "summary_large_image",
         title,
         description,
-        images: ["/images/housemusic.png"],
+        images: [BRAND_SHARE_IMAGE],
       },
     };
   } catch (error) {

@@ -44,4 +44,20 @@ describe("toArtistWebpUrl", () => {
       "https://example.com/tm/event.jpg"
     );
   });
+
+  it("leaves brand image URLs unchanged", () => {
+    const { toArtistWebpUrl } = require("@/utils/artistImageUrl");
+    const {
+      BRAND_LOGO_URL,
+      BRAND_ORGANIZATION_LOGO,
+      BRAND_SHARE_IMAGE,
+    } = require("@/utils/brandImages");
+    for (const url of [
+      BRAND_LOGO_URL,
+      BRAND_ORGANIZATION_LOGO.url,
+      BRAND_SHARE_IMAGE.url,
+    ]) {
+      expect(toArtistWebpUrl(url)).toBe(url);
+    }
+  });
 });
