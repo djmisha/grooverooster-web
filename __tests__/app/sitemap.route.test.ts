@@ -69,6 +69,10 @@ describe("GET /sitemap.xml in-memory fallback", () => {
     const GET = await loadGet();
     const first = GET();
     const second = GET();
+    for (let attempt = 0; attempt < 10; attempt += 1) {
+      if (mockBuildSitemapXml.mock.calls.length > 0) break;
+      await Promise.resolve();
+    }
     resolveBuild(XML);
     const [a, b] = await Promise.all([first, second]);
     expect(mockBuildSitemapXml).toHaveBeenCalledTimes(1);
@@ -197,8 +201,10 @@ describe("GET /sitemap.xml disk cache", () => {
     expect(mockBuildSitemapXml).toHaveBeenCalledTimes(1);
 
     resolveBuild(XML_NEXT);
-    await new Promise((resolve) => setImmediate(resolve));
-    await new Promise((resolve) => setImmediate(resolve));
+    for (let attempt = 0; attempt < 20; attempt += 1) {
+      if ((await readFile(filePath, "utf8")) === XML_NEXT) break;
+      await new Promise((resolve) => setImmediate(resolve));
+    }
     expect(await readFile(filePath, "utf8")).toBe(XML_NEXT);
   });
 
@@ -212,8 +218,9 @@ describe("GET /sitemap.xml disk cache", () => {
     const GET = await loadGet();
     const stale = await GET();
     expect(await stale.text()).toBe(XML);
-    await new Promise((resolve) => setImmediate(resolve));
-    await new Promise((resolve) => setImmediate(resolve));
+    for (let attempt = 0; attempt < 10; attempt += 1) {
+      await new Promise((resolve) => setImmediate(resolve));
+    }
     expect(await readFile(filePath, "utf8")).toBe(XML);
 
     mockBuildSitemapXml.mockClear();
