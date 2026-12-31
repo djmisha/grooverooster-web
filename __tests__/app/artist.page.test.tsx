@@ -1,6 +1,9 @@
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
+process.env.NEXT_PUBLIC_ADSENSE_ARTIST_SLOT_DESKTOP = "5382506260";
+process.env.NEXT_PUBLIC_ADSENSE_ARTIST_SLOT_MOBILE = "6199095613";
+
 const mockGetArtistEventsResult = jest.fn();
 
 jest.mock("@/utils/getArtistEvents.server", () => ({
@@ -12,12 +15,14 @@ jest.mock("@/components/layout", () => ({
   __esModule: true,
   default: ({ children }: { children: ReactNode }) => children,
 }));
-jest.mock("@/components/3rdParty/googleAds", () => () => null);
 jest.mock("@/app/artist/[id]/ClientNavigationBar", () => () => null);
 jest.mock("@/components/Artists/ArtistImage", () => () => null);
 jest.mock("@/components/ArtistEventsList/ArtistEventsList", () => () => null);
 
-import Artist, { generateMetadata } from "@/app/artist/[id]/page";
+/* eslint-disable @typescript-eslint/no-require-imports */
+const { default: Artist, generateMetadata } =
+  require("@/app/artist/[id]/page") as typeof import("@/app/artist/[id]/page");
+/* eslint-enable @typescript-eslint/no-require-imports */
 
 const NOINDEX_ROBOTS = {
   index: false,
@@ -128,5 +133,76 @@ describe("artist page metadata and placeholder", () => {
     expect(html).toContain("ILLENIUM Upcoming Events");
     expect(html).not.toContain("About ILLENIUM");
     expect(html).not.toContain("artist-about-heading");
+  });
+
+  it("omits the ad slot when the artist has no upcoming events", async () => {
+    mockGetArtistEventsResult.mockResolvedValue({
+      ok: true,
+      events: [],
+      bio: null,
+    });
+    const html = renderToStaticMarkup(
+      await Artist({ params: Promise.resolve({ id: "bahamas" }) })
+    );
+    expect(html).not.toContain("data-artist-ad");
+  });
+
+  it("omits the ad slot when the artist events fetch failed", async () => {
+    mockGetArtistEventsResult.mockResolvedValue({ ok: false });
+    const html = renderToStaticMarkup(
+      await Artist({ params: Promise.resolve({ id: "bahamas" }) })
+    );
+    expect(html).not.toContain("data-artist-ad");
+  });
+
+  it("renders the ad slot after About when the artist has an upcoming event", async () => {
+    mockGetArtistEventsResult.mockResolvedValue({
+      ok: true,
+      events: [
+        {
+          id: 1,
+          name: "Show",
+          date: "2027-01-09",
+          venue: { name: "Belly Up", city: "San Diego" },
+        },
+      ],
+      bio: {
+        excerpt: "ILLENIUM is an American DJ.",
+        title: "Illenium",
+        sourceUrl: "https://en.wikipedia.org/wiki/Illenium",
+        license: "CC BY-SA 4.0",
+      },
+    });
+    const html = renderToStaticMarkup(
+      await Artist({ params: Promise.resolve({ id: "illenium" }) })
+    );
+    expect(html).toContain("data-artist-ad");
+    expect(html.indexOf("About ILLENIUM")).toBeLessThan(
+      html.indexOf("data-artist-ad")
+    );
+    expect(html).not.toContain("adsbygoogle");
+  });
+
+  it("renders the ad slot after the shows list when there is no bio", async () => {
+    mockGetArtistEventsResult.mockResolvedValue({
+      ok: true,
+      events: [
+        {
+          id: 1,
+          name: "Show",
+          date: "2027-01-09",
+          venue: { name: "Belly Up", city: "San Diego" },
+        },
+      ],
+      bio: null,
+    });
+    const html = renderToStaticMarkup(
+      await Artist({ params: Promise.resolve({ id: "illenium" }) })
+    );
+    expect(html).toContain("data-artist-ad");
+    expect(html.indexOf("ILLENIUM Upcoming Events")).toBeLessThan(
+      html.indexOf("data-artist-ad")
+    );
+    expect(html).not.toContain("About ILLENIUM");
   });
 });

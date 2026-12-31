@@ -332,6 +332,23 @@ export default function Page() {
               the partners&apos; own privacy policies.
             </p>
           </li>
+          <li>
+            <p>
+              <strong>Advertising cookies (Google AdSense).</strong>
+            </p>
+            <p>Type: Third-party cookies</p>
+            <p>Administered by: Google</p>
+            <p>
+              Purpose: Artist pages with upcoming shows may show one Google
+              AdSense ad below the show list. The ad loads only when You scroll
+              near it. Google may use cookies to serve and measure ads. You can
+              control ad personalization at{" "}
+              <Link href="https://adssettings.google.com">
+                Google Ads Settings
+              </Link>
+              .
+            </p>
+          </li>
         </ul>
         <p>
           We also use Sentry to monitor errors on the Website. When an error

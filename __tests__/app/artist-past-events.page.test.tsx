@@ -24,7 +24,6 @@ jest.mock("@/components/layout", () => ({
   __esModule: true,
   default: ({ children }: { children: ReactNode }) => children,
 }));
-jest.mock("@/components/3rdParty/googleAds", () => () => null);
 jest.mock("@/app/artist/[id]/ClientNavigationBar", () => () => null);
 jest.mock("@/components/Artists/ArtistImage", () => () => null);
 
