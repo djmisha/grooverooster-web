@@ -1,7 +1,11 @@
 /**
  * @jest-environment node
  */
-import { fetchCityEvents, processSDHMEvents } from "@/utils/sdhmEvents.server";
+import {
+  fetchCityEvents,
+  processSDHMCityEvents,
+  processSDHMEvents,
+} from "@/utils/sdhmEvents.server";
 
 describe("fetchCityEvents", () => {
   const originalFetch = global.fetch;
@@ -72,5 +76,32 @@ describe("processSDHMEvents", () => {
         rawEvents as unknown as Parameters<typeof processSDHMEvents>[0]
       )
     ).toThrow("bad row");
+  });
+
+  it("maps a dropped duplicate id to the row the city list kept", () => {
+    const processed = processSDHMCityEvents(
+      [
+        {
+          id: 1615317846,
+          name: "Calvin Harris - North America Tour",
+          date: "2027-04-23",
+          venue: { name: "Toyota Center" },
+          artistlist: [{ name: "Calvin Harris" }],
+          source: "ticketmaster",
+        },
+        {
+          id: 1551041731,
+          name: "Calvin Harris - North America Tour",
+          date: "2027-04-23",
+          venue: { name: "Toyota Center" },
+          artistlist: [{ name: "Calvin Harris" }],
+          source: "ticketmaster",
+        },
+      ],
+      "Houston"
+    );
+
+    expect(processed.events.map((event) => event.id)).toEqual([1551041731]);
+    expect(processed.droppedIds).toEqual({ "1615317846": "1551041731" });
   });
 });
