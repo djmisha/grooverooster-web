@@ -1,16 +1,11 @@
 import { Event } from "@/types";
+import { todayPacific } from "@/utils/eventUrl";
 
 /**
- * Get today's date in user's local timezone as YYYY-MM-DD
- * @returns {string} - Today's date in YYYY-MM-DD format
+ * Get today's date in the Pacific timezone as YYYY-MM-DD
+ * @returns {string} - Today's Pacific date in YYYY-MM-DD format
  */
-export const getTodayInLocalTimezone = (): string => {
-  const now = new Date();
-  const year = now.getFullYear();
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  const day = String(now.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
-};
+export const getTodayInLocalTimezone = (): string => todayPacific();
 
 /**
  * Filter out events that are in the past (before today in user's timezone)
