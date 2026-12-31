@@ -9,6 +9,7 @@ import ClientNavigationBar from "@/app/artist/[id]/ClientNavigationBar";
 import { getCanonicalUrl } from "@/utils/canonicalUrl";
 import ArtistEventsList from "@/components/ArtistEventsList/ArtistEventsList";
 import { buildArtistEventRows } from "@/utils/artistEventRows";
+import { buildArtistStatsLine } from "@/utils/artistStats";
 import { BRAND_SHARE_IMAGE } from "@/utils/brandImages";
 
 export const revalidate = 86400;
@@ -86,6 +87,8 @@ export default async function Artist({ params }: ArtistPageProps) {
   try {
     const result = await getArtistEventsResult(artistData.id);
     const events = result.ok ? result.events : [];
+    const bio = result.ok ? result.bio : null;
+    const statsLine = buildArtistStatsLine(events);
     const { name, slug } = artistData;
     const canonicalUrl = getCanonicalUrl(`/artist/${slug}`);
 
@@ -101,14 +104,56 @@ export default async function Artist({ params }: ArtistPageProps) {
             <h1 className="mt-5 text-[25px] text-pink font-normal md:mt-5 md:block md:text-[37.5px] pb-2">
               {name}
             </h1>
+            {statsLine && (
+              <p className="mt-1 text-sm text-gray-600 dark:text-gray-300 max-w-2xl mx-auto px-4">
+                {statsLine}
+              </p>
+            )}
           </div>
-          {events?.length != 0 && (
+          {events.length > 0 && (
             <>
               <h2 className="font-normal mt-10 text-lg text-pink md:inline-block md:text-xl pb-3">
                 {name} Upcoming Events
               </h2>
               <ArtistEventsList rows={buildArtistEventRows(events, name)} />
             </>
+          )}
+          {bio && (
+            <section
+              aria-labelledby="artist-about-heading"
+              className="mt-10 max-w-2xl mx-auto px-4 text-left"
+            >
+              <h2
+                id="artist-about-heading"
+                className="font-normal text-lg text-pink md:text-xl pb-2 text-center"
+              >
+                About {name}
+              </h2>
+              <p className="text-sm leading-relaxed text-gray-700 dark:text-gray-300">
+                {bio.excerpt}
+              </p>
+              <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
+                Source:{" "}
+                <a
+                  href={bio.sourceUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline hover:text-gray-700 dark:hover:text-gray-200"
+                >
+                  Wikipedia
+                </a>{" "}
+                (
+                <a
+                  href="https://creativecommons.org/licenses/by-sa/4.0/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline hover:text-gray-700 dark:hover:text-gray-200"
+                >
+                  CC BY-SA 4.0
+                </a>
+                )
+              </p>
+            </section>
           )}
         </div>
       </Layout>

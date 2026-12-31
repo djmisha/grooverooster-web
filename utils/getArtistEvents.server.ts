@@ -21,22 +21,59 @@ import {
  * events-api returns canonical rows (same dedupe + city-list reconciliation the
  * city pages use), so this module does not fan out to per-city event lists.
  */
-const loadArtistEvents = cache(
+export interface ArtistBio {
+  excerpt: string;
+  title: string;
+  sourceUrl: string;
+  license: string;
+}
+
+interface CachedArtistPayload {
+  events: Event[];
+  bio: ArtistBio | null;
+}
+
+function parseArtistBio(raw: unknown): ArtistBio | null {
+  if (!raw || typeof raw !== "object") return null;
+  const b = raw as Record<string, unknown>;
+  if (
+    typeof b.excerpt !== "string" ||
+    !b.excerpt.trim() ||
+    typeof b.sourceUrl !== "string" ||
+    !b.sourceUrl.startsWith("https://")
+  ) {
+    return null;
+  }
+  return {
+    excerpt: b.excerpt.trim(),
+    title: typeof b.title === "string" && b.title.trim() ? b.title.trim() : "",
+    sourceUrl: b.sourceUrl,
+    license:
+      typeof b.license === "string" && b.license.trim()
+        ? b.license.trim()
+        : "CC BY-SA 4.0",
+  };
+}
+
+const loadArtistPayload = cache(
   unstable_cache(
-    async (id: string | number): Promise<Event[]> => {
+    async (id: string | number): Promise<CachedArtistPayload> => {
       const res = await fetch(`${process.env.API_URL_SDHM}/artist/${id}`, {
         headers: { "x-api-key": process.env.API_KEY_SDHM ?? "" },
         cache: "force-cache",
       });
       if (!res.ok) throw new Error(`events-api artist ${id}: ${res.status}`);
-      const json: { data?: Event[] } = await res.json();
+      const json: { data?: Event[]; bio?: unknown } = await res.json();
       if (!Array.isArray(json.data))
         throw new Error(`events-api artist ${id}: malformed data`);
       const events = parseData(json.data);
       rememberAffiliateTargets(events);
-      return events;
+      return {
+        events,
+        bio: parseArtistBio(json.bio),
+      };
     },
-    ["artist-events"],
+    ["artist-events-v2"],
     { revalidate: 86400 }
   )
 );
@@ -61,16 +98,21 @@ export const dedupeArtistEvents = (events: Event[]): Event[] =>
     isSameVenue(a as Event, b as Event)
   );
 
-export type ArtistEventsResult = { ok: true; events: Event[] } | { ok: false };
+export type ArtistEventsResult =
+  | { ok: true; events: Event[]; bio: ArtistBio | null }
+  | { ok: false };
 
 export const getArtistEventsResult = cache(
   async (id: string | number): Promise<ArtistEventsResult> => {
     try {
-      const events = withBookSeatsFestivalIds(
-        toPublicEvents(await loadArtistEvents(id))
-      );
+      const payload = await loadArtistPayload(id);
+      const events = withBookSeatsFestivalIds(toPublicEvents(payload.events));
       // Filter after the 24 h data cache, with the same cutoff as city pages.
-      return { ok: true, events: filterPastEventsClientSide(events) };
+      return {
+        ok: true,
+        events: filterPastEventsClientSide(events),
+        bio: payload.bio,
+      };
     } catch (error) {
       console.error("Error fetching artist events:", error);
       return { ok: false };

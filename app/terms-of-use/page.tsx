@@ -85,7 +85,7 @@ export default function Page() {
         </h2>
         <p>
           Event listings on the Site come from third-party sources, such as EDM
-          Train, Ticketmaster and Last.fm, and are provided &quot;as is&quot;
+          Train and Ticketmaster, and are provided &quot;as is&quot;
           and &quot;as available&quot;. Dates, times, lineups, artists, venues,
           age limits, prices and ticket availability can change or be wrong, and
           events can be postponed or cancelled.

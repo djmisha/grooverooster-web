@@ -64,4 +64,69 @@ describe("artist page metadata and placeholder", () => {
     );
     expect(html).not.toContain("No information is currently available");
   });
+
+  it("renders stats, upcoming events, and a plain-text About section when bio is present", async () => {
+    mockGetArtistEventsResult.mockResolvedValue({
+      ok: true,
+      events: [
+        {
+          id: 1,
+          name: "Show",
+          date: "2027-01-09",
+          venue: { name: "Belly Up", city: "San Diego" },
+        },
+      ],
+      bio: {
+        excerpt: "ILLENIUM is an American DJ. <script>alert(1)</script>",
+        title: "Illenium",
+        sourceUrl: "https://en.wikipedia.org/wiki/Illenium",
+        license: "CC BY-SA 4.0",
+      },
+    });
+
+    const html = renderToStaticMarkup(
+      await Artist({ params: Promise.resolve({ id: "illenium" }) })
+    );
+
+    expect(html).toContain(
+      "1 upcoming show in 1 city. Next: Jan 9 at Belly Up, San Diego"
+    );
+    expect(html).toContain("ILLENIUM Upcoming Events");
+    expect(html).toContain("About ILLENIUM");
+    expect(html).toContain(
+      "ILLENIUM is an American DJ. &lt;script&gt;alert(1)&lt;/script&gt;"
+    );
+    expect(html).not.toContain("<script>alert(1)</script>");
+    expect(html).toContain("Source:");
+    expect(html).toContain("https://en.wikipedia.org/wiki/Illenium");
+    expect(html).toContain(">Wikipedia</a>");
+    expect(html).toContain("https://creativecommons.org/licenses/by-sa/4.0/");
+    expect(html).toContain(">CC BY-SA 4.0</a>");
+  });
+
+  it("renders stats and upcoming events and omits About when bio is null", async () => {
+    mockGetArtistEventsResult.mockResolvedValue({
+      ok: true,
+      events: [
+        {
+          id: 1,
+          name: "Show",
+          date: "2027-01-09",
+          venue: { name: "Belly Up", city: "San Diego" },
+        },
+      ],
+      bio: null,
+    });
+
+    const html = renderToStaticMarkup(
+      await Artist({ params: Promise.resolve({ id: "illenium" }) })
+    );
+
+    expect(html).toContain(
+      "1 upcoming show in 1 city. Next: Jan 9 at Belly Up, San Diego"
+    );
+    expect(html).toContain("ILLENIUM Upcoming Events");
+    expect(html).not.toContain("About ILLENIUM");
+    expect(html).not.toContain("artist-about-heading");
+  });
 });
