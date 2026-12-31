@@ -98,11 +98,11 @@ const nextConfig = {
             key: "Content-Security-Policy",
             value: [
               "default-src 'self'",
-              "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://hcaptcha.com https://*.hcaptcha.com https://static.cloudflareinsights.com https://vercel.live https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.google.com https://*.googleadservices.com https://*.doubleclick.net https://*.googletagservices.com",
+              "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://hcaptcha.com https://*.hcaptcha.com https://static.cloudflareinsights.com https://vercel.live https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.google.com https://*.googleadservices.com https://*.doubleclick.net https://*.googletagservices.com https://*.adtrafficquality.google",
               "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://hcaptcha.com https://*.hcaptcha.com",
               "img-src 'self' https: data: blob:",
               "font-src 'self' https://fonts.gstatic.com data:",
-              "connect-src 'self' https://*.supabase.co https://*.google-analytics.com https://*.analytics.google.com https://hcaptcha.com https://*.hcaptcha.com https://*.ingest.sentry.io https://*.ingest.us.sentry.io https://cloudflareinsights.com https://vercel.live wss://ws-us3.pusher.com https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.google.com https://*.googleadservices.com https://*.doubleclick.net https://*.googletagservices.com",
+              "connect-src 'self' https://*.supabase.co https://*.google-analytics.com https://*.analytics.google.com https://hcaptcha.com https://*.hcaptcha.com https://*.ingest.sentry.io https://*.ingest.us.sentry.io https://cloudflareinsights.com https://vercel.live wss://ws-us3.pusher.com https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.google.com https://*.googleadservices.com https://*.doubleclick.net https://*.googletagservices.com https://*.adtrafficquality.google",
               "frame-src 'self' https://hcaptcha.com https://*.hcaptcha.com https://vercel.live https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com",
               "frame-ancestors 'self'",
               "base-uri 'self'",

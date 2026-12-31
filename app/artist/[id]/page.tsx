@@ -4,7 +4,7 @@ import Layout from "@/components/layout";
 import { getArtistData } from "@/utils/getArtists";
 import { getArtistEventsResult } from "@/utils/getArtistEvents.server";
 import ArtistImage from "@/components/Artists/ArtistImage";
-import GoogleAutoAds from "@/components/3rdParty/googleAds";
+import ArtistAd from "@/components/Ads/ArtistAd";
 import ClientNavigationBar from "@/app/artist/[id]/ClientNavigationBar";
 import { getCanonicalUrl } from "@/utils/canonicalUrl";
 import ArtistEventsList from "@/components/ArtistEventsList/ArtistEventsList";
@@ -94,7 +94,6 @@ export default async function Artist({ params }: ArtistPageProps) {
 
     return (
       <Layout home={false} canonicalUrl={canonicalUrl}>
-        <GoogleAutoAds />
         <ClientNavigationBar />
         <div className="text-center [&_h1]:border-none [&_h1]:text-center pt-10">
           <div className="artist-header mt-2">
@@ -154,6 +153,9 @@ export default async function Artist({ params }: ArtistPageProps) {
                 )
               </p>
             </section>
+          )}
+          {events.length > 0 && (
+            <ArtistAd key={artistData.id} artistId={artistData.id} />
           )}
         </div>
       </Layout>
