@@ -24,7 +24,8 @@ describe("buildArtistStatsLine", () => {
     const events = Array.from({ length: 12 }, (_, i) =>
       makeEvent({
         id: i + 1,
-        date: i === 0 ? "2027-01-09" : `2027-01-${String(10 + i).padStart(2, "0")}`,
+        date:
+          i === 0 ? "2027-01-09" : `2027-01-${String(10 + i).padStart(2, "0")}`,
         venue: {
           name: i === 0 ? "Belly Up" : `Venue ${i + 1}`,
           city: cities[i % cities.length],
