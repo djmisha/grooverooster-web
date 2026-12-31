@@ -69,7 +69,33 @@ export default function ArtistAd({ artistId }: { artistId: string | number }) {
     const box = boxRef.current;
     if (!box || typeof IntersectionObserver === "undefined") return;
     let observer: IntersectionObserver | undefined;
+    let styleObserver: MutationObserver | undefined;
+    const lockHeight = () => {
+      try {
+        const desktop = window.matchMedia(DESKTOP_QUERY).matches;
+        const height = desktop ? "90px" : "250px";
+        if (
+          box.style.getPropertyValue("height") === height &&
+          box.style.getPropertyPriority("height") === "important" &&
+          box.style.getPropertyValue("min-height") === height &&
+          box.style.getPropertyValue("max-height") === height
+        ) {
+          return;
+        }
+        box.style.setProperty("height", height, "important");
+        box.style.setProperty("min-height", height, "important");
+        box.style.setProperty("max-height", height, "important");
+      } catch {
+        // Silent.
+      }
+    };
     try {
+      lockHeight();
+      styleObserver = new MutationObserver(lockHeight);
+      styleObserver.observe(box, {
+        attributes: true,
+        attributeFilter: ["style"],
+      });
       observer = new IntersectionObserver(
         (entries) => {
           if (!entries.some((entry) => entry.isIntersecting)) return;
@@ -86,7 +112,10 @@ export default function ArtistAd({ artistId }: { artistId: string | number }) {
     } catch {
       // Silent.
     }
-    return () => observer?.disconnect();
+    return () => {
+      observer?.disconnect();
+      styleObserver?.disconnect();
+    };
   }, [artistId]);
 
   if (!DESKTOP_SLOT || !MOBILE_SLOT) return null;
