@@ -76,6 +76,7 @@ describe("getArtistEventsResult", () => {
     await expect(getArtistEventsResult(5)).resolves.toEqual({
       ok: true,
       events: [],
+      bio: null,
     });
   });
 
@@ -90,6 +91,93 @@ describe("getArtistEventsResult", () => {
     if (result.ok) {
       expect(result.events).toHaveLength(1);
       expect(result.events[0].id).toBe(sampleEvent.id);
+    }
+  });
+
+  it("returns a valid bio object from events-api", async () => {
+    const bio = {
+      excerpt: "ILLENIUM is an American DJ and producer.",
+      title: "Illenium",
+      sourceUrl: "https://en.wikipedia.org/wiki/Illenium",
+      license: "CC BY-SA 4.0",
+    };
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ data: [sampleEvent], bio }),
+    }) as unknown as typeof fetch;
+
+    const result = await getArtistEventsResult(7);
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.bio).toEqual(bio);
+    }
+  });
+
+  it("normalizes a missing bio to null", async () => {
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ data: [sampleEvent] }),
+    }) as unknown as typeof fetch;
+
+    const result = await getArtistEventsResult(8);
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.bio).toBeNull();
+    }
+  });
+
+  it("normalizes a null bio to null", async () => {
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ data: [sampleEvent], bio: null }),
+    }) as unknown as typeof fetch;
+
+    const result = await getArtistEventsResult(9);
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.bio).toBeNull();
+    }
+  });
+
+  it("normalizes a javascript: bio URL to null", async () => {
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        data: [sampleEvent],
+        bio: {
+          excerpt: "ILLENIUM is an American DJ and producer.",
+          title: "Illenium",
+          sourceUrl: "javascript:alert(1)",
+          license: "CC BY-SA 4.0",
+        },
+      }),
+    }) as unknown as typeof fetch;
+
+    const result = await getArtistEventsResult(10);
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.bio).toBeNull();
+    }
+  });
+
+  it("normalizes an empty bio excerpt to null", async () => {
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        data: [sampleEvent],
+        bio: {
+          excerpt: "   ",
+          title: "Illenium",
+          sourceUrl: "https://en.wikipedia.org/wiki/Illenium",
+          license: "CC BY-SA 4.0",
+        },
+      }),
+    }) as unknown as typeof fetch;
+
+    const result = await getArtistEventsResult(11);
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.bio).toBeNull();
     }
   });
 });

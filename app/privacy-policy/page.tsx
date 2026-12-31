@@ -591,8 +591,8 @@ export default function Page() {
         <p>
           Event listings on the Website, such as dates, venues, lineups and
           artist information, come from third-party event data sources,
-          including EDM Train, Ticketmaster and Last.fm. These listings are
-          about events and artists, not about You.
+          including EDM Train and Ticketmaster. These listings are about events
+          and artists, not about You.
         </p>
         <h2 className="font-normal mt-10 text-lg text-blue md:inline-block md:text-xl">
           Links to Other Websites

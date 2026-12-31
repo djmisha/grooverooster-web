@@ -32,7 +32,7 @@ Comprehensive guidance for AI coding agents (GitHub Copilot, Codex, Claude, etc.
 
 ## 1. Project Overview
 
-GrooveRooster is a **Next.js 15** web application for discovering electronic music events. It aggregates events from multiple external APIs (EDMTrain, SDHM, LastFM, Ticketmaster), applies location-based filtering, and provides user authentication via Supabase.
+GrooveRooster is a **Next.js 15** web application for discovering electronic music events. It aggregates events from multiple external APIs (EDMTrain, SDHM, Ticketmaster), applies location-based filtering, and provides user authentication via Supabase.
 
 ### Technology Stack
 
@@ -566,7 +566,6 @@ All secrets live in `.env.local` (not committed). Copy `.env.example` to get sta
 | `NEXT_PUBLIC_API_KEY_EDMTRAIN`        | Client                   | EDMTrain event data API key                               |
 | `NEXT_PUBLIC_API_URL_EDMTRAIN`        | Client                   | EDMTrain events endpoint URL                              |
 | `NEXT_PUBLIC_API_URL_EDMTRAIN_ARTIST` | Client                   | EDMTrain artists endpoint URL                             |
-| `NEXT_PUBLIC_API_KEY_LASTFM`          | Client                   | LastFM artist metadata API key                            |
 | `API_KEY_TICKETMASTER`                | Server                   | Ticketmaster event discovery API key                      |
 | `API_KEY_SDHM`                        | Server                   | SDHM event data API key                                   |
 | `API_URL_SDHM`                        | Server                   | SDHM API endpoint URL                                     |

@@ -52,17 +52,6 @@ export const eventsIdParamsSchema = z.object({
 });
 
 // ============================================================================
-// Last.fm API Endpoint Schemas
-// ============================================================================
-
-/**
- * Schema for Last.fm artist route parameters: /api/lastfm/artistgetinfo/[artist]
- */
-export const lastfmArtistParamsSchema = z.object({
-  artist: artistNameSchema,
-});
-
-// ============================================================================
 // Ticketmaster API Endpoint Schemas
 // ============================================================================
 

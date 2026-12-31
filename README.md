@@ -28,7 +28,6 @@ cp .env.example .env.local
 
 - **API Keys:**
   - `NEXT_PUBLIC_API_KEY_EDMTRAIN` - EDM Train API key for music events
-  - `NEXT_PUBLIC_API_KEY_LASTFM` - Last.fm API key for artist information
   - `API_KEY_TICKETMASTER` - Ticketmaster API key for event discovery
   - `API_KEY_SDHM` - SDHM API key
   - `API_URL_SDHM` - SDHM API URL
