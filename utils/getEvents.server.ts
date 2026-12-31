@@ -1,10 +1,18 @@
 import { cache } from "react";
 import { unstable_cache } from "next/cache";
-import { fetchCityEvents } from "./sdhmEvents.server";
+import {
+  fetchCityEventsPayload,
+  type DroppedEventIds,
+} from "./sdhmEvents.server";
 import { toPublicEvents } from "./affiliateGo";
 import { rememberAffiliateTargets } from "./affiliateLookup.server";
 import { withBookSeatsFestivalIds } from "./bookseatsFestivals.server";
 import type { Event } from "@/types";
+
+export interface CityEventsPayload {
+  events: Event[];
+  droppedIds: DroppedEventIds;
+}
 
 /**
  * Cross-request cached SDHM events fetcher.
@@ -23,19 +31,29 @@ import type { Event } from "@/types";
 const getSDHMEventsRawCached = cache(
   unstable_cache(
     async (locationId: number, city: string) => {
-      const events = await fetchCityEvents(locationId, city);
-      rememberAffiliateTargets(events);
-      return events;
+      const payload = await fetchCityEventsPayload(locationId, city);
+      rememberAffiliateTargets(payload.events);
+      return payload;
     },
-    ["sdhm-events"],
+    // Payload is now { events, droppedIds }. Bump so old Event[] entries are ignored.
+    ["sdhm-events-v2"],
     { revalidate: 86400 }
   )
+);
+
+/** Cached city events plus the dropped-id map built while that list was deduped. */
+export const getSDHMCityPayloadCached = cache(
+  async (locationId: number, city: string): Promise<CityEventsPayload> => {
+    const payload = await getSDHMEventsRawCached(locationId, city);
+    return {
+      events: withBookSeatsFestivalIds(toPublicEvents(payload.events)),
+      droppedIds: payload.droppedIds ?? {},
+    };
+  }
 );
 
 /** City events with impact tracking URLs replaced by first-party /go paths. */
 export const getSDHMEventsCached = cache(
   async (locationId: number, city: string): Promise<Event[]> =>
-    withBookSeatsFestivalIds(
-      toPublicEvents(await getSDHMEventsRawCached(locationId, city))
-    )
+    (await getSDHMCityPayloadCached(locationId, city)).events
 );

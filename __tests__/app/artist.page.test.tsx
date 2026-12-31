@@ -15,7 +15,7 @@ jest.mock("@/components/layout", () => ({
 jest.mock("@/components/3rdParty/googleAds", () => () => null);
 jest.mock("@/app/artist/[id]/ClientNavigationBar", () => () => null);
 jest.mock("@/components/Artists/ArtistImage", () => () => null);
-jest.mock("@/app/artist/[id]/ArtistEventsClient", () => () => null);
+jest.mock("@/components/ArtistEventsList/ArtistEventsList", () => () => null);
 
 import Artist, { generateMetadata } from "@/app/artist/[id]/page";
 

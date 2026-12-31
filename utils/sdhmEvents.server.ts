@@ -4,6 +4,9 @@ import {
   calculateVenueSimilarity,
   cityWordsOf,
   dropEdmTrainDuplicatesOfTicketmaster,
+  hasShowSignal,
+  hasVenueSignal,
+  isTicketmaster,
   normalizeVenue,
 } from "@/utils/crossSourceDedupe";
 
@@ -18,6 +21,17 @@ interface SDHMEvent {
   formattedDate?: string | null;
   isVisible?: boolean;
 }
+
+/** Dropped event id → id of the row the city list kept for that show. */
+export type DroppedEventIds = Record<string, string>;
+
+export interface ProcessedCityEvents {
+  events: SDHMEvent[];
+  droppedIds: DroppedEventIds;
+}
+
+const idOf = (event: SDHMEvent): string | null =>
+  event.id == null || event.id === "" ? null : String(event.id);
 
 // Existing venue test, plus the empty-cleaned-name guard:
 // if either cleaned venue name is empty, only an exact name match counts.
@@ -41,7 +55,21 @@ const isSameVenue = (e: SDHMEvent, event: SDHMEvent, city: string): boolean => {
  * @param {string} city - City name for venue normalization
  * @returns {Array} - Array with duplicates removed
  */
-const removeDuplicateEvents = (events: SDHMEvent[], city = ""): SDHMEvent[] => {
+const recordDrop = (
+  droppedIds: DroppedEventIds,
+  dropped: SDHMEvent,
+  survivor: SDHMEvent
+) => {
+  const from = idOf(dropped);
+  const to = idOf(survivor);
+  if (from && to && from !== to) droppedIds[from] = to;
+};
+
+const removeDuplicateEvents = (
+  events: SDHMEvent[],
+  city = "",
+  droppedIds: DroppedEventIds = {}
+): SDHMEvent[] => {
   // Pass 1: unchanged logic (same-source dedupe and first-match Ticketmaster replacement),
   // except for the empty-venue guard inside isSameVenue.
   const acc = events.reduce((accepted: SDHMEvent[], event: SDHMEvent) => {
@@ -51,7 +79,10 @@ const removeDuplicateEvents = (events: SDHMEvent[], city = ""): SDHMEvent[] => {
     if (duplicateIndex !== -1) {
       const eventSource = event.source || event.eventSource;
       if (eventSource === "ticketmaster") {
+        recordDrop(droppedIds, accepted[duplicateIndex], event);
         accepted[duplicateIndex] = event;
+      } else {
+        recordDrop(droppedIds, event, accepted[duplicateIndex]);
       }
     } else {
       accepted.push(event);
@@ -61,9 +92,52 @@ const removeDuplicateEvents = (events: SDHMEvent[], city = ""): SDHMEvent[] => {
 
   // Pass 2: cross-source only. Remove EDM Train rows that duplicate any Ticketmaster row.
   const cityWords = cityWordsOf(city);
-  return dropEdmTrainDuplicatesOfTicketmaster(acc, events, cityWords, (a, b) =>
-    isSameVenue(a as SDHMEvent, b as SDHMEvent, city)
+  const venueMatch = (a: SDHMEvent, b: SDHMEvent) => isSameVenue(a, b, city);
+  const kept = dropEdmTrainDuplicatesOfTicketmaster(
+    acc,
+    events,
+    cityWords,
+    (a, b) => venueMatch(a as SDHMEvent, b as SDHMEvent)
   );
+  const keptIds = new Set(
+    kept.map(idOf).filter((id): id is string => Boolean(id))
+  );
+  const tmRows = events.filter(isTicketmaster);
+  acc.forEach((event) => {
+    const from = idOf(event);
+    if (!from || keptIds.has(from)) return;
+    const survivor = tmRows.find(
+      (tm) =>
+        tm.date === event.date &&
+        hasShowSignal(event, tm) &&
+        hasVenueSignal(event, tm, cityWords, (left, right) =>
+          venueMatch(left as SDHMEvent, right as SDHMEvent)
+        )
+    );
+    if (survivor) recordDrop(droppedIds, event, survivor);
+  });
+  return kept;
+};
+
+/** Follow replacement chains and keep only survivors still in the city list. */
+const resolveDroppedIds = (
+  droppedIds: DroppedEventIds,
+  events: SDHMEvent[]
+): DroppedEventIds => {
+  const kept = new Set(
+    events.map(idOf).filter((id): id is string => Boolean(id))
+  );
+  const resolved: DroppedEventIds = {};
+  Object.keys(droppedIds).forEach((start) => {
+    const seen = new Set<string>();
+    let current = start;
+    while (droppedIds[current] && !seen.has(current)) {
+      seen.add(current);
+      current = droppedIds[current];
+    }
+    if (current !== start && kept.has(current)) resolved[start] = current;
+  });
+  return resolved;
 };
 
 /**
@@ -191,20 +265,21 @@ const addFormattedFields = (events: SDHMEvent[]): SDHMEvent[] => {
  * @param {string} city - City name for venue normalization
  * @returns {Array} - Processed and filtered events array
  */
-export const processSDHMEvents = (
+export const processSDHMCityEvents = (
   rawEvents: SDHMEvent[],
   city = ""
-): SDHMEvent[] => {
+): ProcessedCityEvents => {
   if (!Array.isArray(rawEvents) || rawEvents.length === 0) {
-    return [];
+    return { events: [], droppedIds: {} };
   }
 
   try {
+    const droppedIds: DroppedEventIds = {};
     // Step 1: Sort events by date
     const sorted = sortEventsByDate(rawEvents);
 
-    // Step 2: Remove duplicate events
-    const deduped = removeDuplicateEvents(sorted, city);
+    // Step 2: Remove duplicate events and record each dropped id
+    const deduped = removeDuplicateEvents(sorted, city, droppedIds);
 
     // Step 3: Format with local artists data and add IDs
     const withArtistsEvents = formatTicketMasterEventName(deduped);
@@ -218,18 +293,26 @@ export const processSDHMEvents = (
     // Step 6: Add formatted date and visibility flag
     const finalEvents = addFormattedFields(filteredEvents);
 
-    return finalEvents;
+    return {
+      events: finalEvents,
+      droppedIds: resolveDroppedIds(droppedIds, finalEvents),
+    };
   } catch (error) {
     console.error("Error processing SDHM events:", error);
     throw error;
   }
 };
 
+export const processSDHMEvents = (
+  rawEvents: SDHMEvent[],
+  city = ""
+): SDHMEvent[] => processSDHMCityEvents(rawEvents, city).events;
+
 /**
- * Fetch and process city events directly from events-api.
+ * Fetch city events directly from events-api.
  * Throws on failure so callers (and the Next data cache) never cache errors.
  */
-export async function fetchCityEvents(
+async function loadCityEventRows(
   locationId: number,
   city: string
 ): Promise<Event[]> {
@@ -246,5 +329,30 @@ export async function fetchCityEvents(
     throw new Error(`events-api ${locationId}/${city}: ${res.status}`);
   const json = await res.json();
   if (!Array.isArray(json.data)) throw new Error("events-api: malformed data");
-  return processSDHMEvents(json.data, city) as Event[];
+  return json.data as Event[];
+}
+
+export async function fetchCityEvents(
+  locationId: number,
+  city: string
+): Promise<Event[]> {
+  return processSDHMEvents(
+    await loadCityEventRows(locationId, city),
+    city
+  ) as Event[];
+}
+
+/** Same city fetch as fetchCityEvents, plus the dropped-id map for the data cache. */
+export async function fetchCityEventsPayload(
+  locationId: number,
+  city: string
+): Promise<{ events: Event[]; droppedIds: DroppedEventIds }> {
+  const processed = processSDHMCityEvents(
+    await loadCityEventRows(locationId, city),
+    city
+  );
+  return {
+    events: processed.events as Event[],
+    droppedIds: processed.droppedIds,
+  };
 }

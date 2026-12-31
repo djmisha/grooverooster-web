@@ -2,6 +2,7 @@ import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import { parseData } from "./getEvents";
 import { Event } from "@/types";
+import { filterPastEventsClientSide } from "@/utils/dateFilterHelpers";
 import { toPublicEvents } from "./affiliateGo";
 import { rememberAffiliateTargets } from "./affiliateLookup.server";
 import { withBookSeatsFestivalIds } from "./bookseatsFestivals.server";
@@ -65,12 +66,11 @@ export type ArtistEventsResult = { ok: true; events: Event[] } | { ok: false };
 export const getArtistEventsResult = cache(
   async (id: string | number): Promise<ArtistEventsResult> => {
     try {
-      return {
-        ok: true,
-        events: withBookSeatsFestivalIds(
-          toPublicEvents(await loadArtistEvents(id))
-        ),
-      };
+      const events = withBookSeatsFestivalIds(
+        toPublicEvents(await loadArtistEvents(id))
+      );
+      // Filter after the 24 h data cache, with the same cutoff as city pages.
+      return { ok: true, events: filterPastEventsClientSide(events) };
     } catch (error) {
       console.error("Error fetching artist events:", error);
       return { ok: false };

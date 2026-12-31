@@ -7,7 +7,8 @@ import ArtistImage from "@/components/Artists/ArtistImage";
 import GoogleAutoAds from "@/components/3rdParty/googleAds";
 import ClientNavigationBar from "@/app/artist/[id]/ClientNavigationBar";
 import { getCanonicalUrl } from "@/utils/canonicalUrl";
-import ArtistEventsClient from "@/app/artist/[id]/ArtistEventsClient";
+import ArtistEventsList from "@/components/ArtistEventsList/ArtistEventsList";
+import { buildArtistEventRows } from "@/utils/artistEventRows";
 import { BRAND_SHARE_IMAGE } from "@/utils/brandImages";
 
 export const revalidate = 86400;
@@ -106,7 +107,7 @@ export default async function Artist({ params }: ArtistPageProps) {
               <h2 className="font-normal mt-10 text-lg text-pink md:inline-block md:text-xl pb-3">
                 {name} Upcoming Events
               </h2>
-              <ArtistEventsClient events={events} />
+              <ArtistEventsList rows={buildArtistEventRows(events, name)} />
             </>
           )}
         </div>
