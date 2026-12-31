@@ -174,6 +174,7 @@ export default async function EventPage({
   // Send that URL to the surviving event page when one exists.
   if (!event) {
     const locationId = Number(location.id);
+    let survivorPath: string | null = null;
     try {
       const rawEvents = await fetchCityEventsRaw(
         locationId,
@@ -185,11 +186,12 @@ export default async function EventPage({
         eventId,
         location.city || ""
       );
-      const survivorPath = survivor ? getEventPath(survivor, citySlug) : null;
-      if (survivorPath) permanentRedirect(survivorPath);
+      survivorPath = survivor ? getEventPath(survivor, citySlug) : null;
     } catch (error) {
       console.error("Error resolving surviving city event:", error);
     }
+    // permanentRedirect throws NEXT_REDIRECT, so it must run outside the catch.
+    if (survivorPath) permanentRedirect(survivorPath);
     // Not in the city list any more (past the API date window, deduped with no
     // surviving show, or cancelled).
     permanentRedirect(`/events/${citySlug}`);

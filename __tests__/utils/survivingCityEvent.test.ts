@@ -34,7 +34,7 @@ describe("findSurvivingCityEvent", () => {
         date: "2027-01-01",
         source: "edmtrain",
         venue: { name: "NOS Events Center" },
-        artistlist: [{ name: "Alesso" }],
+        artistlist: [{ name: "Alesso" }, { name: "Gordo" }],
       }),
       event({
         id: 564952,
@@ -48,6 +48,28 @@ describe("findSurvivingCityEvent", () => {
     expect(
       findSurvivingCityEvent(raw, [raw[1]], "498687", "Los Angeles")
     ).toBeNull();
+  });
+
+  it("matches duplicate titles that differ only by a parenthetical", () => {
+    const raw = [
+      event({
+        id: 1614886734,
+        name: "Levity Presents Snow Day 3 Octobot",
+        date: "2027-01-30",
+        venue: { name: "Navy Pier" },
+        artistlist: [{ name: "Levity" }],
+      }),
+      event({
+        id: 1595872988,
+        name: "Levity Presents Snow Day 3 Octobot (18+ Event)",
+        date: "2027-01-30",
+        venue: { name: "Navy Pier" },
+        artistlist: [{ name: "Levity" }],
+      }),
+    ];
+    expect(
+      findSurvivingCityEvent(raw, [raw[1]], "1614886734", "Chicago")?.id
+    ).toBe(1595872988);
   });
 
   it("returns null when the id is not in the raw city list", () => {

@@ -10,15 +10,27 @@ const artistsOf = (event: Event): string[] =>
     .map((artist) => artist.name?.trim().toLowerCase())
     .filter((name): name is string => Boolean(name));
 
+/** Case, punctuation, and parenthetical notes such as "(18+ Event)". */
+const normalizeShowName = (value: string): string =>
+  value
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/\([^)]*\)/g, " ")
+    .replace(/[^a-z0-9]+/g, "");
+
 const sameShow = (a: Event, b: Event): boolean => {
+  const nameA = normalizeShowName(a.name ?? "");
+  const nameB = normalizeShowName(b.name ?? "");
+  // Festival lineups overlap. A shared artist is not the same show when both
+  // titles are present and differ, e.g. "Countdown" vs "Countdown Afterparty".
+  if (nameA && nameB) return nameA === nameB;
   const artistsA = artistsOf(a);
   const artistsB = artistsOf(b);
   if (artistsA.length > 0 && artistsB.length > 0) {
     return artistsA.some((name) => artistsB.includes(name));
   }
-  const nameA = (a.name ?? "").trim().toLowerCase();
-  const nameB = (b.name ?? "").trim().toLowerCase();
-  return Boolean(nameA) && nameA === nameB;
+  return false;
 };
 
 const venueMatches = (a: Event, b: Event, city: string): boolean => {
