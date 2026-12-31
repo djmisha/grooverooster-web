@@ -3,9 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import type { VenueUpcomingEvent } from "@/utils/venues";
-
-const INITIAL_EVENTS = 15;
-const DETAILS_EVENTS = 50;
+import { INITIAL_EVENTS, DETAILS_EVENTS } from "@/utils/eventListSplit";
 
 const formatRowDate = (iso: string): string =>
   new Date(`${iso.slice(0, 10)}T12:00:00Z`).toLocaleDateString("en-US", {

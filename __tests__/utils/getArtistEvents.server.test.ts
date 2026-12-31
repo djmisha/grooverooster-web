@@ -18,6 +18,8 @@ describe("getArtistEventsResult", () => {
   const originalFetch = global.fetch;
 
   beforeEach(() => {
+    jest.useFakeTimers();
+    jest.setSystemTime(new Date("2026-12-18T20:00:00Z"));
     process.env.API_URL_SDHM = "https://events-api.test";
     process.env.API_KEY_SDHM = "test-key";
     jest.spyOn(console, "error").mockImplementation(() => {});
@@ -25,6 +27,7 @@ describe("getArtistEventsResult", () => {
 
   afterEach(() => {
     global.fetch = originalFetch;
+    jest.useRealTimers();
     jest.restoreAllMocks();
   });
 
