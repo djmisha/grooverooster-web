@@ -15,21 +15,21 @@ const makeEvent = (overrides: Partial<Event> = {}): Event => ({
 });
 
 describe("buildArtistEventRows", () => {
-  it("uses event.name, then the first artist, then the page artist", () => {
+  it("leads with the venue and shows the event name only when it differs", () => {
     const named = buildArtistEventRows([makeEvent()], "Page Artist");
-    expect(named[0].title).toBe("Named Show");
+    expect(named[0].label).toBe("Named Show · Club · Austin, TX");
 
-    const fromArtist = buildArtistEventRows(
-      [makeEvent({ name: "  " })],
+    const sameName = buildArtistEventRows(
+      [makeEvent({ name: "Page Artist!" })],
       "Page Artist"
     );
-    expect(fromArtist[0].title).toBe("First Artist");
+    expect(sameName[0].label).toBe("Club · Austin, TX");
 
-    const fromPage = buildArtistEventRows(
-      [makeEvent({ name: "", artistlist: [] })],
-      "Page Artist"
+    const festival = buildArtistEventRows(
+      [makeEvent({ name: "Ultra Music Festival" })],
+      "Calvin Harris"
     );
-    expect(fromPage[0].title).toBe("Page Artist");
+    expect(festival[0].label).toBe("Ultra Music Festival · Club · Austin, TX");
   });
 
   it("sets href from getEventPath when a city slug exists", () => {
@@ -37,16 +37,21 @@ describe("buildArtistEventRows", () => {
     const [row] = buildArtistEventRows([event], "Page Artist");
     expect(row.href).toBe(getEventPath(event));
     expect(row.href).toMatch(/^\/events\/austin\//);
+    expect(row.rowAriaLabel).toBe(
+      "Sat, Mar 6, 2027 · Named Show · Club · Austin, TX"
+    );
   });
 
   it("sets href null for location_id 32 with venue city Gallatin Gateway", () => {
     const event = makeEvent({
       id: 550420,
       location_id: 32,
+      name: "Experts Only - Big Sky",
       venue: { name: "Big Sky Events Arena", city: "Gallatin Gateway" },
     });
     const [row] = buildArtistEventRows([event], "John Summit");
     expect(row.href).toBeNull();
+    expect(row.rowAriaLabel).toBeNull();
   });
 
   it("builds a /go ticketsHref for a Ticketmaster event with a link", () => {
@@ -54,6 +59,9 @@ describe("buildArtistEventRows", () => {
     const slug = getEventCitySlug(event);
     const [row] = buildArtistEventRows([event], "Page Artist");
     expect(row.ticketsHref).toBe(`/go/123?p=artist_page&c=${slug}`);
+    expect(row.ticketsAriaLabel).toBe(
+      "Tickets for Named Show · Club · Austin, TX on Sat, Mar 6, 2027 (opens in new tab)"
+    );
   });
 
   it("sets ticketsHref null for EDM Train and for Ticketmaster with no link", () => {
@@ -70,7 +78,7 @@ describe("buildArtistEventRows", () => {
     expect(noLink[0].ticketsHref).toBeNull();
   });
 
-  it("prefers venue.city for place text and falls back to the metro city", () => {
+  it("prefers venue.city for the city text and falls back to the metro city", () => {
     const withVenueCity = buildArtistEventRows(
       [
         makeEvent({
@@ -80,7 +88,7 @@ describe("buildArtistEventRows", () => {
       ],
       "Page Artist"
     );
-    expect(withVenueCity[0].place).toBe("Round Rock, TX · Club");
+    expect(withVenueCity[0].label).toBe("Named Show · Club · Round Rock, TX");
 
     const metroFallback = buildArtistEventRows(
       [
@@ -91,7 +99,7 @@ describe("buildArtistEventRows", () => {
       ],
       "Page Artist"
     );
-    expect(metroFallback[0].place).toBe("Austin, TX · Club");
+    expect(metroFallback[0].label).toBe("Named Show · Club · Austin, TX");
   });
 
   it("sorts by date ascending and sets list_position from 1", () => {

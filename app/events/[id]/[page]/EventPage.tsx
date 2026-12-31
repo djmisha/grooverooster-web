@@ -7,6 +7,8 @@ import EventStructuredData from "@/components/SEO/EventStructuredData";
 import BreadcrumbStructuredData from "@/components/SEO/BreadcrumbStructuredData";
 import { getLocationData } from "@/utils/getLocations";
 import { getSDHMEventsCached } from "@/utils/getEvents.server";
+import { fetchCityEventsRaw } from "@/utils/sdhmEvents.server";
+import { findSurvivingCityEvent } from "@/utils/survivingCityEvent";
 import { getCanonicalUrl } from "@/utils/canonicalUrl";
 import { Event } from "@/types";
 import {
@@ -168,8 +170,30 @@ export default async function EventPage({
   if (!found) notFound();
   const { location, events, event } = found;
 
-  // Not in the city list any more (past the API date window, deduped or cancelled).
-  if (!event) permanentRedirect(`/events/${citySlug}`);
+  // City processing can drop a duplicate id while keeping the same show.
+  // Send that URL to the surviving event page when one exists.
+  if (!event) {
+    const locationId = Number(location.id);
+    try {
+      const rawEvents = await fetchCityEventsRaw(
+        locationId,
+        location.city || ""
+      );
+      const survivor = findSurvivingCityEvent(
+        rawEvents,
+        events,
+        eventId,
+        location.city || ""
+      );
+      const survivorPath = survivor ? getEventPath(survivor, citySlug) : null;
+      if (survivorPath) permanentRedirect(survivorPath);
+    } catch (error) {
+      console.error("Error resolving surviving city event:", error);
+    }
+    // Not in the city list any more (past the API date window, deduped with no
+    // surviving show, or cancelled).
+    permanentRedirect(`/events/${citySlug}`);
+  }
 
   const path = getEventPath(event, citySlug) as string;
   if (segment !== path.split("/").pop()) permanentRedirect(path);

@@ -229,7 +229,7 @@ export const processSDHMEvents = (
  * Fetch and process city events directly from events-api.
  * Throws on failure so callers (and the Next data cache) never cache errors.
  */
-export async function fetchCityEvents(
+export async function fetchCityEventsRaw(
   locationId: number,
   city: string
 ): Promise<Event[]> {
@@ -246,5 +246,15 @@ export async function fetchCityEvents(
     throw new Error(`events-api ${locationId}/${city}: ${res.status}`);
   const json = await res.json();
   if (!Array.isArray(json.data)) throw new Error("events-api: malformed data");
-  return processSDHMEvents(json.data, city) as Event[];
+  return json.data as Event[];
+}
+
+export async function fetchCityEvents(
+  locationId: number,
+  city: string
+): Promise<Event[]> {
+  return processSDHMEvents(
+    await fetchCityEventsRaw(locationId, city),
+    city
+  ) as Event[];
 }

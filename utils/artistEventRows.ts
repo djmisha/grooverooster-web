@@ -8,11 +8,11 @@ export interface ArtistEventRow {
   id: string;
   date: string; // YYYY-MM-DD
   dateLabel: string; // "Sat, Mar 6, 2027"
-  title: string;
+  label: string; // "Venue · City, ST" or "Event name · Venue · City, ST"
   href: string | null; // event page, null when no city slug
-  place: string; // "City, ST · Venue"
   ticketsHref: string | null; // /go/{id}?p=artist_page&c={city}
   ticketsAriaLabel: string | null;
+  rowAriaLabel: string | null;
   tracking: string | null; // JSON TicketTracking for the click delegate
 }
 
@@ -34,6 +34,23 @@ const formatRowDate = (iso: string): string =>
     timeZone: "UTC",
   });
 
+/** Trim, ignore case and punctuation, so "Levity!" matches "Levity". */
+export const normalizeArtistLabel = (value: string): string =>
+  value
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "");
+
+export const eventNameDiffersFromArtist = (
+  eventName: string | undefined,
+  artistName: string
+): boolean => {
+  const eventNorm = normalizeArtistLabel(eventName ?? "");
+  if (!eventNorm) return false;
+  return eventNorm !== normalizeArtistLabel(artistName);
+};
+
 export const buildArtistEventRows = (
   events: Event[],
   artistName: string
@@ -41,11 +58,6 @@ export const buildArtistEventRows = (
   [...events]
     .sort((a, b) => a.date.slice(0, 10).localeCompare(b.date.slice(0, 10)))
     .map((event, index) => {
-      const artists = event.artistlist ?? event.artistList ?? [];
-      const title =
-        event.name?.trim() ||
-        artists.find((artist) => artist.name?.trim())?.name?.trim() ||
-        artistName;
       const metro =
         event.location_id != null
           ? cityById.get(String(event.location_id))
@@ -53,10 +65,15 @@ export const buildArtistEventRows = (
       const city = event.venue?.city?.trim() || metro?.city || "";
       const state = event.venue?.state?.trim() || metro?.stateCode || "";
       const cityText = [city, state].filter(Boolean).join(", ");
-      const place = [cityText, event.venue?.name?.trim()]
+      const venue = event.venue?.name?.trim() || "";
+      const eventName = event.name?.trim() || "";
+      const showEventName = eventNameDiffersFromArtist(eventName, artistName);
+      const label = [showEventName ? eventName : "", venue, cityText]
         .filter(Boolean)
         .join(" · ");
       const dateLabel = formatRowDate(event.date);
+      const href = getEventPath(event);
+      const rowText = [dateLabel, label].filter(Boolean).join(" · ");
 
       // Same rule as EventCard: only Ticketmaster events with a ticket link.
       const source = event.source || event.eventSource;
@@ -70,13 +87,13 @@ export const buildArtistEventRows = (
         id: String(event.id),
         date: event.date.slice(0, 10),
         dateLabel,
-        title,
-        href: getEventPath(event),
-        place,
+        label,
+        href,
         ticketsHref,
         ticketsAriaLabel: ticketsHref
-          ? `Tickets for ${title} on ${dateLabel} (opens in new tab)`
+          ? `Tickets for ${label || artistName} on ${dateLabel} (opens in new tab)`
           : null,
+        rowAriaLabel: href ? rowText : null,
         tracking: ticketsHref
           ? JSON.stringify(buildTicketTracking(event, "artist_page", index + 1))
           : null,

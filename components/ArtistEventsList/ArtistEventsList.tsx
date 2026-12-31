@@ -7,21 +7,29 @@ const ROW = "text-sm text-gray-700 dark:text-gray-300";
 const LINK =
   "hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink";
 
+const rowText = (row: ArtistEventRow) => (
+  <>
+    <span>{row.dateLabel}</span>
+    {row.label ? (
+      <span className="text-gray-500 dark:text-gray-400"> · {row.label}</span>
+    ) : null}
+  </>
+);
+
 const EventRow = ({ row }: { row: ArtistEventRow }) => (
   <li className={ROW}>
-    <span>{row.dateLabel}</span>
-    {" · "}
     {row.href ? (
-      // Plain <a>, crawlable and identical inside and outside <details>.
-      <a href={row.href} className={LINK}>
-        {row.title}
+      // One link for the whole row. Tickets stays a sibling, never nested.
+      <a
+        href={row.href}
+        className={LINK}
+        aria-label={row.rowAriaLabel ?? undefined}
+      >
+        {rowText(row)}
       </a>
     ) : (
-      row.title
+      rowText(row)
     )}
-    {row.place ? (
-      <span className="text-gray-500 dark:text-gray-400"> · {row.place}</span>
-    ) : null}
     {row.ticketsHref ? (
       <>
         {" · "}

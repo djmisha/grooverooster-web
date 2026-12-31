@@ -15,9 +15,9 @@ const makeRow = (
   id: String(1000000 + index),
   date: "2027-03-06",
   dateLabel: "Sat, Mar 6, 2027",
-  title: `Show ${index + 1}`,
+  label: `Club · Austin, TX`,
   href: `/events/austin/show-${index + 1}-${1000000 + index}`,
-  place: "Austin, TX · Club",
+  rowAriaLabel: `Sat, Mar 6, 2027 · Club · Austin, TX`,
   ticketsHref: null,
   ticketsAriaLabel: null,
   tracking: null,
@@ -76,6 +76,9 @@ describe("ArtistEventsList", () => {
     detailLinks.forEach((link) => {
       expect(link.tagName).toBe("A");
       expect(link.getAttribute("href")).toMatch(/^\/events\//);
+      expect(link.textContent).toContain("Sat, Mar 6, 2027");
+      expect(link.textContent).toContain("Club · Austin, TX");
+      expect(link.querySelector("a")).toBeNull();
     });
     expect(container.querySelector("button")).toBeNull();
   });
@@ -99,13 +102,46 @@ describe("ArtistEventsList", () => {
     ).toBe(false);
   });
 
-  it("renders a row with href null without a title anchor", () => {
+  it("renders a row with href null as plain text", () => {
     renderList([
-      makeRow(0, { href: null, title: "Unlinked Show", ticketsHref: null }),
+      makeRow(0, {
+        href: null,
+        rowAriaLabel: null,
+        label: "Big Sky Events Arena · Gallatin Gateway",
+        ticketsHref: null,
+      }),
     ]);
     const item = container.querySelector("li");
-    expect(item?.textContent).toContain("Unlinked Show");
+    expect(item?.textContent).toContain("Big Sky Events Arena");
     expect(item?.querySelector("a")).toBeNull();
+  });
+
+  it("links the whole row and keeps Tickets as a sibling link", () => {
+    const ticketsHref = "/go/1000000?p=artist_page&c=austin";
+    renderList([
+      makeRow(0, {
+        ticketsHref,
+        ticketsAriaLabel:
+          "Tickets for Club · Austin, TX on Sat, Mar 6, 2027 (opens in new tab)",
+        tracking: JSON.stringify({
+          event_id: "1000000",
+          artist: "Show 1",
+          venue: "Club",
+          city: "austin",
+          genre: "",
+          data_source: "ticketmaster",
+          placement: "artist_page",
+          list_position: 1,
+        }),
+      }),
+    ]);
+    const item = container.querySelector("li");
+    const links = item?.querySelectorAll("a") ?? [];
+    expect(links).toHaveLength(2);
+    expect(links[0].getAttribute("href")).toMatch(/^\/events\//);
+    expect(links[0].textContent).toContain("Club · Austin, TX");
+    expect(links[0].querySelector("a")).toBeNull();
+    expect(links[1].getAttribute("href")).toBe(ticketsHref);
   });
 
   it("renders Tickets anchors with the required attributes and icon", () => {
@@ -114,7 +150,7 @@ describe("ArtistEventsList", () => {
       makeRow(0, {
         ticketsHref,
         ticketsAriaLabel:
-          "Tickets for Show 1 on Sat, Mar 6, 2027 (opens in new tab)",
+          "Tickets for Club · Austin, TX on Sat, Mar 6, 2027 (opens in new tab)",
         tracking: JSON.stringify({
           event_id: "1000000",
           artist: "Show 1",
@@ -132,7 +168,7 @@ describe("ArtistEventsList", () => {
     expect(tickets?.getAttribute("target")).toBe("_blank");
     expect(tickets?.getAttribute("rel")).toBe("nofollow sponsored noopener");
     expect(tickets?.getAttribute("aria-label")).toBe(
-      "Tickets for Show 1 on Sat, Mar 6, 2027 (opens in new tab)"
+      "Tickets for Club · Austin, TX on Sat, Mar 6, 2027 (opens in new tab)"
     );
     const icon = tickets?.querySelector("svg");
     expect(icon?.getAttribute("aria-hidden")).toBe("true");
@@ -146,7 +182,7 @@ describe("ArtistEventsList", () => {
       makeRow(0, {
         ticketsHref,
         ticketsAriaLabel:
-          "Tickets for Show 1 on Sat, Mar 6, 2027 (opens in new tab)",
+          "Tickets for Club · Austin, TX on Sat, Mar 6, 2027 (opens in new tab)",
         tracking: JSON.stringify({
           event_id: "1000000",
           artist: "Show 1",
