@@ -486,6 +486,19 @@ try {
 - Tree-shake unused imports — avoid `import * as X`.
 - Keep bundle size minimal — evaluate the cost of new dependencies before adding them.
 
+### Lean Data Calls
+
+Production runs on sdm.hdxen.com behind Cloudflare and uses Supabase Free.
+
+- **Cache every render-time read.** Do not make uncached API or database calls in page render paths (pages, layouts, `generateMetadata`, server components, and their helpers), including error, redirect, `notFound()`, and fallback branches. Call upstream directly only inside a persistent cache loader on a cache miss. Next.js 15 does not cache `fetch` by default, and React `cache()` only dedupes within one request.
+- **Reuse cached payloads.** Use [`getSDHMCityPayloadCached`](utils/getEvents.server.ts) or [`getSDHMEventsCached`](utils/getEvents.server.ts) for city and event data (`utils/getEvents.server.ts`), and [`getArtistEventsResult`](utils/getArtistEvents.server.ts) or [`getArtistEvents`](utils/getArtistEvents.server.ts) for artist events and bios (`utils/getArtistEvents.server.ts`). Pass the loaded data to child components instead of loading it again.
+- **No city fan-out.** Do not fetch multiple cities in a single page render, including inside loops or `Promise.all`.
+- **Keep cache entries small.** Keep each cached payload well under Next.js's 2 MB Data Cache item limit; larger items are not cached ([Next.js 15 source](https://github.com/vercel/next.js/blob/v15.5.9/packages/next/src/server/lib/incremental-cache/index.ts#L586-L604)). Cache only the fields the pages need, and measure the serialized size of the largest entries when changing a cached payload.
+- **Lazy-load new third-party scripts.** Do not add new third-party scripts at page load. Load them only when needed, such as near the viewport or after user interaction, as [`ArtistAd`](components/Ads/ArtistAd.tsx) does with `IntersectionObserver`.
+- **Report server load in every PR.** State any new server load and its rough cost (for example, calls per page view, cache TTL, and bandwidth), or write `Server load: none`.
+
+Example: In [PR #249](https://github.com/djmisha/grooverooster-web/pull/249), an earlier commit ([a9992e0](https://github.com/djmisha/grooverooster-web/commit/a9992e06573242b89a7450cdb986ddb02ab64e62)) made the event page call the uncached `fetchCityEventsRaw()` whenever the requested event id was missing from the cached city list, to find a surviving event to redirect to. [438e405](https://github.com/djmisha/grooverooster-web/commit/438e405bf10821759f1067e8930f01ddc40a7773) fixed this within the same PR before merge by storing a `droppedIds` map in the cached city payload and resolving the redirect from data the page had already loaded.
+
 ---
 
 ## 17. Testing & Debugging
