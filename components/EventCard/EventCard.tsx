@@ -160,6 +160,7 @@ export const EventCard = ({
         <EventStructuredData event={event} url={getCanonicalUrl(eventPath)} />
       )}
       <div
+        data-event-date={event.date?.slice(0, 10)}
         className={`relative transition-all duration-100 ease-out text-left mx-3 mb-6 md:m-0 bg-white dark:bg-gray-800 top-0 flex flex-col overflow-hidden border border-gray-200 dark:border-gray-700 cursor-pointer shadow-md dark:shadow-[0_4px_6px_-1px_rgba(0,0,0,0.3)] transform-none rounded-lg h-auto ${
           !isVisible ? "hidden" : ""
         } ${

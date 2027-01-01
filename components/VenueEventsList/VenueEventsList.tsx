@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import HidePastRows from "@/components/HidePastRows/HidePastRows";
 import type { VenueUpcomingEvent } from "@/utils/venues";
 import { INITIAL_EVENTS, DETAILS_EVENTS } from "@/utils/eventListSplit";
 
@@ -25,7 +26,10 @@ const EventRow = ({
   event: VenueUpcomingEvent;
   plain?: boolean;
 }) => (
-  <li className="text-sm text-gray-700 dark:text-gray-300">
+  <li
+    className="text-sm text-gray-700 dark:text-gray-300"
+    data-event-date={event.date?.slice(0, 10)}
+  >
     <span>{formatRowDate(event.date)}</span>
     {" · "}
     {event.href ? (
@@ -60,45 +64,51 @@ const VenueEventsList = ({ events }: VenueEventsListProps) => {
   const rest = showAll ? events.slice(DETAILS_EVENTS) : [];
 
   return (
-    <section
-      aria-label="Upcoming events"
-      className="border-t border-gray-200 dark:border-gray-700 px-4 py-6"
-    >
-      <h2 className="mb-3 text-lg font-normal text-pink">Upcoming events</h2>
-      <ul className="flex flex-col gap-2">
-        {first.map((event) => (
-          <EventRow key={event.id + "-" + event.date} event={event} />
-        ))}
-      </ul>
-      {middle.length > 0 ? (
-        <details className="mt-3">
-          <summary className="cursor-pointer text-sm text-pink hover:underline">
-            Show {middle.length} more upcoming events
-          </summary>
-          <ul className="mt-2 flex flex-col gap-2">
-            {middle.map((event) => (
-              <EventRow key={event.id + "-" + event.date} event={event} plain />
-            ))}
-          </ul>
-        </details>
-      ) : null}
-      {rest.length > 0 ? (
-        <ul className="mt-2 flex flex-col gap-2">
-          {rest.map((event) => (
+    <HidePastRows>
+      <section
+        aria-label="Upcoming events"
+        className="border-t border-gray-200 dark:border-gray-700 px-4 py-6"
+      >
+        <h2 className="mb-3 text-lg font-normal text-pink">Upcoming events</h2>
+        <ul className="flex flex-col gap-2">
+          {first.map((event) => (
             <EventRow key={event.id + "-" + event.date} event={event} />
           ))}
         </ul>
-      ) : null}
-      {!showAll && total > DETAILS_EVENTS ? (
-        <button
-          type="button"
-          onClick={() => setShowAll(true)}
-          className="mt-3 text-left text-sm text-pink hover:underline"
-        >
-          Show all {total} upcoming events
-        </button>
-      ) : null}
-    </section>
+        {middle.length > 0 ? (
+          <details className="mt-3">
+            <summary className="cursor-pointer text-sm text-pink hover:underline">
+              Show {middle.length} more upcoming events
+            </summary>
+            <ul className="mt-2 flex flex-col gap-2">
+              {middle.map((event) => (
+                <EventRow
+                  key={event.id + "-" + event.date}
+                  event={event}
+                  plain
+                />
+              ))}
+            </ul>
+          </details>
+        ) : null}
+        {rest.length > 0 ? (
+          <ul className="mt-2 flex flex-col gap-2">
+            {rest.map((event) => (
+              <EventRow key={event.id + "-" + event.date} event={event} />
+            ))}
+          </ul>
+        ) : null}
+        {!showAll && total > DETAILS_EVENTS ? (
+          <button
+            type="button"
+            onClick={() => setShowAll(true)}
+            className="mt-3 text-left text-sm text-pink hover:underline"
+          >
+            Show all {total} upcoming events
+          </button>
+        ) : null}
+      </section>
+    </HidePastRows>
   );
 };
 

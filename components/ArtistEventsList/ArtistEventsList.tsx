@@ -1,4 +1,5 @@
 import Icon from "@/components/Icon/Icon";
+import HidePastRows from "@/components/HidePastRows/HidePastRows";
 import { DETAILS_EVENTS, INITIAL_EVENTS } from "@/utils/eventListSplit";
 import type { ArtistEventRow } from "@/utils/artistEventRows";
 import ArtistEventsListClient from "./ArtistEventsListClient";
@@ -17,7 +18,7 @@ const rowText = (row: ArtistEventRow) => (
 );
 
 const EventRow = ({ row }: { row: ArtistEventRow }) => (
-  <li className={ROW}>
+  <li className={ROW} data-event-date={row.date}>
     {row.href ? (
       // One link for the whole row. Tickets stays a sibling, never nested.
       <a
@@ -91,12 +92,16 @@ const ArtistEventsList = ({ rows }: { rows: ArtistEventRow[] }) => {
     </div>
   );
 
-  return hasTickets || rest.length > 0 ? (
-    <ArtistEventsListClient total={rows.length} hasRest={rest.length > 0}>
-      {list}
-    </ArtistEventsListClient>
-  ) : (
-    list
+  return (
+    <HidePastRows>
+      {hasTickets || rest.length > 0 ? (
+        <ArtistEventsListClient total={rows.length} hasRest={rest.length > 0}>
+          {list}
+        </ArtistEventsListClient>
+      ) : (
+        list
+      )}
+    </HidePastRows>
   );
 };
 

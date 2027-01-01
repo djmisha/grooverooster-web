@@ -13,6 +13,9 @@ describe("LegalLinks", () => {
     expect(html).toContain("Terms of Use");
     expect(html).toContain("©");
     expect(html).toContain(String(year));
-    expect(html).toContain("Asbury Media Group, LLC");
+    expect(html.replace(/<!-- -->/g, "")).toContain(
+      "© " + year + " GrooveRooster"
+    );
+    expect(html).not.toContain("Asbury Media Group, LLC");
   });
 });
