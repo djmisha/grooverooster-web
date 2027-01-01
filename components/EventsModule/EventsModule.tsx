@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, useMemo } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { scrollToAllEvents, scrollToPageTop } from "@/utils/scrollUtils";
 import EventCard from "@/components/EventCard/EventCard";
+import HidePastRows from "@/components/HidePastRows/HidePastRows";
 import NavigationBar from "@/components/Navigation/NavigataionBar";
 import { searchFilter } from "@/utils/searchFilter";
 import { buildEventsHeading, makePageHeadline } from "@/utils/utilities";
@@ -400,27 +401,29 @@ const EventsModule = ({
                 </button>
               </div>
             )}
-            <div
-              className={`grid grid-cols-1 gap-4 p-0 px-2.5 pb-10 pt-4 md:pt-10 transition-all duration-300 ease-out md:grid-cols-2 md:gap-8 xl:grid-cols-3 ${
-                isGridLoading ? "pointer-events-none opacity-50" : ""
-              }`}
-              aria-busy={isGridLoading}
-            >
-              {displayEvents?.map((event, index) => (
-                <EventCard
-                  event={event}
-                  key={event.id}
-                  openEventId={openEventId}
-                  setOpenEventId={setOpenEventId}
-                  placement="main_list"
-                  listPosition={
-                    filterVisible
-                      ? index + 1
-                      : (pageFromPath - 1) * eventsPerPage + index + 1
-                  }
-                />
-              ))}
-            </div>
+            <HidePastRows>
+              <div
+                className={`grid grid-cols-1 gap-4 p-0 px-2.5 pb-10 pt-4 md:pt-10 transition-all duration-300 ease-out md:grid-cols-2 md:gap-8 xl:grid-cols-3 ${
+                  isGridLoading ? "pointer-events-none opacity-50" : ""
+                }`}
+                aria-busy={isGridLoading}
+              >
+                {displayEvents?.map((event, index) => (
+                  <EventCard
+                    event={event}
+                    key={event.id}
+                    openEventId={openEventId}
+                    setOpenEventId={setOpenEventId}
+                    placement="main_list"
+                    listPosition={
+                      filterVisible
+                        ? index + 1
+                        : (pageFromPath - 1) * eventsPerPage + index + 1
+                    }
+                  />
+                ))}
+              </div>
+            </HidePastRows>
 
             {/* Show pagination only when not filtering */}
             {!filterVisible && genreListReady && (

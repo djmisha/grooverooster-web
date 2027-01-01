@@ -2,6 +2,7 @@ import { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import dayjs from "dayjs";
 import Layout from "@/components/layout";
+import HidePastRows from "@/components/HidePastRows/HidePastRows";
 import EventDetails from "@/components/EventDetails/EventDetails";
 import EventStructuredData from "@/components/SEO/EventStructuredData";
 import BreadcrumbStructuredData from "@/components/SEO/BreadcrumbStructuredData";
@@ -128,19 +129,21 @@ const EventLinkList = ({
     <section className="border-t border-gray-200 dark:border-gray-700 px-4 py-6">
       <h2 className="mb-3 text-lg font-normal text-pink">{title}</h2>
       {events.length > 0 && (
-        <ul className="flex flex-col gap-2">
-          {events.map((e) => (
-            <li key={e.id}>
-              <a
-                href={getEventPath(e, citySlug) as string}
-                className="text-sm text-gray-700 dark:text-gray-300 hover:underline"
-              >
-                {dayjs(e.date.slice(0, 10)).format("ddd, MMM D")} ·{" "}
-                {headlineOf(e)} at {e.venue?.name}
-              </a>
-            </li>
-          ))}
-        </ul>
+        <HidePastRows>
+          <ul className="flex flex-col gap-2">
+            {events.map((e) => (
+              <li key={e.id} data-event-date={e.date?.slice(0, 10)}>
+                <a
+                  href={getEventPath(e, citySlug) as string}
+                  className="text-sm text-gray-700 dark:text-gray-300 hover:underline"
+                >
+                  {dayjs(e.date.slice(0, 10)).format("ddd, MMM D")} ·{" "}
+                  {headlineOf(e)} at {e.venue?.name}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </HidePastRows>
       )}
       {moreHref && moreLabel ? (
         <a

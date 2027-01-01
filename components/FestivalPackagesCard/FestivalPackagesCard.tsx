@@ -4,6 +4,7 @@ import type { MouseEvent } from "react";
 import type { BookSeatsFestivalSummary } from "@/utils/bookseatsFestivals.server";
 import { buildBookSeatsGoHref } from "@/utils/affiliateGo";
 import { trackAffiliateClick } from "@/utils/affiliateTracking";
+import HidePastRows from "@/components/HidePastRows/HidePastRows";
 
 // Same classes as components/CityIntro/CityIntro.tsx lines 10-13.
 const CARD_CLASS =
@@ -56,32 +57,38 @@ export default function FestivalPackagesCard({
     <section aria-label={`Festival packages in ${city}`} className="px-3 pb-4">
       <div className={CARD_CLASS}>
         <h2 className={HEADING_CLASS}>Festival packages</h2>
-        <ul className="space-y-2 text-sm leading-relaxed text-gray-600 dark:text-gray-300">
-          {festivals.map((festival, index) => {
-            const href = buildBookSeatsGoHref(festival.id);
-            return (
-              <li key={festival.id}>
-                <span className="font-medium text-gray-800 dark:text-gray-100">
-                  {festival.name}
-                </span>
-                , {formatRange(festival.startDate, festival.endDate)}
-                {" · "}
-                <a
-                  href={href}
-                  target="_blank"
-                  rel="sponsored nofollow noopener noreferrer"
-                  className="hover:underline"
-                  onClickCapture={() => report(festival, index, href)}
-                  onAuxClick={(clickEvent: MouseEvent<HTMLAnchorElement>) => {
-                    if (clickEvent.button === 1) report(festival, index, href);
-                  }}
+        <HidePastRows>
+          <ul className="space-y-2 text-sm leading-relaxed text-gray-600 dark:text-gray-300">
+            {festivals.map((festival, index) => {
+              const href = buildBookSeatsGoHref(festival.id);
+              return (
+                <li
+                  key={festival.id}
+                  data-event-date={festival.endDate.slice(0, 10)}
                 >
-                  VIP and hotel packages on BookSeats
-                </a>
-              </li>
-            );
-          })}
-        </ul>
+                  <span className="font-medium text-gray-800 dark:text-gray-100">
+                    {festival.name}
+                  </span>
+                  , {formatRange(festival.startDate, festival.endDate)}
+                  {" · "}
+                  <a
+                    href={href}
+                    target="_blank"
+                    rel="sponsored nofollow noopener noreferrer"
+                    className="hover:underline"
+                    onClickCapture={() => report(festival, index, href)}
+                    onAuxClick={(clickEvent: MouseEvent<HTMLAnchorElement>) => {
+                      if (clickEvent.button === 1)
+                        report(festival, index, href);
+                    }}
+                  >
+                    VIP and hotel packages on BookSeats
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </HidePastRows>
       </div>
     </section>
   );

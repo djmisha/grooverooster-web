@@ -94,3 +94,9 @@
     @apply border-border;
   }
 }
+
+/* HidePastRows: Tailwind display utilities such as .flex override [hidden]. */
+[data-event-date][hidden],
+details[data-past-details][hidden] {
+  display: none !important;
+}

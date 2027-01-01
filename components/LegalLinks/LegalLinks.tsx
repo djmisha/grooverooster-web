@@ -22,7 +22,7 @@ export default function LegalLinks() {
         </Link>
       </p>
       <p className="my-2 text-xs text-gray-400 dark:text-gray-500">
-        &copy; {new Date().getFullYear()} Asbury Media Group, LLC
+        &copy; {new Date().getFullYear()} GrooveRooster
       </p>
     </div>
   );

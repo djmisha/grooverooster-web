@@ -1,5 +1,8 @@
 import { Event } from "@/types";
 import { allLocations, getLocationData, toSlug } from "@/utils/getLocations";
+import { todayPacific } from "@/utils/todayPacific";
+
+export { todayPacific };
 
 const MONTHS = [
   "jan",
@@ -79,18 +82,6 @@ export const getEventPath = (
   citySlug: string | null = getEventCitySlug(event)
 ): string | null =>
   citySlug ? `/events/${citySlug}/${buildEventSlug(event)}-${event.id}` : null;
-
-export const todayPacific = (): string => {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: "America/Los_Angeles",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(new Date());
-  const part = (type: string) =>
-    parts.find((value) => value.type === type)?.value ?? "";
-  return `${part("year")}-${part("month")}-${part("day")}`;
-};
 
 export const isPastEvent = (event: Event): boolean =>
   event.date.slice(0, 10) < todayPacific();
