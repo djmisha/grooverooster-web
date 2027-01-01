@@ -1,5 +1,9 @@
 "use client";
 
+// Cached pages can be up to 24 hours old; server-side filtering alone is not enough.
+// Keep the server render for hydration, then hide rows before today's Pacific date.
+// Client-side filtering began in commit 370a630 and was restored by #257 for #256.
+
 import { useEffect, useRef, type ReactNode } from "react";
 import { todayPacific } from "@/utils/todayPacific";
 
@@ -40,7 +44,11 @@ const HidePastRows = ({ children }: { children: ReactNode }) => {
     return () => observer.disconnect();
   }, []);
 
-  return <div ref={ref}>{children}</div>;
+  return (
+    <div ref={ref} data-hide-past-rows>
+      {children}
+    </div>
+  );
 };
 
 export default HidePastRows;
