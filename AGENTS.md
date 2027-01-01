@@ -499,6 +499,12 @@ Production runs on sdm.hdxen.com behind Cloudflare and uses Supabase Free.
 
 Example: In [PR #249](https://github.com/djmisha/grooverooster-web/pull/249), an earlier commit ([a9992e0](https://github.com/djmisha/grooverooster-web/commit/a9992e06573242b89a7450cdb986ddb02ab64e62)) made the event page call the uncached `fetchCityEventsRaw()` whenever the requested event id was missing from the cached city list, to find a surviving event to redirect to. [438e405](https://github.com/djmisha/grooverooster-web/commit/438e405bf10821759f1067e8930f01ddc40a7773) fixed this within the same PR before merge by storing a `droppedIds` map in the cached city payload and resolving the redirect from data the page had already loaded.
 
+### Past Events on Cached Pages
+
+- Cached pages live up to 24 hours (Cloudflare `s-maxage=86400` plus Next `revalidate 86400`). Every rendered event list must put `data-event-date` on each row and sit inside [`HidePastRows`](components/HidePastRows/HidePastRows.tsx).
+- Never rely only on server-side past-event filtering.
+- Add a render test to [`__tests__/guards/eventListsHidePastRows.test.tsx`](__tests__/guards/eventListsHidePastRows.test.tsx) when adding an event list.
+
 ---
 
 ## 17. Testing & Debugging
