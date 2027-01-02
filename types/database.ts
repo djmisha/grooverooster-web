@@ -52,6 +52,21 @@ export type Database = {
         >;
         Update: Partial<Database["public"]["Tables"]["profiles"]["Insert"]>;
       };
+      topartists: {
+        Row: {
+          id: number;
+          artist_id: number | null;
+          name: string | null;
+          count: number | null;
+          locations: number | null;
+          created_at: string;
+        };
+        Insert: Omit<
+          Database["public"]["Tables"]["topartists"]["Row"],
+          "created_at"
+        >;
+        Update: Partial<Database["public"]["Tables"]["topartists"]["Insert"]>;
+      };
     };
   };
 };

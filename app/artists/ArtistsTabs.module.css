@@ -1,0 +1,57 @@
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 0;
+  padding: 0;
+  margin: 0 0 1.25rem;
+}
+
+.radio {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.tabLabel {
+  cursor: pointer;
+  border-radius: 9999px;
+  border: 1px solid #d3d3dc;
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    border-color 150ms ease;
+}
+
+.radio:focus-visible + .tabLabel {
+  outline: 2px solid #1c94a5;
+  outline-offset: 2px;
+}
+
+.radio:checked + .tabLabel {
+  background-color: #1c94a5;
+  border-color: #1c94a5;
+  color: #ffffff;
+}
+
+.panel {
+  display: none;
+  width: 100%;
+  order: 99;
+  margin-top: 0.5rem;
+}
+
+.radioTop:checked ~ .panelTop,
+.radioAz:checked ~ .panelAz {
+  display: block;
+}

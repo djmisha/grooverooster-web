@@ -12,6 +12,8 @@ interface CitiesStatesProps {
   showStatesOnly?: boolean;
   /** True only on the homepage, so city picks there send homepage_city_pick. */
   trackCityPick?: boolean;
+  /** When set, shows this many city cards initially and puts the rest in <details>. */
+  initialCityCount?: number;
 }
 
 /**
@@ -22,6 +24,7 @@ const CitiesStates = ({
   showCitiesOnly = false,
   showStatesOnly = false,
   trackCityPick = false,
+  initialCityCount,
 }: CitiesStatesProps) => {
   const cities = locations.filter((location) => location.city);
   const states = locations.filter(
@@ -69,7 +72,21 @@ const CitiesStates = ({
             and country shows, find upcoming events in your city or plan your
             next music destination.
           </p>
-          <ul>{renderList(cities, "city")}</ul>
+          {initialCityCount && cities.length > initialCityCount ? (
+            <>
+              <ul>{renderList(cities.slice(0, initialCityCount), "city")}</ul>
+              <details className="mt-3 px-2">
+                <summary className="cursor-pointer inline-block rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-4 py-2 text-sm font-medium text-black dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700">
+                  View all {cities.length} cities
+                </summary>
+                <ul className="mt-3">
+                  {renderList(cities.slice(initialCityCount), "city")}
+                </ul>
+              </details>
+            </>
+          ) : (
+            <ul>{renderList(cities, "city")}</ul>
+          )}
         </>
       )}
       {!showCitiesOnly && (

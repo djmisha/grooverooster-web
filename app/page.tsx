@@ -5,7 +5,7 @@ import ClientNavigationBar from "@/app/ClientNavigationBar";
 import Verify from "@/components/Auth/Verify";
 import Hero from "@/components/Homepage/Hero";
 import UpcomingFestivalsRow from "@/components/Homepage/UpcomingFestivalsRow";
-import PopularCityChips from "@/components/Homepage/PopularCityChips";
+import TopTouringArtistsSection from "@/components/Homepage/TopTouringArtistsSection";
 import CitiesStates from "@/components/Homepage/CitiesStates";
 import WelcomeMessage from "@/components/Homepage/WelcomeMessage";
 import Footer from "@/components/Footer/Footer";
@@ -79,8 +79,13 @@ export default function Home() {
       <Verify />
       <Hero />
       <UpcomingFestivalsRow />
-      <PopularCityChips />
-      <CitiesStates locations={locations} showCitiesOnly={true} trackCityPick />
+      <TopTouringArtistsSection />
+      <CitiesStates
+        locations={locations}
+        showCitiesOnly={true}
+        trackCityPick
+        initialCityCount={12}
+      />
       <WelcomeMessage />
       <Footer />
     </Layout>
