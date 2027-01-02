@@ -87,9 +87,11 @@ export interface CityFestivalItem {
   dateLabel: string;
   venueName: string;
   imageUrl: string;
-  /** Internal /events/... path when backed by an event, else /go/bs/{id} for curated-only. */
+  /** /events/... when backed by an event; otherwise an artist page or /go/bs/{id}. */
   mainHref: string;
   mainIsExternal: boolean;
+  /** True when no event page or safe fallback exists; render the card without a link. */
+  mainUnlinked?: boolean;
   /** Optional Ticketmaster /go link when matched event is Ticketmaster-ticketed. */
   ticketHref: string | null;
   ticketTracking: TicketTracking | null;
@@ -481,8 +483,19 @@ export function resolveCityFestivals(
       dateLabel: fmtFestivalRange(startDate, endDate),
       venueName: liveEvent?.venue?.name?.trim() || item.venue || "",
       imageUrl,
-      mainHref: eventPath,
-      mainIsExternal: false,
+      ...(liveEvent
+        ? { mainHref: eventPath, mainIsExternal: false }
+        : matchedCurated
+          ? {
+              mainHref: buildBookSeatsGoHref(matchedCurated.id),
+              mainIsExternal: true,
+            }
+          : item.headliner && artistPageResolves(item.headliner)
+            ? {
+                mainHref: `/artist/${ToSlugArtist(item.headliner)}`,
+                mainIsExternal: false,
+              }
+            : { mainHref: "", mainIsExternal: false, mainUnlinked: true }),
       ticketHref,
       ticketTracking,
       bookseatsFestivalId: matchedCurated?.id ?? null,

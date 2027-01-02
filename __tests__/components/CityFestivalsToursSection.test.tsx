@@ -213,4 +213,37 @@ describe("CityFestivalsToursSection", () => {
     expect(img?.getAttribute("loading")).toBe("lazy");
     expect(img?.getAttribute("decoding")).toBe("async");
   });
+
+  it("renders an unmatched festival as a non-focusable card without links", () => {
+    act(() => {
+      root.render(
+        <CityFestivalsToursSection
+          city="San Diego"
+          festivals={[
+            makeFestival({
+              key: "fest-1",
+              name: "Unmatched Festival",
+              startDate: "2027-03-13",
+              endDate: "2027-03-14",
+              mainHref: "",
+              mainIsExternal: false,
+              mainUnlinked: true,
+              ticketHref: null,
+              ticketTracking: null,
+              bookseatsFestivalId: null,
+              bookseatsHref: null,
+            }),
+          ]}
+          bigTours={[]}
+        />
+      );
+    });
+    expect(container.textContent).toContain("Unmatched Festival");
+    expect(container.textContent).not.toContain("Tickets");
+    expect(
+      container
+        .querySelector("li")!
+        .querySelectorAll("a, [href], [tabindex], button, [role='link']")
+    ).toHaveLength(0);
+  });
 });

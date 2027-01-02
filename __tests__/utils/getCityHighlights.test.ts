@@ -475,7 +475,86 @@ describe("resolveCityFestivals", () => {
     expect(missing[0].name).toBe("CRSSD Spring 2027");
     expect(missing[0].venueName).toBe("Waterfront Park San Diego");
     expect(missing[0].ticketHref).toBeNull();
-    expect(missing[0].mainHref).toContain("/events/san-diego/");
+    expect(missing[0].mainHref).toBe("/artist/disco-lines");
+    expect(missing[0].mainIsExternal).toBe(false);
+  });
+
+  it("links an unmatched festival to its curated BookSeats page first", () => {
+    const [item] = resolveCityFestivals(
+      [{ ...crssdStored, source: "ticketmaster" }],
+      "san-diego",
+      81,
+      [],
+      {},
+      TODAY,
+      [crssdCurated]
+    );
+    expect(item.mainHref).toBe("/go/bs/crssd-festival-spring-2027-san-diego");
+    expect(item.mainIsExternal).toBe(true);
+    expect(item.mainUnlinked).toBeFalsy();
+    expect(item.ticketHref).toBeNull();
+    expect(item.ticketTracking).toBeNull();
+  });
+
+  it("links an unmatched festival to the headliner artist page", () => {
+    const [item] = resolveCityFestivals(
+      [crssdStored],
+      "san-diego",
+      81,
+      [],
+      {},
+      TODAY,
+      []
+    );
+    expect(item.mainHref).toBe("/artist/disco-lines");
+    expect(item.mainIsExternal).toBe(false);
+    expect(item.ticketHref).toBeNull();
+  });
+
+  it.each(["", "No Such Artist For Festival Test"])(
+    "renders an unmatched festival without a link (headliner %p)",
+    (headliner) => {
+      const [item] = resolveCityFestivals(
+        [{ ...crssdStored, headliner }],
+        "san-diego",
+        81,
+        [],
+        {},
+        TODAY,
+        []
+      );
+      expect(item.mainHref).toBe("");
+      expect(item.mainUnlinked).toBe(true);
+      expect(item.ticketHref).toBeNull();
+    }
+  );
+
+  it("keeps a matched festival linked to its event page", () => {
+    const liveEvent = makeEvent({
+      id: 551196,
+      name: "CRSSD Spring 2027",
+      date: "2027-03-13",
+      venue: { name: "Waterfront Park San Diego", city: "San Diego" },
+      artistlist: [{ name: "Disco Lines" }],
+      source: "ticketmaster",
+      link: "https://www.ticketmaster.com/event/1",
+    });
+    const [item] = resolveCityFestivals(
+      [crssdStored],
+      "san-diego",
+      81,
+      [liveEvent],
+      {},
+      TODAY,
+      [crssdCurated]
+    );
+    expect(item.mainHref).toBe(getEventPath(liveEvent, "san-diego"));
+    expect(item.mainIsExternal).toBe(false);
+    expect(item.mainUnlinked).toBeFalsy();
+    expect(item.ticketHref).toBe("/go/551196?p=city_festivals&c=san-diego");
+    expect(item.bookseatsHref).toBe(
+      "/go/bs/crssd-festival-spring-2027-san-diego"
+    );
   });
 
   it("returns an empty list when there are no stored or curated festivals", () => {
