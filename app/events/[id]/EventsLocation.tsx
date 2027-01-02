@@ -18,7 +18,15 @@ import EventsModule from "@/components/EventsModule/EventsModule";
 import CityEditorialBlock from "@/components/CityEditorialBlock/CityEditorialBlock";
 import NearbyCitiesBlock from "@/components/NearbyCitiesBlock/NearbyCitiesBlock";
 import StateLandingPage from "@/components/StateLandingPage/StateLandingPage";
-import { getSDHMEventsCached } from "@/utils/getEvents.server";
+import {
+  getSDHMCityPayloadCached,
+  getSDHMEventsCached,
+} from "@/utils/getEvents.server";
+import {
+  getCityHighlights,
+  resolveWeekendCandidates,
+} from "@/utils/getCityHighlights.server";
+import type { DroppedEventIds } from "@/utils/sdhmEvents.server";
 import { unmatchedFestivalsForCity } from "@/utils/bookseatsFestivals.server";
 import { getCanonicalUrl } from "@/utils/canonicalUrl";
 import { getEventsPageHref, getTotalPages } from "@/utils/pagination";
@@ -286,19 +294,28 @@ export default async function EventsLocation({
     notFound();
   }
 
-  // Call the SDHM API and process events
+  const locationId =
+    typeof locationData.id === "string"
+      ? parseInt(locationData.id)
+      : locationData.id;
+
+  // Call the SDHM API and process events; on page 1 also read cached city_highlights.
   let events: any[] = [];
+  let droppedIds: DroppedEventIds = {};
   let eventsLoaded = false;
-  try {
-    const locationId =
-      typeof locationData.id === "string"
-        ? parseInt(locationData.id)
-        : locationData.id;
-    events = await getSDHMEventsCached(locationId, locationData.city || "");
+  const [cityPayloadResult, highlights] = await Promise.all([
+    getSDHMCityPayloadCached(locationId, locationData.city || "").catch(
+      (error) => {
+        console.error("Error fetching events from SDHM API:", error);
+        return null;
+      }
+    ),
+    initialPage === 1 ? getCityHighlights(locationId) : Promise.resolve(null),
+  ]);
+  if (cityPayloadResult) {
+    events = cityPayloadResult.events;
+    droppedIds = cityPayloadResult.droppedIds;
     eventsLoaded = true;
-  } catch (error) {
-    console.error("Error fetching events from SDHM API:", error);
-    events = [];
   }
 
   const upcomingEvents = filterPastEventsClientSide(events);
@@ -313,6 +330,17 @@ export default async function EventsLocation({
     initialPage === 1
       ? buildCityIntro(upcomingEvents, locationData.slug)
       : null;
+  const weekendCandidates =
+    initialPage === 1 && highlights
+      ? resolveWeekendCandidates(
+          highlights.weekendCandidateEventIds,
+          upcomingEvents,
+          droppedIds,
+          locationData.slug
+        )
+      : [];
+  const eventCount30d =
+    initialPage === 1 ? (highlights?.eventCount30d ?? null) : null;
   const festivalPackages =
     initialPage === 1
       ? unmatchedFestivalsForCity(locationData.slug, upcomingEvents)
@@ -365,6 +393,8 @@ export default async function EventsLocation({
           popularVenueLinks.length >= 3 ? popularVenueLinks : undefined
         }
         festivalPackages={festivalPackages}
+        weekendCandidates={weekendCandidates}
+        eventCount30d={eventCount30d}
       />
       {initialPage === 1 && intro && intro.eventCount > 0 && (
         <NearbyCitiesBlock

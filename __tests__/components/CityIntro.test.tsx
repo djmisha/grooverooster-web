@@ -57,7 +57,7 @@ describe("CityIntro", () => {
     document.body.innerHTML = "";
   });
 
-  it("renders scannable cards with headings and links", () => {
+  it("renders a 30-day stat line and keeps Top Artists and Popular Venues", () => {
     act(() => {
       root.render(
         <CityIntro
@@ -65,40 +65,34 @@ describe("CityIntro", () => {
           locationSlug="san-diego"
           intro={makeIntro()}
           popularVenues={defaultVenues}
+          eventCount30d={126}
         />
       );
     });
 
+    expect(container.textContent).toContain(
+      "120+ shows in San Diego over the next 30 days"
+    );
+    expect(container.textContent).not.toContain("What's On");
+    expect(container.textContent).not.toContain("Top Genres");
+    expect(container.textContent).not.toContain("Calvin Harris");
+    expect(container.textContent).not.toContain("Dec 15, 2026");
+    expect(container.textContent).not.toContain("Mar 1, 2027");
+    expect(container.textContent).not.toContain("EDM");
+    expect(container.textContent).not.toContain("House");
+
     const headings = Array.from(container.querySelectorAll("h2")).map(
       (heading) => heading.textContent
     );
-    expect(headings).toEqual([
-      "What's On in San Diego",
-      "Top Artists",
-      "Popular Venues",
-      "Top Genres",
-    ]);
-
-    expect(container.textContent).toContain(
-      "There are 270+ upcoming events from Dec 15, 2026 to Mar 1, 2027."
-    );
-    expect(container.textContent).toContain("Calvin Harris");
-    expect(container.textContent).toContain("Dec 20");
-    expect(container.textContent).toContain("at Petco Park");
-    expect(container.textContent).toContain("EDM");
-    expect(container.textContent).toContain("House");
+    expect(headings).toEqual(["Top Artists", "Popular Venues"]);
+    expect(container.textContent).toContain("Kompany");
     expect(container.textContent).toContain("Nova SD · 40 events");
     expect(container.textContent).toContain("See all San Diego venues →");
-    expect(container.textContent).toContain("Kompany");
-    expect(container.textContent).not.toContain("busiest venues");
-    expect(container.textContent).not.toContain("nearby cities");
-    expect(container.textContent).not.toContain(" mi");
 
     const hrefs = Array.from(container.querySelectorAll("a")).map((a) =>
       a.getAttribute("href")
     );
     expect(hrefs).toEqual([
-      "/events/san-diego/calvin-harris-dec-20-2026-1003289205",
       "/artist/kompany",
       "/events/san-diego/venues",
       "/events/san-diego/venues/nova-sd",
@@ -108,25 +102,56 @@ describe("CityIntro", () => {
     expect(container.querySelector("img")).toBeNull();
   });
 
-  it("shows up to 6 genre pills", () => {
+  it("falls back to intro.eventCount when eventCount30d is missing", () => {
     act(() => {
       root.render(
         <CityIntro
           city="San Diego"
           locationSlug="san-diego"
+          intro={makeIntro()}
+        />
+      );
+    });
+
+    expect(container.textContent).toContain("270+ upcoming shows in San Diego");
+    expect(container.textContent).not.toContain("over the next 30 days");
+  });
+
+  it("falls back to intro.eventCount when eventCount30d is null", () => {
+    act(() => {
+      root.render(
+        <CityIntro
+          city="San Diego"
+          locationSlug="san-diego"
+          intro={makeIntro()}
+          eventCount30d={null}
+        />
+      );
+    });
+
+    expect(container.textContent).toContain("270+ upcoming shows in San Diego");
+  });
+
+  it("uses the singular fallback for one upcoming show", () => {
+    act(() => {
+      root.render(
+        <CityIntro
+          city="Honolulu"
+          locationSlug="honolulu"
           intro={makeIntro({
-            genres: ["EDM", "House", "Techno", "Pop", "Rock", "Jazz", "Blues"],
+            topArtists: [],
+            nextBigDates: [],
+            genres: [],
+            eventCount: 1,
+            firstDate: "2026-12-20",
+            lastDate: "2026-12-20",
           })}
         />
       );
     });
 
-    const genreCard = Array.from(container.querySelectorAll("h2")).find(
-      (heading) => heading.textContent === "Top Genres"
-    )!.parentElement!;
-    expect(genreCard.textContent).toContain("EDM");
-    expect(genreCard.textContent).toContain("Jazz");
-    expect(genreCard.textContent).not.toContain("Blues");
+    expect(container.textContent).toContain("1 upcoming show in Honolulu");
+    expect(container.querySelectorAll("h2")).toHaveLength(0);
   });
 
   it("hides the Popular Venues card when fewer than 3 venues qualify", () => {
@@ -143,7 +168,7 @@ describe("CityIntro", () => {
 
     expect(container.textContent).not.toContain("Popular Venues");
     expect(container.textContent).not.toContain("See all San Diego venues");
-    expect(container.querySelectorAll("h2")).toHaveLength(3);
+    expect(container.querySelectorAll("h2")).toHaveLength(1);
   });
 
   it("shows at most 6 venue links", () => {
@@ -169,60 +194,5 @@ describe("CityIntro", () => {
 
     expect(container.textContent).toContain("Observatory · 9 events");
     expect(container.textContent).not.toContain("Extra Room");
-  });
-
-  it("omits cards whose data is empty", () => {
-    act(() => {
-      root.render(
-        <CityIntro
-          city="Honolulu"
-          locationSlug="honolulu"
-          intro={makeIntro({
-            topArtists: [],
-            nextBigDates: [],
-            genres: [],
-            eventCount: 1,
-            firstDate: "2026-12-20",
-            lastDate: "2026-12-20",
-          })}
-        />
-      );
-    });
-
-    const headings = Array.from(container.querySelectorAll("h2")).map(
-      (heading) => heading.textContent
-    );
-    expect(headings).toEqual(["What's On in Honolulu"]);
-    expect(container.textContent).toContain("There are 1 upcoming events.");
-  });
-
-  it("uses a 2x2 grid when four cards render and 3 columns otherwise", () => {
-    act(() => {
-      root.render(
-        <CityIntro
-          city="San Diego"
-          locationSlug="san-diego"
-          intro={makeIntro()}
-          popularVenues={defaultVenues}
-        />
-      );
-    });
-    expect(container.querySelector("section")?.className).toContain(
-      "xl:grid-cols-2"
-    );
-
-    act(() => {
-      root.render(
-        <CityIntro
-          city="San Diego"
-          locationSlug="san-diego"
-          intro={makeIntro({ topArtists: [] })}
-          popularVenues={defaultVenues}
-        />
-      );
-    });
-    expect(container.querySelector("section")?.className).toContain(
-      "xl:grid-cols-3"
-    );
   });
 });

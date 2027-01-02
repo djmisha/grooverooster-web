@@ -14,9 +14,11 @@ import EventsPagination from "@/components/EventsPagination/EventsPagination";
 import GenreNav from "@/components/GenreNav/GenreNav";
 import CityIntro from "@/components/CityIntro/CityIntro";
 import type { PopularVenueLink } from "@/components/CityIntro/CityIntro";
+import CityWeekendSection from "@/components/CityWeekend/CityWeekendSection";
 import LoadingIndicator from "@/components/LoadingIndicator/LoadingIndicator";
 import FestivalPackagesCard from "@/components/FestivalPackagesCard/FestivalPackagesCard";
 import type { BookSeatsFestivalSummary } from "@/utils/bookseatsFestivals.server";
+import type { WeekendCandidateEvent } from "@/utils/getCityHighlights.server";
 import { useEventModalManager } from "@/hooks/useEventModal";
 import { Event, Location } from "@/types";
 import { CityIntro as CityIntroData } from "@/utils/cityIntro";
@@ -38,6 +40,8 @@ interface EventsModuleProps {
   intro?: CityIntroData | null;
   popularVenues?: PopularVenueLink[];
   festivalPackages?: BookSeatsFestivalSummary[];
+  weekendCandidates?: WeekendCandidateEvent[];
+  eventCount30d?: number | null;
 }
 
 /**
@@ -52,6 +56,8 @@ const EventsModule = ({
   intro = null,
   popularVenues,
   festivalPackages = [],
+  weekendCandidates = [],
+  eventCount30d = null,
 }: EventsModuleProps) => {
   const router = useRouter();
   const pathname = usePathname();
@@ -346,12 +352,17 @@ const EventsModule = ({
             {title}
           </h1>
 
+          {showCityDetails && city && weekendCandidates.length > 0 && (
+            <CityWeekendSection city={city} candidates={weekendCandidates} />
+          )}
+
           {showCityDetails && intro && intro.eventCount > 0 && city && (
             <CityIntro
               city={city}
               locationSlug={locationSlug}
               intro={intro}
               popularVenues={popularVenues}
+              eventCount30d={eventCount30d}
             />
           )}
 
