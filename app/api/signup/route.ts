@@ -1,3 +1,4 @@
+import { isIP } from "node:net";
 import { supabaseAdmin } from "@/features/Supabase";
 import { SIGNUP_EMAIL_MAX, SIGNUP_GENRES, SIGNUP_NAME_MAX } from "@/lib/signup";
 
@@ -36,6 +37,27 @@ const success = () => reply(200, SUCCESS_MESSAGE);
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/**
+ * Resolve the visitor IP for Turnstile.
+ *
+ * Trust assumption: Apache is the only hop in front of Node, the origin is
+ * locked to Cloudflare, and Apache writes the real client IP as the last
+ * X-Forwarded-For hop after mod_remoteip consumes CF-Connecting-IP. Revisit
+ * this if the proxy chain changes. Earlier X-Forwarded-For entries are
+ * client-controlled and must not be used.
+ */
+function getClientIp(headers: Headers): string | null {
+  const cfIp = headers.get("cf-connecting-ip")?.trim();
+  if (cfIp && isIP(cfIp)) return cfIp;
+
+  const forwarded = headers.get("x-forwarded-for");
+  if (!forwarded) return null;
+  const hops = forwarded.split(",");
+  const lastHop = hops[hops.length - 1]?.trim() ?? "";
+  if (lastHop && isIP(lastHop)) return lastHop;
+  return null;
 }
 
 async function readLimitedBody(request: Request): Promise<string | null> {
@@ -224,10 +246,10 @@ async function handlePost(request: Request): Promise<Response> {
     return success();
   }
 
-  // 3. Cloudflare client IP only.
-  const ip = request.headers.get("cf-connecting-ip")?.trim();
+  // 3. Client IP from CF-Connecting-IP, else Apache's last X-Forwarded-For hop.
+  const ip = getClientIp(request.headers);
   if (!ip) {
-    console.error("[signup] missing cf-connecting-ip count=1");
+    console.error("[signup] missing client ip count=1");
     return badRequest();
   }
 
