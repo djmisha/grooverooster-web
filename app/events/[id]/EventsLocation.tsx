@@ -11,7 +11,6 @@ import { filterPastEventsClientSide } from "@/utils/dateFilterHelpers";
 import { countEventGenres } from "@/utils/eventSections";
 import { buildCityIntro } from "@/utils/cityIntro";
 import { getCityContent } from "@/utils/getCityContent";
-import { groupCityVenues, isIndexableVenue } from "@/utils/venues";
 import { buildListPayload } from "@/utils/listPayload";
 import type { GenreCount } from "@/utils/utilities";
 import EventsModule from "@/components/EventsModule/EventsModule";
@@ -26,6 +25,8 @@ import {
   getCityHighlights,
   resolveCityBigTours,
   resolveCityFestivals,
+  resolveCityTopArtistsComing,
+  resolveCityTrendingVenues,
   resolveWeekendCandidates,
 } from "@/utils/getCityHighlights.server";
 import type { DroppedEventIds } from "@/utils/sdhmEvents.server";
@@ -361,16 +362,16 @@ export default async function EventsLocation({
           droppedIds
         )
       : [];
-  const popularVenueLinks =
+  const topArtistsComing =
     initialPage === 1
-      ? groupCityVenues(upcomingEvents, locationData.slug)
-          .filter(isIndexableVenue)
-          .slice(0, 6)
-          .map((venue) => ({
-            name: venue.name,
-            slug: venue.slug,
-            n90: venue.n90,
-          }))
+      ? resolveCityTopArtistsComing(highlights?.topArtistsComing ?? [])
+      : [];
+  const trendingVenues =
+    initialPage === 1
+      ? resolveCityTrendingVenues(
+          highlights?.trendingVenues ?? [],
+          locationData.slug
+        )
       : [];
   const cityContent =
     initialPage === 1 ? getCityContent(locationData.slug) : null;
@@ -405,12 +406,11 @@ export default async function EventsLocation({
         payload={payload}
         initialPage={initialPage}
         intro={intro}
-        popularVenues={
-          popularVenueLinks.length >= 3 ? popularVenueLinks : undefined
-        }
         weekendCandidates={weekendCandidates}
         cityFestivals={cityFestivals}
         cityBigTours={cityBigTours}
+        topArtistsComing={topArtistsComing}
+        trendingVenues={trendingVenues}
         eventCount30d={eventCount30d}
       />
       {initialPage === 1 && intro && intro.eventCount > 0 && (

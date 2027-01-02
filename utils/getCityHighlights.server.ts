@@ -17,6 +17,8 @@ import {
   type BookSeatsFestival,
 } from "@/utils/bookseatsFestivals.server";
 import setDates from "@/utils/setDates";
+import { artistPageResolves } from "@/utils/getTopArtists.server";
+import { ToSlugArtist } from "@/utils/utilities";
 
 export interface StoredHighlightFestival {
   event_id: number;
@@ -39,11 +41,42 @@ export interface StoredHighlightBigTour {
   venue: string;
 }
 
+export interface StoredHighlightTopArtist {
+  name: string;
+  artist_id: number | null;
+  rank: number | null;
+  city_count: number;
+  date: string;
+}
+
+export interface StoredHighlightTrendingVenue {
+  name: string;
+  slug: string;
+  show_count: number;
+}
+
 export interface CityHighlights {
   weekendCandidateEventIds: number[];
   eventCount30d: number;
   festivals: StoredHighlightFestival[];
   bigTours: StoredHighlightBigTour[];
+  topArtistsComing: StoredHighlightTopArtist[];
+  trendingVenues: StoredHighlightTrendingVenue[];
+}
+
+export interface CityTopArtistComing {
+  name: string;
+  artistId: number | null;
+  date: string;
+  dateLabel: string;
+  href: string;
+}
+
+export interface CityTrendingVenue {
+  name: string;
+  slug: string;
+  showCount: number;
+  href: string;
 }
 
 export interface CityFestivalItem {
@@ -94,10 +127,13 @@ interface CityHighlightsRow {
   event_count_30d: number | null;
   festivals?: unknown;
   big_tours?: unknown;
+  top_artists_coming?: unknown;
+  trending_venues?: unknown;
 }
 
 const PHASE1_SELECT = "weekend_candidate_event_ids, event_count_30d";
 const PHASE2_SELECT = `${PHASE1_SELECT}, festivals, big_tours`;
+const PHASE3_SELECT = `${PHASE2_SELECT}, top_artists_coming, trending_venues`;
 
 const isStoredFestival = (v: unknown): v is StoredHighlightFestival =>
   typeof v === "object" &&
@@ -115,9 +151,28 @@ const isStoredBigTour = (v: unknown): v is StoredHighlightBigTour =>
   typeof (v as StoredHighlightBigTour).event_id === "number" &&
   typeof (v as StoredHighlightBigTour).date === "string";
 
-const isMissingPhase2ColumnError = (message: string): boolean =>
-  /festivals|big_tours/i.test(message) &&
+const isStoredTopArtist = (v: unknown): v is StoredHighlightTopArtist =>
+  typeof v === "object" &&
+  v !== null &&
+  typeof (v as StoredHighlightTopArtist).name === "string" &&
+  typeof (v as StoredHighlightTopArtist).date === "string";
+
+const isStoredTrendingVenue = (v: unknown): v is StoredHighlightTrendingVenue =>
+  typeof v === "object" &&
+  v !== null &&
+  typeof (v as StoredHighlightTrendingVenue).name === "string" &&
+  typeof (v as StoredHighlightTrendingVenue).slug === "string" &&
+  typeof (v as StoredHighlightTrendingVenue).show_count === "number";
+
+const isMissingColumnError = (message: string, columns: RegExp): boolean =>
+  columns.test(message) &&
   /(does not exist|could not find|schema cache)/i.test(message);
+
+const isMissingPhase3ColumnError = (message: string): boolean =>
+  isMissingColumnError(message, /top_artists_coming|trending_venues/i);
+
+const isMissingPhase2ColumnError = (message: string): boolean =>
+  isMissingColumnError(message, /festivals|big_tours/i);
 
 const mapCityHighlightsRow = (row: CityHighlightsRow): CityHighlights => {
   const ids = Array.isArray(row.weekend_candidate_event_ids)
@@ -131,12 +186,20 @@ const mapCityHighlightsRow = (row: CityHighlightsRow): CityHighlights => {
   const bigTours = Array.isArray(row.big_tours)
     ? row.big_tours.filter(isStoredBigTour)
     : [];
+  const topArtistsComing = Array.isArray(row.top_artists_coming)
+    ? row.top_artists_coming.filter(isStoredTopArtist)
+    : [];
+  const trendingVenues = Array.isArray(row.trending_venues)
+    ? row.trending_venues.filter(isStoredTrendingVenue)
+    : [];
 
   return {
     weekendCandidateEventIds: ids,
     eventCount30d: Number(row.event_count_30d ?? 0),
     festivals,
     bigTours,
+    topArtistsComing,
+    trendingVenues,
   };
 };
 
@@ -144,20 +207,47 @@ const queryCityHighlights = async (
   locationId: number
 ): Promise<CityHighlights | null> => {
   if (!supabase) throw new Error("Supabase not configured");
+  const client = supabase;
 
-  const phase2 = await supabase
+  const phase3 = await client
     .from("city_highlights")
-    .select(PHASE2_SELECT)
+    .select(PHASE3_SELECT)
     .eq("location_id", locationId)
     .maybeSingle();
 
-  if (phase2.error && isMissingPhase2ColumnError(phase2.error.message)) {
-    const phase1 = await supabase
+  if (phase3.error && isMissingPhase3ColumnError(phase3.error.message)) {
+    const phase2 = await client
+      .from("city_highlights")
+      .select(PHASE2_SELECT)
+      .eq("location_id", locationId)
+      .maybeSingle();
+    if (phase2.error && isMissingPhase2ColumnError(phase2.error.message)) {
+      const phase1 = await client
+        .from("city_highlights")
+        .select(PHASE1_SELECT)
+        .eq("location_id", locationId)
+        .maybeSingle();
+      if (phase1.error) {
+        throw new Error(
+          `city_highlights query failed: ${phase1.error.message}`
+        );
+      }
+      if (!phase1.data) return null;
+      return mapCityHighlightsRow(phase1.data as CityHighlightsRow);
+    }
+    if (phase2.error) {
+      throw new Error(`city_highlights query failed: ${phase2.error.message}`);
+    }
+    if (!phase2.data) return null;
+    return mapCityHighlightsRow(phase2.data as CityHighlightsRow);
+  }
+
+  if (phase3.error && isMissingPhase2ColumnError(phase3.error.message)) {
+    const phase1 = await client
       .from("city_highlights")
       .select(PHASE1_SELECT)
       .eq("location_id", locationId)
       .maybeSingle();
-
     if (phase1.error) {
       throw new Error(`city_highlights query failed: ${phase1.error.message}`);
     }
@@ -165,19 +255,19 @@ const queryCityHighlights = async (
     return mapCityHighlightsRow(phase1.data as CityHighlightsRow);
   }
 
-  if (phase2.error) {
-    throw new Error(`city_highlights query failed: ${phase2.error.message}`);
+  if (phase3.error) {
+    throw new Error(`city_highlights query failed: ${phase3.error.message}`);
   }
-  if (!phase2.data) return null;
+  if (!phase3.data) return null;
 
-  return mapCityHighlightsRow(phase2.data as CityHighlightsRow);
+  return mapCityHighlightsRow(phase3.data as CityHighlightsRow);
 };
 
 const loadCityHighlights = cache(
   async (locationId: number): Promise<CityHighlights | null> =>
     unstable_cache(
       () => queryCityHighlights(locationId),
-      ["city-highlights-v2", String(locationId)],
+      ["city-highlights-v3", String(locationId)],
       { revalidate: 86400, tags: [`city-highlights-${locationId}`] }
     )()
 );
@@ -517,6 +607,68 @@ export function resolveCityBigTours(
         ticketHref && liveEvent
           ? buildTicketTracking(liveEvent, "city_big_tours", items.length + 1)
           : null,
+    });
+  }
+
+  return items;
+}
+
+const MAX_CITY_TOP_ARTISTS_COMING = 10;
+const MAX_CITY_TRENDING_VENUES = 6;
+
+/**
+ * Resolves stored Top Artists Coming rows: keep stored order, skip artists
+ * whose /artist page does not resolve, drop past next dates, and cap at 10.
+ */
+export function resolveCityTopArtistsComing(
+  stored: StoredHighlightTopArtist[] | null | undefined,
+  today: string = todayPacific()
+): CityTopArtistComing[] {
+  if (!Array.isArray(stored) || stored.length === 0) return [];
+
+  const items: CityTopArtistComing[] = [];
+  for (const artist of stored) {
+    if (items.length >= MAX_CITY_TOP_ARTISTS_COMING) break;
+    const name = artist?.name?.trim();
+    const date = artist?.date?.slice(0, 10);
+    if (!name || !date) continue;
+    if (!artistPageResolves(name)) continue;
+    if (date < today) continue;
+
+    items.push({
+      name,
+      artistId: typeof artist.artist_id === "number" ? artist.artist_id : null,
+      date,
+      dateLabel: fmtShortDate(date),
+      href: `/artist/${ToSlugArtist(name)}`,
+    });
+  }
+
+  return items;
+}
+
+/**
+ * Resolves stored Trending Venues: keep stored order, drop empty slugs and
+ * slugs equal to the city slug, and cap at 6.
+ */
+export function resolveCityTrendingVenues(
+  stored: StoredHighlightTrendingVenue[] | null | undefined,
+  citySlug: string
+): CityTrendingVenue[] {
+  if (!Array.isArray(stored) || stored.length === 0) return [];
+
+  const items: CityTrendingVenue[] = [];
+  for (const venue of stored) {
+    if (items.length >= MAX_CITY_TRENDING_VENUES) break;
+    const slug = venue?.slug?.trim() ?? "";
+    const name = venue?.name?.trim() ?? "";
+    if (!slug || slug === citySlug || !name) continue;
+
+    items.push({
+      name,
+      slug,
+      showCount: Number(venue.show_count) || 0,
+      href: `/events/${citySlug}/venues/${slug}`,
     });
   }
 

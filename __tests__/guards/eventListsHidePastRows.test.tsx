@@ -47,6 +47,7 @@ import ArtistEventsList from "@/components/ArtistEventsList/ArtistEventsList";
 import VenueEventsList from "@/components/VenueEventsList/VenueEventsList";
 import CityFestivalsToursSection from "@/components/CityFestivalsTours/CityFestivalsToursSection";
 import CityWeekendSection from "@/components/CityWeekend/CityWeekendSection";
+import CityTopArtistsComing from "@/components/CityTopArtists/CityTopArtistsComing";
 import UpcomingFestivalsRow from "@/components/Homepage/UpcomingFestivalsRow";
 import EventPage from "@/app/events/[id]/[page]/EventPage";
 import { upcomingFestivalsForHomepage } from "@/utils/bookseatsFestivals.server";
@@ -370,6 +371,19 @@ describe("event lists hide past rows", () => {
     );
     expectGuarded(container, items, "li");
   });
+
+  it("guards CityTopArtistsComing", async () => {
+    const items = fixtures(3);
+    const artists = items.map((f) => ({
+      name: f.name,
+      artistId: f.id,
+      date: f.date,
+      dateLabel: f.date,
+      href: `/artist/guard-show-${f.id}`,
+    }));
+    await render(<CityTopArtistsComing city="San Diego" artists={artists} />);
+    expectGuarded(container, items, "li");
+  });
 });
 
 // Adding a file here requires adding or extending a render test above,
@@ -381,8 +395,6 @@ const allowedEventLinkFiles: Record<string, string> = {
   "app/artist/[id]/page.tsx": "Passes rows to the tested ArtistEventsList",
   "app/events/[id]/venues/loadCityVenues.ts":
     "Loads data for the tested VenueEventsList",
-  "app/events/[id]/EventsLocation.tsx":
-    "Renders the tested EventsModule, CityWeekendSection, and CityFestivalsToursSection; CityIntro has no event links",
   "components/Homepage/UpcomingFestivalsRow.tsx": "Render test",
   "components/Homepage/BookSeatsPackageLink.tsx":
     "Single link inside the tested UpcomingFestivalsRow",

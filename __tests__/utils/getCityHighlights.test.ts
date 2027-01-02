@@ -29,9 +29,13 @@ import {
   getCityHighlights,
   resolveCityBigTours,
   resolveCityFestivals,
+  resolveCityTopArtistsComing,
+  resolveCityTrendingVenues,
   resolveWeekendCandidates,
   type StoredHighlightBigTour,
   type StoredHighlightFestival,
+  type StoredHighlightTopArtist,
+  type StoredHighlightTrendingVenue,
 } from "@/utils/getCityHighlights.server";
 import type { Event } from "@/types";
 import { getEventPath } from "@/utils/eventUrl";
@@ -92,6 +96,8 @@ describe("getCityHighlights", () => {
       eventCount30d: 126,
       festivals: [],
       bigTours: [],
+      topArtistsComing: [],
+      trendingVenues: [],
     });
   });
 
@@ -151,6 +157,8 @@ describe("getCityHighlights", () => {
       eventCount30d: 12,
       festivals: [],
       bigTours: [],
+      topArtistsComing: [],
+      trendingVenues: [],
     });
   });
 
@@ -176,6 +184,89 @@ describe("getCityHighlights", () => {
       eventCount30d: 126,
       festivals: [],
       bigTours: [],
+      topArtistsComing: [],
+      trendingVenues: [],
+    });
+  });
+
+  it("maps top_artists_coming and trending_venues when the Phase 3 columns are present", async () => {
+    mockMaybeSingle.mockResolvedValue({
+      data: {
+        weekend_candidate_event_ids: [561104],
+        event_count_30d: 12,
+        festivals: [],
+        big_tours: [],
+        top_artists_coming: [
+          {
+            name: "ALLEYCVT",
+            artist_id: 13,
+            rank: 13,
+            city_count: 4,
+            date: "2027-01-27",
+          },
+        ],
+        trending_venues: [
+          { name: "Belly Up", slug: "belly-up", show_count: 24 },
+        ],
+      },
+      error: null,
+    });
+
+    await expect(getCityHighlights(81)).resolves.toMatchObject({
+      topArtistsComing: [{ name: "ALLEYCVT", date: "2027-01-27" }],
+      trendingVenues: [{ name: "Belly Up", slug: "belly-up", show_count: 24 }],
+    });
+  });
+
+  it("treats null Phase 3 columns as empty arrays", async () => {
+    mockMaybeSingle.mockResolvedValue({
+      data: {
+        weekend_candidate_event_ids: [561104],
+        event_count_30d: 12,
+        festivals: [],
+        big_tours: [],
+        top_artists_coming: null,
+        trending_venues: null,
+      },
+      error: null,
+    });
+
+    await expect(getCityHighlights(81)).resolves.toEqual({
+      weekendCandidateEventIds: [561104],
+      eventCount30d: 12,
+      festivals: [],
+      bigTours: [],
+      topArtistsComing: [],
+      trendingVenues: [],
+    });
+  });
+
+  it("falls back to the Phase 2 row shape when Phase 3 columns are missing", async () => {
+    mockMaybeSingle
+      .mockResolvedValueOnce({
+        data: null,
+        error: {
+          message:
+            "Could not find the 'top_artists_coming' column of 'city_highlights' in the schema cache",
+        },
+      })
+      .mockResolvedValueOnce({
+        data: {
+          weekend_candidate_event_ids: [561104],
+          event_count_30d: 12,
+          festivals: [],
+          big_tours: [],
+        },
+        error: null,
+      });
+
+    await expect(getCityHighlights(81)).resolves.toEqual({
+      weekendCandidateEventIds: [561104],
+      eventCount30d: 12,
+      festivals: [],
+      bigTours: [],
+      topArtistsComing: [],
+      trendingVenues: [],
     });
   });
 });
@@ -452,5 +543,110 @@ describe("resolveCityBigTours", () => {
 
   it("returns an empty list when there are no stored big tours", () => {
     expect(resolveCityBigTours([], "san-diego", [], {}, TODAY)).toEqual([]);
+  });
+});
+
+const storedArtist = (
+  name: string,
+  date: string,
+  extras: Partial<StoredHighlightTopArtist> = {}
+): StoredHighlightTopArtist => ({
+  name,
+  artist_id: extras.artist_id ?? 1,
+  rank: extras.rank ?? 1,
+  city_count: extras.city_count ?? 1,
+  date,
+});
+
+describe("resolveCityTopArtistsComing", () => {
+  it("preserves stored order, drops unresolved artist pages, and caps at 10 after the drop", () => {
+    const stored: StoredHighlightTopArtist[] = [
+      storedArtist("ALLEYCVT", "2027-01-27"),
+      storedArtist("Sylvan Esso", "2027-03-01"),
+      storedArtist("Purity Ring", "2027-02-27"),
+      storedArtist("Effin", "2027-01-23"),
+      storedArtist("TWO LANES", "2027-02-18"),
+      storedArtist("Artifakts", "2027-02-05"),
+      storedArtist("CYCLOPS", "2027-01-22"),
+      storedArtist("parkbreezy", "2027-02-05"),
+      storedArtist("Sidequest", "2027-01-17"),
+      storedArtist("Kayzo", "2027-02-12"),
+      storedArtist("Portugal. The Man", "2027-01-22"),
+      storedArtist("Calvin Harris", "2027-02-01"),
+      storedArtist("Kompany", "2027-02-02"),
+    ];
+
+    const resolved = resolveCityTopArtistsComing(stored, TODAY);
+    expect(resolved.map((artist) => artist.name)).toEqual([
+      "ALLEYCVT",
+      "Sylvan Esso",
+      "Effin",
+      "TWO LANES",
+      "Artifakts",
+      "CYCLOPS",
+      "parkbreezy",
+      "Sidequest",
+      "Kayzo",
+      "Portugal. The Man",
+    ]);
+    expect(resolved).toHaveLength(10);
+    expect(resolved.some((artist) => artist.name === "Purity Ring")).toBe(
+      false
+    );
+    expect(resolved[0].href).toBe("/artist/alleycvt");
+  });
+
+  it("drops artists whose next date is before today and treats missing stored rows as empty", () => {
+    const resolved = resolveCityTopArtistsComing(
+      [
+        storedArtist("ALLEYCVT", "2027-01-01"),
+        storedArtist("Sylvan Esso", "2027-01-02"),
+      ],
+      TODAY
+    );
+    expect(resolved.map((artist) => artist.name)).toEqual(["Sylvan Esso"]);
+    expect(resolveCityTopArtistsComing(null, TODAY)).toEqual([]);
+    expect(resolveCityTopArtistsComing(undefined, TODAY)).toEqual([]);
+  });
+});
+
+describe("resolveCityTrendingVenues", () => {
+  const venues: StoredHighlightTrendingVenue[] = [
+    { name: "Belly Up", slug: "belly-up", show_count: 24 },
+    { name: "Nova SD", slug: "nova-sd", show_count: 12 },
+    { name: "Empty", slug: "", show_count: 9 },
+    { name: "City", slug: "san-diego", show_count: 8 },
+    { name: "3oz Club", slug: "3oz-club", show_count: 10 },
+    {
+      name: "House of Blues San Diego",
+      slug: "house-of-blues-san-diego",
+      show_count: 8,
+    },
+    {
+      name: "Voodoo Room",
+      slug: "voodoo-room-at-the-house-of-blues-san-diego",
+      show_count: 8,
+    },
+    { name: "Observatory", slug: "the-observatory-north-park", show_count: 7 },
+    { name: "Extra", slug: "extra-room", show_count: 6 },
+  ];
+
+  it("keeps stored order, skips empty or city slugs, and caps at 6", () => {
+    const resolved = resolveCityTrendingVenues(venues, "san-diego");
+    expect(resolved.map((venue) => venue.slug)).toEqual([
+      "belly-up",
+      "nova-sd",
+      "3oz-club",
+      "house-of-blues-san-diego",
+      "voodoo-room-at-the-house-of-blues-san-diego",
+      "the-observatory-north-park",
+    ]);
+    expect(resolved[0].href).toBe("/events/san-diego/venues/belly-up");
+    expect(resolved).toHaveLength(6);
+  });
+
+  it("treats missing stored rows as empty", () => {
+    expect(resolveCityTrendingVenues(null, "san-diego")).toEqual([]);
+    expect(resolveCityTrendingVenues(undefined, "san-diego")).toEqual([]);
   });
 });
