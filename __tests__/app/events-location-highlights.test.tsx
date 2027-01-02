@@ -85,6 +85,42 @@ describe("EventsLocation city_highlights fallbacks", () => {
     expect(mockGetCityHighlights).toHaveBeenCalledWith(81);
   });
 
+  it("renders the city page when highlights use the old Phase 1 row shape", async () => {
+    mockGetCityHighlights.mockResolvedValue({
+      weekendCandidateEventIds: [1279872536],
+      eventCount30d: 1,
+    });
+
+    const page = await EventsLocation({
+      slug: "san-diego",
+      initialPage: 1,
+    });
+    const html = renderToString(page);
+
+    expect(html).toContain("San Diego");
+    expect(html).toContain("Starcrawler");
+    expect(html).toContain("This Weekend in San Diego");
+  });
+
+  it("renders the city page when Phase 2 highlight columns are null", async () => {
+    mockGetCityHighlights.mockResolvedValue({
+      weekendCandidateEventIds: [1279872536],
+      eventCount30d: 1,
+      festivals: null,
+      bigTours: null,
+    });
+
+    const page = await EventsLocation({
+      slug: "san-diego",
+      initialPage: 1,
+    });
+    const html = renderToString(page);
+
+    expect(html).toContain("San Diego");
+    expect(html).toContain("Starcrawler");
+    expect(html).toContain("This Weekend in San Diego");
+  });
+
   it("renders the city page when the city has no city_highlights row", async () => {
     mockGetCityHighlights.mockResolvedValue(null);
 
@@ -115,5 +151,6 @@ describe("EventsLocation city_highlights fallbacks", () => {
 
     expect(mockGetCityHighlights).not.toHaveBeenCalled();
     expect(html).not.toContain("data-city-weekend-carousel");
+    expect(html).not.toContain("Major Festivals");
   });
 });

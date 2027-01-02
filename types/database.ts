@@ -72,6 +72,8 @@ export type Database = {
           location_id: number;
           weekend_candidate_event_ids: number[];
           event_count_30d: number;
+          festivals: unknown;
+          big_tours: unknown;
           updated_at: string;
         };
         Insert: Omit<

@@ -3,19 +3,78 @@ import { unstable_cache } from "next/cache";
 import supabase from "@/features/Supabase";
 import type { Event } from "@/types";
 import type { DroppedEventIds } from "@/utils/sdhmEvents.server";
-import { getEventCitySlug, getEventPath } from "@/utils/eventUrl";
+import { getEventCitySlug, getEventPath, todayPacific } from "@/utils/eventUrl";
 import { getFirstArtistImageId } from "@/utils/artistImageLookup";
 import { getArtistImageUrl, toArtistWebpUrl } from "@/utils/artistImageUrl";
-import { buildGoHref } from "@/utils/affiliateGo";
+import { buildBookSeatsGoHref, buildGoHref } from "@/utils/affiliateGo";
 import {
   buildTicketTracking,
   type TicketTracking,
 } from "@/utils/affiliateTracking";
+import {
+  curatedFestivalsForCity,
+  festivalMatchesEvent,
+  type BookSeatsFestival,
+} from "@/utils/bookseatsFestivals.server";
 import setDates from "@/utils/setDates";
+
+export interface StoredHighlightFestival {
+  event_id: number;
+  source: string;
+  name: string;
+  start_date: string;
+  end_date: string;
+  venue: string;
+  headliner: string;
+  headliner_artist_id: number | null;
+  image: string | null;
+}
+
+export interface StoredHighlightBigTour {
+  rank: number;
+  artist_id: number | null;
+  name: string;
+  event_id: number;
+  date: string;
+  venue: string;
+}
 
 export interface CityHighlights {
   weekendCandidateEventIds: number[];
   eventCount30d: number;
+  festivals: StoredHighlightFestival[];
+  bigTours: StoredHighlightBigTour[];
+}
+
+export interface CityFestivalItem {
+  key: string;
+  name: string;
+  startDate: string;
+  endDate: string;
+  dateLabel: string;
+  venueName: string;
+  imageUrl: string;
+  /** Internal /events/... path when backed by an event, else /go/bs/{id} for curated-only. */
+  mainHref: string;
+  mainIsExternal: boolean;
+  /** Optional Ticketmaster /go link when matched event is Ticketmaster-ticketed. */
+  ticketHref: string | null;
+  ticketTracking: TicketTracking | null;
+  /** Subtle secondary BookSeats /go/bs/{id} link for curated entries that also have an internal event page. */
+  bookseatsFestivalId: string | null;
+  bookseatsHref: string | null;
+}
+
+export interface CityBigTourItem {
+  key: string;
+  rank: number;
+  artistId: number | null;
+  artistName: string;
+  date: string;
+  dateLabel: string;
+  venueName: string;
+  ticketHref: string | null;
+  ticketTracking: TicketTracking | null;
 }
 
 export interface WeekendCandidateEvent {
@@ -33,42 +92,92 @@ export interface WeekendCandidateEvent {
 interface CityHighlightsRow {
   weekend_candidate_event_ids: number[] | null;
   event_count_30d: number | null;
+  festivals?: unknown;
+  big_tours?: unknown;
 }
+
+const PHASE1_SELECT = "weekend_candidate_event_ids, event_count_30d";
+const PHASE2_SELECT = `${PHASE1_SELECT}, festivals, big_tours`;
+
+const isStoredFestival = (v: unknown): v is StoredHighlightFestival =>
+  typeof v === "object" &&
+  v !== null &&
+  typeof (v as StoredHighlightFestival).event_id === "number" &&
+  typeof (v as StoredHighlightFestival).name === "string" &&
+  typeof (v as StoredHighlightFestival).start_date === "string" &&
+  typeof (v as StoredHighlightFestival).end_date === "string";
+
+const isStoredBigTour = (v: unknown): v is StoredHighlightBigTour =>
+  typeof v === "object" &&
+  v !== null &&
+  typeof (v as StoredHighlightBigTour).rank === "number" &&
+  typeof (v as StoredHighlightBigTour).name === "string" &&
+  typeof (v as StoredHighlightBigTour).event_id === "number" &&
+  typeof (v as StoredHighlightBigTour).date === "string";
+
+const isMissingPhase2ColumnError = (message: string): boolean =>
+  /festivals|big_tours/i.test(message) &&
+  /(does not exist|could not find|schema cache)/i.test(message);
+
+const mapCityHighlightsRow = (row: CityHighlightsRow): CityHighlights => {
+  const ids = Array.isArray(row.weekend_candidate_event_ids)
+    ? row.weekend_candidate_event_ids
+        .map((value) => Number(value))
+        .filter((value) => Number.isFinite(value))
+    : [];
+  const festivals = Array.isArray(row.festivals)
+    ? row.festivals.filter(isStoredFestival)
+    : [];
+  const bigTours = Array.isArray(row.big_tours)
+    ? row.big_tours.filter(isStoredBigTour)
+    : [];
+
+  return {
+    weekendCandidateEventIds: ids,
+    eventCount30d: Number(row.event_count_30d ?? 0),
+    festivals,
+    bigTours,
+  };
+};
 
 const queryCityHighlights = async (
   locationId: number
 ): Promise<CityHighlights | null> => {
   if (!supabase) throw new Error("Supabase not configured");
 
-  const { data, error } = await supabase
+  const phase2 = await supabase
     .from("city_highlights")
-    .select("weekend_candidate_event_ids, event_count_30d")
+    .select(PHASE2_SELECT)
     .eq("location_id", locationId)
     .maybeSingle();
 
-  if (error) {
-    throw new Error(`city_highlights query failed: ${error.message}`);
+  if (phase2.error && isMissingPhase2ColumnError(phase2.error.message)) {
+    const phase1 = await supabase
+      .from("city_highlights")
+      .select(PHASE1_SELECT)
+      .eq("location_id", locationId)
+      .maybeSingle();
+
+    if (phase1.error) {
+      throw new Error(`city_highlights query failed: ${phase1.error.message}`);
+    }
+    if (!phase1.data) return null;
+    return mapCityHighlightsRow(phase1.data as CityHighlightsRow);
   }
-  if (!data) return null;
 
-  const row = data as CityHighlightsRow;
-  const ids = Array.isArray(row.weekend_candidate_event_ids)
-    ? row.weekend_candidate_event_ids
-        .map((value) => Number(value))
-        .filter((value) => Number.isFinite(value))
-    : [];
+  if (phase2.error) {
+    throw new Error(`city_highlights query failed: ${phase2.error.message}`);
+  }
+  if (!phase2.data) return null;
 
-  return {
-    weekendCandidateEventIds: ids,
-    eventCount30d: Number(row.event_count_30d ?? 0),
-  };
+  return mapCityHighlightsRow(phase2.data as CityHighlightsRow);
 };
 
 const loadCityHighlights = cache(
   async (locationId: number): Promise<CityHighlights | null> =>
     unstable_cache(
       () => queryCityHighlights(locationId),
-      ["city-highlights-v1", String(locationId)],
+      ["city-highlights-v2", String(locationId)],
       { revalidate: 86400, tags: [`city-highlights-${locationId}`] }
     )()
 );
@@ -170,4 +279,246 @@ export function resolveWeekendCandidates(
   }
 
   return resolved;
+}
+
+const MAX_CITY_FESTIVALS = 10;
+const MAX_CITY_BIG_TOURS = 10;
+
+const fmtShortDate = (iso: string): string =>
+  new Date(`${iso.slice(0, 10)}T12:00:00Z`).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+
+const fmtFestivalRange = (start: string, end: string): string =>
+  start.slice(0, 10) === end.slice(0, 10)
+    ? fmtShortDate(start)
+    : `${fmtShortDate(start)} – ${fmtShortDate(end)}`;
+
+const syntheticFestivalEvent = (
+  f: StoredHighlightFestival,
+  locationId: number
+): Event =>
+  ({
+    id: f.event_id,
+    location_id: locationId,
+    name: f.name,
+    date: f.start_date,
+    source: f.source,
+    venue: { name: f.venue || "" },
+    artistlist: f.headliner ? [{ name: f.headliner }] : [],
+  }) as unknown as Event;
+
+/**
+ * Merges DB highlight festivals (EDM Train, 180d) with curated BookSeats festivals
+ * from data/bookseatsFestivals.json using the existing alias matcher (#225/#226).
+ */
+export function resolveCityFestivals(
+  stored: StoredHighlightFestival[],
+  citySlug: string,
+  locationId: number,
+  events: Event[],
+  droppedIds: DroppedEventIds,
+  today: string = todayPacific(),
+  curatedOverride?: BookSeatsFestival[]
+): CityFestivalItem[] {
+  const byId = new Map<string, Event>(
+    events.map((event) => [String(event.id), event])
+  );
+  const curated = curatedOverride ?? curatedFestivalsForCity(citySlug, today);
+  const matchedCuratedIds = new Set<string>();
+  const seenEventIds = new Set<string>();
+  const merged: CityFestivalItem[] = [];
+
+  for (const item of stored) {
+    if (item.end_date < today) continue;
+    const rawId = String(item.event_id);
+    const resolvedId = droppedIds[rawId] ?? rawId;
+    if (seenEventIds.has(resolvedId)) continue;
+    seenEventIds.add(resolvedId);
+
+    const liveEvent = byId.get(resolvedId);
+    const matchTarget = liveEvent ?? syntheticFestivalEvent(item, locationId);
+
+    const matchedCurated = curated.find(
+      (c) =>
+        !matchedCuratedIds.has(c.id) && festivalMatchesEvent(c, matchTarget)
+    );
+    if (matchedCurated) matchedCuratedIds.add(matchedCurated.id);
+
+    const eventPath = getEventPath(matchTarget, citySlug);
+    if (!eventPath) continue;
+
+    const startDate = matchedCurated
+      ? matchedCurated.startDate < item.start_date
+        ? matchedCurated.startDate
+        : item.start_date
+      : item.start_date;
+    const endDate = matchedCurated
+      ? matchedCurated.endDate > item.end_date
+        ? matchedCurated.endDate
+        : item.end_date
+      : item.end_date;
+
+    const source = liveEvent?.source ?? liveEvent?.eventSource ?? item.source;
+    const hasTicketmasterLink =
+      source === "ticketmaster" &&
+      Boolean(liveEvent?.ticketUrl || liveEvent?.link);
+    const ticketHref =
+      hasTicketmasterLink && liveEvent
+        ? buildGoHref(liveEvent.id, "city_festivals", citySlug)
+        : null;
+    const ticketTracking =
+      ticketHref && liveEvent
+        ? buildTicketTracking(liveEvent, "city_festivals", merged.length + 1)
+        : null;
+
+    const rawImg =
+      liveEvent?.image ||
+      item.image ||
+      (item.headliner_artist_id
+        ? getArtistImageUrl(item.headliner_artist_id)
+        : "");
+    const imageUrl = rawImg ? toArtistWebpUrl(rawImg) : "";
+
+    merged.push({
+      key: `fest-${resolvedId}`,
+      name: matchedCurated?.name ?? item.name,
+      startDate,
+      endDate,
+      dateLabel: fmtFestivalRange(startDate, endDate),
+      venueName: liveEvent?.venue?.name?.trim() || item.venue || "",
+      imageUrl,
+      mainHref: eventPath,
+      mainIsExternal: false,
+      ticketHref,
+      ticketTracking,
+      bookseatsFestivalId: matchedCurated?.id ?? null,
+      bookseatsHref: matchedCurated
+        ? buildBookSeatsGoHref(matchedCurated.id)
+        : null,
+    });
+  }
+
+  for (const c of curated) {
+    if (matchedCuratedIds.has(c.id)) continue;
+    if (c.endDate < today) continue;
+    // Also check live upcoming events in case an event matched outside festivalind
+    const liveMatch = events.find((e) => festivalMatchesEvent(c, e));
+    if (liveMatch) {
+      const eventPath = getEventPath(liveMatch, citySlug);
+      if (eventPath && !seenEventIds.has(String(liveMatch.id))) {
+        seenEventIds.add(String(liveMatch.id));
+        const source = liveMatch.source ?? liveMatch.eventSource ?? "";
+        const hasTm =
+          source === "ticketmaster" &&
+          Boolean(liveMatch.ticketUrl || liveMatch.link);
+        const ticketHref = hasTm
+          ? buildGoHref(liveMatch.id, "city_festivals", citySlug)
+          : null;
+        merged.push({
+          key: `fest-curated-${c.id}`,
+          name: c.name,
+          startDate: c.startDate,
+          endDate: c.endDate,
+          dateLabel: fmtFestivalRange(c.startDate, c.endDate),
+          venueName: liveMatch.venue?.name?.trim() || "",
+          imageUrl: liveMatch.image ? toArtistWebpUrl(liveMatch.image) : "",
+          mainHref: eventPath,
+          mainIsExternal: false,
+          ticketHref,
+          ticketTracking: ticketHref
+            ? buildTicketTracking(
+                liveMatch,
+                "city_festivals",
+                merged.length + 1
+              )
+            : null,
+          bookseatsFestivalId: c.id,
+          bookseatsHref: buildBookSeatsGoHref(c.id),
+        });
+        continue;
+      }
+    }
+
+    const bsHref = buildBookSeatsGoHref(c.id);
+    merged.push({
+      key: `fest-bs-${c.id}`,
+      name: c.name,
+      startDate: c.startDate,
+      endDate: c.endDate,
+      dateLabel: fmtFestivalRange(c.startDate, c.endDate),
+      venueName: "",
+      imageUrl: "",
+      mainHref: bsHref,
+      mainIsExternal: true,
+      ticketHref: null,
+      ticketTracking: null,
+      bookseatsFestivalId: c.id,
+      bookseatsHref: bsHref,
+    });
+  }
+
+  return merged
+    .sort(
+      (a, b) =>
+        a.startDate.localeCompare(b.startDate) || a.key.localeCompare(b.key)
+    )
+    .slice(0, MAX_CITY_FESTIVALS);
+}
+
+/**
+ * Resolves stored Big Tours (topartists rank 1..100) for a city, preserving
+ * topartists rank order and enriching with Ticketmaster /go links when the
+ * event is present in the cached city payload.
+ */
+export function resolveCityBigTours(
+  stored: StoredHighlightBigTour[],
+  citySlug: string,
+  events: Event[],
+  droppedIds: DroppedEventIds,
+  today: string = todayPacific()
+): CityBigTourItem[] {
+  const byId = new Map<string, Event>(
+    events.map((event) => [String(event.id), event])
+  );
+  const sorted = [...stored]
+    .filter((t) => t.date >= today)
+    .sort((a, b) => a.rank - b.rank);
+
+  const items: CityBigTourItem[] = [];
+  for (const tour of sorted) {
+    if (items.length >= MAX_CITY_BIG_TOURS) break;
+    const rawId = String(tour.event_id);
+    const resolvedId = droppedIds[rawId] ?? rawId;
+    const liveEvent = byId.get(resolvedId);
+
+    const source = liveEvent?.source ?? liveEvent?.eventSource ?? "";
+    const hasTm =
+      source === "ticketmaster" &&
+      Boolean(liveEvent?.ticketUrl || liveEvent?.link);
+    const ticketHref =
+      hasTm && liveEvent
+        ? buildGoHref(liveEvent.id, "city_big_tours", citySlug)
+        : null;
+
+    items.push({
+      key: `tour-${tour.rank}-${resolvedId}`,
+      rank: tour.rank,
+      artistId: tour.artist_id,
+      artistName: tour.name,
+      date: tour.date.slice(0, 10),
+      dateLabel: fmtShortDate(tour.date),
+      venueName: liveEvent?.venue?.name?.trim() || tour.venue || "",
+      ticketHref,
+      ticketTracking:
+        ticketHref && liveEvent
+          ? buildTicketTracking(liveEvent, "city_big_tours", items.length + 1)
+          : null,
+    });
+  }
+
+  return items;
 }

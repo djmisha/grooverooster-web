@@ -148,6 +148,20 @@ export const unmatchedFestivalsForCity = (
     }));
 };
 
+/** All upcoming curated BookSeats festivals for one city, soonest first (server-only). */
+export const curatedFestivalsForCity = (
+  citySlug: string,
+  today: string = todayPacific()
+): BookSeatsFestival[] =>
+  festivals
+    .filter(
+      (festival) => festival.citySlug === citySlug && festival.endDate >= today
+    )
+    .sort(
+      (a, b) =>
+        a.startDate.localeCompare(b.startDate) || a.id.localeCompare(b.id)
+    );
+
 export interface HomepageFestival extends BookSeatsFestivalSummary {
   citySlug: string;
 }

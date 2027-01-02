@@ -45,7 +45,7 @@ jest.mock("@/utils/bookseatsFestivals.server", () => ({
 import EventsModule from "@/components/EventsModule/EventsModule";
 import ArtistEventsList from "@/components/ArtistEventsList/ArtistEventsList";
 import VenueEventsList from "@/components/VenueEventsList/VenueEventsList";
-import FestivalPackagesCard from "@/components/FestivalPackagesCard/FestivalPackagesCard";
+import CityFestivalsToursSection from "@/components/CityFestivalsTours/CityFestivalsToursSection";
 import CityWeekendSection from "@/components/CityWeekend/CityWeekendSection";
 import UpcomingFestivalsRow from "@/components/Homepage/UpcomingFestivalsRow";
 import EventPage from "@/app/events/[id]/[page]/EventPage";
@@ -307,12 +307,49 @@ describe("event lists hide past rows", () => {
     expectGuarded(container, items, "li");
   });
 
-  it("guards FestivalPackagesCard using the festival end date", async () => {
+  it("guards CityFestivalsToursSection using festival end dates and tour dates", async () => {
     const items = fixtures(3);
+    const cityFestivals = items.map((f) => ({
+      key: `fest-${f.id}`,
+      name: f.name,
+      startDate: "2026-12-29",
+      endDate: f.date,
+      dateLabel: f.date,
+      venueName: "Venue A",
+      imageUrl: "",
+      mainHref: `/events/san-diego/guard-show-${f.id}`,
+      mainIsExternal: false,
+      ticketHref: null,
+      ticketTracking: null,
+      bookseatsFestivalId: null,
+      bookseatsHref: null,
+    }));
+    const cityBigTours = items.map((f) => ({
+      key: `tour-${f.id}`,
+      rank: f.id,
+      artistId: f.id,
+      artistName: f.name,
+      date: f.date,
+      dateLabel: f.date,
+      venueName: "Venue A",
+      ticketHref: null,
+      ticketTracking: null,
+    }));
     await render(
-      <FestivalPackagesCard city="San Diego" festivals={festivals(items)} />
+      <CityFestivalsToursSection
+        city="San Diego"
+        festivals={cityFestivals}
+        bigTours={cityBigTours}
+      />
     );
-    expectGuarded(container, items, "li");
+    const festivalList = container.querySelector("h3")?.parentElement;
+    expect(festivalList).toBeDefined();
+    expectGuarded(festivalList as HTMLElement, items, "li");
+    const tourHeading = Array.from(container.querySelectorAll("h3")).find(
+      (heading) => heading.textContent === "Big Tours"
+    );
+    expect(tourHeading).toBeDefined();
+    expectGuarded(tourHeading!.parentElement as HTMLElement, items, "li");
   });
 
   it("guards CityWeekendSection", async () => {
@@ -345,8 +382,7 @@ const allowedEventLinkFiles: Record<string, string> = {
   "app/events/[id]/venues/loadCityVenues.ts":
     "Loads data for the tested VenueEventsList",
   "app/events/[id]/EventsLocation.tsx":
-    "Renders the tested EventsModule and CityWeekendSection; CityIntro has no event links",
-  "components/FestivalPackagesCard/FestivalPackagesCard.tsx": "Render test",
+    "Renders the tested EventsModule, CityWeekendSection, and CityFestivalsToursSection; CityIntro has no event links",
   "components/Homepage/UpcomingFestivalsRow.tsx": "Render test",
   "components/Homepage/BookSeatsPackageLink.tsx":
     "Single link inside the tested UpcomingFestivalsRow",
