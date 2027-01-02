@@ -76,6 +76,7 @@ const assertNoPersonalLogs = () => {
   expect(text).not.toContain(TEST_EMAIL);
   expect(text).not.toContain(TEST_NAME);
   expect(text.toLowerCase()).not.toContain(TEST_EMAIL.toLowerCase());
+  expect(text).not.toContain(TEST_IP);
 };
 
 const mockTurnstileSuccess = () => {
@@ -265,24 +266,116 @@ describe("POST /api/signup", () => {
     assertNoPersonalLogs();
   });
 
-  it("returns 400 when CF-Connecting-IP is missing even if X-Forwarded-For is set", async () => {
+  const remoteIpFromTurnstile = () => {
+    const [, init] = (global.fetch as jest.Mock).mock.calls[0] as [
+      string,
+      RequestInit,
+    ];
+    return new URLSearchParams(String(init.body)).get("remoteip");
+  };
+
+  it("prefers a valid CF-Connecting-IP over X-Forwarded-For", async () => {
+    const response = await POST(
+      makePost(validBody, {
+        "Content-Type": "application/json",
+        "CF-Connecting-IP": TEST_IP,
+        "X-Forwarded-For": "198.51.100.9, 203.0.113.10",
+      })
+    );
+    expect(response.status).toBe(200);
+    assertSafe(response);
+    expect(remoteIpFromTurnstile()).toBe(TEST_IP);
+    assertNoPersonalLogs();
+    expect(logText()).not.toContain("198.51.100.9");
+    expect(logText()).not.toContain("203.0.113.10");
+  });
+
+  it("uses the last X-Forwarded-For hop when CF-Connecting-IP is missing", async () => {
     const response = await POST(
       makePost(validBody, {
         "Content-Type": "application/json",
         "X-Forwarded-For": TEST_IP,
       })
     );
+    expect(response.status).toBe(200);
+    assertSafe(response);
+    expect(remoteIpFromTurnstile()).toBe(TEST_IP);
+    expect(mockUpsert).toHaveBeenCalledTimes(1);
+    assertNoPersonalLogs();
+  });
+
+  it("ignores spoofed earlier X-Forwarded-For entries", async () => {
+    const response = await POST(
+      makePost(validBody, {
+        "Content-Type": "application/json",
+        "X-Forwarded-For": "8.8.8.8, 198.51.100.9, " + TEST_IP,
+      })
+    );
+    expect(response.status).toBe(200);
+    assertSafe(response);
+    expect(remoteIpFromTurnstile()).toBe(TEST_IP);
+    expect(remoteIpFromTurnstile()).not.toBe("8.8.8.8");
+    assertNoPersonalLogs();
+    expect(logText()).not.toContain("8.8.8.8");
+    expect(logText()).not.toContain("198.51.100.9");
+  });
+
+  const expectMissingClientIp = async (headers: Record<string, string>) => {
+    const response = await POST(makePost(validBody, headers));
     expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ message: "Invalid request." });
     assertSafe(response);
     expect(mockUpsert).not.toHaveBeenCalled();
     expect(global.fetch).not.toHaveBeenCalled();
+    expect(errorSpy).toHaveBeenCalledWith("[signup] missing client ip count=1");
+    assertNoPersonalLogs();
+    expect(logText()).not.toContain("8.8.8.8");
+  };
+
+  it("returns 400 for an invalid CF-Connecting-IP", async () => {
+    await expectMissingClientIp({
+      "Content-Type": "application/json",
+      "CF-Connecting-IP": "not-an-ip",
+    });
+  });
+
+  it("returns 400 for a garbage last X-Forwarded-For hop", async () => {
+    await expectMissingClientIp({
+      "Content-Type": "application/json",
+      "X-Forwarded-For": "8.8.8.8, not-an-ip",
+    });
+  });
+
+  it("returns 400 for invalid CF-Connecting-IP and garbage X-Forwarded-For", async () => {
+    await expectMissingClientIp({
+      "Content-Type": "application/json",
+      "CF-Connecting-IP": "999.999.999.999",
+      "X-Forwarded-For": "also-bad",
+    });
+  });
+
+  it("returns 400 when neither CF-Connecting-IP nor X-Forwarded-For is set", async () => {
+    const response = await POST(
+      makePost(validBody, {
+        "Content-Type": "application/json",
+      })
+    );
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ message: "Invalid request." });
+    assertSafe(response);
+    expect(mockUpsert).not.toHaveBeenCalled();
+    expect(global.fetch).not.toHaveBeenCalled();
+    expect(errorSpy).toHaveBeenCalledWith("[signup] missing client ip count=1");
     assertNoPersonalLogs();
   });
 
   it("returns 400 for a failed captcha without writing", async () => {
     global.fetch = jest.fn().mockResolvedValue({
       ok: true,
-      json: async () => ({ success: false }),
+      json: async () => ({
+        success: false,
+        "error-codes": ["invalid-input-response", "timeout-or-duplicate"],
+      }),
     }) as unknown as typeof fetch;
 
     const response = await POST(makePost(validBody));
@@ -292,6 +385,9 @@ describe("POST /api/signup", () => {
     });
     assertSafe(response);
     expect(mockUpsert).not.toHaveBeenCalled();
+    expect(errorSpy).toHaveBeenCalledWith(
+      "[signup] turnstile failed count=1 codes=invalid-input-response,timeout-or-duplicate"
+    );
     assertNoPersonalLogs();
   });
 
@@ -351,6 +447,9 @@ describe("POST /api/signup", () => {
     expect(response.status).toBe(400);
     assertSafe(response);
     expect(mockUpsert).not.toHaveBeenCalled();
+    expect(errorSpy).toHaveBeenCalledWith(
+      "[signup] turnstile failed count=1 status=403"
+    );
     assertNoPersonalLogs();
   });
 
@@ -377,6 +476,9 @@ describe("POST /api/signup", () => {
     expect(response.status).toBe(400);
     assertSafe(response);
     expect(mockUpsert).not.toHaveBeenCalled();
+    expect(errorSpy).toHaveBeenCalledWith(
+      "[signup] turnstile failed count=1 timeout"
+    );
     assertNoPersonalLogs();
   });
 

@@ -135,10 +135,11 @@ describe("SignupBox", () => {
     loadSignupBox(SITE_KEY);
     renderBox();
 
-    expect(container.textContent).toContain("Get San Diego event updates");
+    expect(container.textContent).toContain("Get weekly San Diego event picks");
     expect(container.textContent).toContain(
-      "Leave your email and we'll keep you posted. No account needed."
+      "Top upcoming shows in San Diego, sent weekly."
     );
+    expect(container.textContent).not.toContain("No account needed");
     expect(turnstileScripts()).toHaveLength(0);
 
     const name = container.querySelector("#signup-name") as HTMLInputElement;
@@ -207,6 +208,29 @@ describe("SignupBox", () => {
       expect(container.textContent).not.toContain("You're on the list");
     }
   );
+
+  it("shows the verification message when a 400 body says verification failed", async () => {
+    loadSignupBox(SITE_KEY);
+    installTurnstile();
+    global.fetch = jest.fn().mockResolvedValue({
+      status: 400,
+      json: async () => ({
+        message: "Verification failed. Please try again.",
+      }),
+    }) as unknown as typeof fetch;
+
+    renderBox();
+    fillValidFields();
+    await focusForm();
+    await submitForm();
+
+    expect(container.textContent).toContain(
+      "Verification failed. Please try again."
+    );
+    expect(container.textContent).not.toContain(
+      "Please check your details and complete the verification again."
+    );
+  });
 
   it("does not send a request when the email is invalid", async () => {
     loadSignupBox(SITE_KEY);
