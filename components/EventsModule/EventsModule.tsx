@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState, useMemo } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { scrollToAllEvents, scrollToPageTop } from "@/utils/scrollUtils";
@@ -17,6 +18,9 @@ import CityWeekendSection from "@/components/CityWeekend/CityWeekendSection";
 import CityFestivalsToursSection from "@/components/CityFestivalsTours/CityFestivalsToursSection";
 import CityTopArtistsComing from "@/components/CityTopArtists/CityTopArtistsComing";
 import CityTrendingVenues from "@/components/CityTrendingVenues/CityTrendingVenues";
+
+// Separate chunk, server-rendered into the cached HTML (ssr stays on).
+const SignupBox = dynamic(() => import("@/components/SignupBox/SignupBox"));
 import LoadingIndicator from "@/components/LoadingIndicator/LoadingIndicator";
 import type {
   CityBigTourItem,
@@ -394,6 +398,10 @@ const EventsModule = ({
               citySlug={locationSlug}
               venues={trendingVenues}
             />
+          )}
+
+          {showCityDetails && city && (
+            <SignupBox city={city} citySlug={locationSlug} />
           )}
 
           <div id="all-events" className="scroll-mt-24">

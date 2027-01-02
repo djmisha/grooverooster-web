@@ -194,6 +194,10 @@ export default function Page() {
             <p>Usage Data</p>
           </li>
         </ul>
+        <p>
+          If you sign up for event updates, we collect your name, email address
+          and optional music genres to provide those updates.
+        </p>
         <h4>Usage Data</h4>
         <p>Usage Data is collected automatically when using the Service.</p>
         <p>
