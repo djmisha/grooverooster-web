@@ -200,6 +200,9 @@ BEGIN
 END;
 $function$;
 
+-- Lock down RPC access; pg_cron runs as postgres and is unaffected.
+REVOKE EXECUTE ON FUNCTION public.refresh_city_highlights() FROM PUBLIC, anon, authenticated;
+
 -- 3) Schedule Mon & Thu at 11:00 UTC (3:00 AM PST / 4:00 AM PDT)
 SELECT cron.schedule(
   'refresh-city-highlights',
