@@ -24,6 +24,8 @@ export const GO_PLACEMENTS = [
   "artist_page",
   "home_near_you",
   "city_weekend",
+  "city_festivals",
+  "city_big_tours",
   // Legacy: old cached popup HTML links to /go/{id}?p=related_events. Unknown p returns 400, so keep accepting it.
   "related_events",
   "footer",

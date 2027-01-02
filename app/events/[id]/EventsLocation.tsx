@@ -24,10 +24,11 @@ import {
 } from "@/utils/getEvents.server";
 import {
   getCityHighlights,
+  resolveCityBigTours,
+  resolveCityFestivals,
   resolveWeekendCandidates,
 } from "@/utils/getCityHighlights.server";
 import type { DroppedEventIds } from "@/utils/sdhmEvents.server";
-import { unmatchedFestivalsForCity } from "@/utils/bookseatsFestivals.server";
 import { getCanonicalUrl } from "@/utils/canonicalUrl";
 import { getEventsPageHref, getTotalPages } from "@/utils/pagination";
 import { stateRobots } from "@/utils/stateRobots";
@@ -341,9 +342,24 @@ export default async function EventsLocation({
       : [];
   const eventCount30d =
     initialPage === 1 ? (highlights?.eventCount30d ?? null) : null;
-  const festivalPackages =
+  const cityFestivals =
     initialPage === 1
-      ? unmatchedFestivalsForCity(locationData.slug, upcomingEvents)
+      ? resolveCityFestivals(
+          highlights?.festivals ?? [],
+          locationData.slug,
+          locationId,
+          upcomingEvents,
+          droppedIds
+        )
+      : [];
+  const cityBigTours =
+    initialPage === 1
+      ? resolveCityBigTours(
+          highlights?.bigTours ?? [],
+          locationData.slug,
+          upcomingEvents,
+          droppedIds
+        )
       : [];
   const popularVenueLinks =
     initialPage === 1
@@ -392,8 +408,9 @@ export default async function EventsLocation({
         popularVenues={
           popularVenueLinks.length >= 3 ? popularVenueLinks : undefined
         }
-        festivalPackages={festivalPackages}
         weekendCandidates={weekendCandidates}
+        cityFestivals={cityFestivals}
+        cityBigTours={cityBigTours}
         eventCount30d={eventCount30d}
       />
       {initialPage === 1 && intro && intro.eventCount > 0 && (

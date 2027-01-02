@@ -7,6 +7,7 @@ import {
   hasBlockedRedirectQuery,
   isAllowedRedirectTarget,
   isBookSeatsUrl,
+  isGoPlacement,
   toPublicEvent,
   toPublicEvents,
 } from "@/utils/affiliateGo";
@@ -32,6 +33,13 @@ const makeEvent = (overrides: Partial<Event> = {}): Event => ({
   link: IMPACT,
   ticketUrl: IMPACT,
   ...overrides,
+});
+
+describe("isGoPlacement", () => {
+  it("accepts city_festivals and city_big_tours", () => {
+    expect(isGoPlacement("city_festivals")).toBe(true);
+    expect(isGoPlacement("city_big_tours")).toBe(true);
+  });
 });
 
 describe("buildGoHref", () => {

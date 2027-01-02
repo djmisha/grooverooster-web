@@ -17,6 +17,8 @@ const TICKET_PLACEMENTS: ReadonlySet<string> = new Set([
   "artist_page",
   "home_near_you",
   "city_weekend",
+  "city_festivals",
+  "city_big_tours",
   "unknown",
 ]);
 

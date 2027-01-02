@@ -15,10 +15,13 @@ import GenreNav from "@/components/GenreNav/GenreNav";
 import CityIntro from "@/components/CityIntro/CityIntro";
 import type { PopularVenueLink } from "@/components/CityIntro/CityIntro";
 import CityWeekendSection from "@/components/CityWeekend/CityWeekendSection";
+import CityFestivalsToursSection from "@/components/CityFestivalsTours/CityFestivalsToursSection";
 import LoadingIndicator from "@/components/LoadingIndicator/LoadingIndicator";
-import FestivalPackagesCard from "@/components/FestivalPackagesCard/FestivalPackagesCard";
-import type { BookSeatsFestivalSummary } from "@/utils/bookseatsFestivals.server";
-import type { WeekendCandidateEvent } from "@/utils/getCityHighlights.server";
+import type {
+  CityBigTourItem,
+  CityFestivalItem,
+  WeekendCandidateEvent,
+} from "@/utils/getCityHighlights.server";
 import { useEventModalManager } from "@/hooks/useEventModal";
 import { Event, Location } from "@/types";
 import { CityIntro as CityIntroData } from "@/utils/cityIntro";
@@ -39,8 +42,9 @@ interface EventsModuleProps {
   eventId?: string;
   intro?: CityIntroData | null;
   popularVenues?: PopularVenueLink[];
-  festivalPackages?: BookSeatsFestivalSummary[];
   weekendCandidates?: WeekendCandidateEvent[];
+  cityFestivals?: CityFestivalItem[];
+  cityBigTours?: CityBigTourItem[];
   eventCount30d?: number | null;
 }
 
@@ -55,8 +59,9 @@ const EventsModule = ({
   eventId: _eventId,
   intro = null,
   popularVenues,
-  festivalPackages = [],
   weekendCandidates = [],
+  cityFestivals = [],
+  cityBigTours = [],
   eventCount30d = null,
 }: EventsModuleProps) => {
   const router = useRouter();
@@ -356,6 +361,16 @@ const EventsModule = ({
             <CityWeekendSection city={city} candidates={weekendCandidates} />
           )}
 
+          {showCityDetails &&
+            city &&
+            (cityFestivals.length > 0 || cityBigTours.length > 0) && (
+              <CityFestivalsToursSection
+                city={city}
+                festivals={cityFestivals}
+                bigTours={cityBigTours}
+              />
+            )}
+
           {showCityDetails && intro && intro.eventCount > 0 && city && (
             <CityIntro
               city={city}
@@ -364,10 +379,6 @@ const EventsModule = ({
               popularVenues={popularVenues}
               eventCount30d={eventCount30d}
             />
-          )}
-
-          {showCityDetails && city && festivalPackages.length > 0 && (
-            <FestivalPackagesCard city={city} festivals={festivalPackages} />
           )}
 
           <div id="all-events" className="scroll-mt-24">
