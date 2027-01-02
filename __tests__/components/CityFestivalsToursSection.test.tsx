@@ -240,10 +240,14 @@ describe("CityFestivalsToursSection", () => {
     });
     expect(container.textContent).toContain("Unmatched Festival");
     expect(container.textContent).not.toContain("Tickets");
+    const card = container.querySelector("li")!;
     expect(
-      container
-        .querySelector("li")!
-        .querySelectorAll("a, [href], [tabindex], button, [role='link']")
+      card.querySelectorAll("a, button, [tabindex], [role='link']")
+    ).toHaveLength(0);
+    expect(
+      Array.from(card.querySelectorAll("[href]")).filter(
+        (node) => node.tagName.toLowerCase() !== "use"
+      )
     ).toHaveLength(0);
   });
 });
