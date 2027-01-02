@@ -89,6 +89,25 @@ export type Database = {
           Database["public"]["Tables"]["city_highlights"]["Insert"]
         >;
       };
+      signups: {
+        Row: {
+          id: string;
+          email: string;
+          name: string;
+          genres: string[];
+          city_slug: string | null;
+          source_page: string | null;
+          created_at: string;
+        };
+        Insert: {
+          email: string;
+          name: string;
+          genres?: string[];
+          city_slug?: string | null;
+          source_page?: string | null;
+        };
+        Update: Partial<Database["public"]["Tables"]["signups"]["Insert"]>;
+      };
     };
   };
 };
