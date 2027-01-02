@@ -95,7 +95,9 @@ export default function CityFestivalCard({
 
   return (
     <div className="flex flex-col h-full overflow-hidden rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm transition-transform duration-150 md:hover:-translate-y-0.5 md:hover:shadow-md">
-      {festival.mainIsExternal ? (
+      {festival.mainUnlinked ? (
+        <div className="flex flex-col flex-1">{body}</div>
+      ) : festival.mainIsExternal ? (
         <a
           href={festival.mainHref}
           target="_blank"

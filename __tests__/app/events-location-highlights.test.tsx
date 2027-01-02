@@ -100,6 +100,8 @@ describe("EventsLocation city_highlights fallbacks", () => {
     expect(html).toContain("San Diego");
     expect(html).toContain("Starcrawler");
     expect(html).toContain("This Weekend in San Diego");
+    expect(html).not.toContain("Top Artists Coming to San Diego");
+    expect(html).not.toContain("Trending Venues");
   });
 
   it("renders the city page when Phase 2 highlight columns are null", async () => {
@@ -119,6 +121,44 @@ describe("EventsLocation city_highlights fallbacks", () => {
     expect(html).toContain("San Diego");
     expect(html).toContain("Starcrawler");
     expect(html).toContain("This Weekend in San Diego");
+  });
+
+  it("renders the city page when Phase 3 highlight columns are missing or null", async () => {
+    mockGetCityHighlights.mockResolvedValue({
+      weekendCandidateEventIds: [1279872536],
+      eventCount30d: 1,
+      festivals: [],
+      bigTours: [],
+    });
+
+    const missing = await EventsLocation({
+      slug: "san-diego",
+      initialPage: 1,
+    });
+    const missingHtml = renderToString(missing);
+    expect(missingHtml).toContain("San Diego");
+    expect(missingHtml).toContain("This Weekend in San Diego");
+    expect(missingHtml).not.toContain("Top Artists Coming to San Diego");
+    expect(missingHtml).not.toContain("Trending Venues");
+
+    mockGetCityHighlights.mockResolvedValue({
+      weekendCandidateEventIds: [1279872536],
+      eventCount30d: 1,
+      festivals: [],
+      bigTours: [],
+      topArtistsComing: null,
+      trendingVenues: null,
+    });
+
+    const nulled = await EventsLocation({
+      slug: "san-diego",
+      initialPage: 1,
+    });
+    const nulledHtml = renderToString(nulled);
+    expect(nulledHtml).toContain("San Diego");
+    expect(nulledHtml).toContain("This Weekend in San Diego");
+    expect(nulledHtml).not.toContain("Top Artists Coming to San Diego");
+    expect(nulledHtml).not.toContain("Trending Venues");
   });
 
   it("renders the city page when the city has no city_highlights row", async () => {
@@ -152,5 +192,69 @@ describe("EventsLocation city_highlights fallbacks", () => {
     expect(mockGetCityHighlights).not.toHaveBeenCalled();
     expect(html).not.toContain("data-city-weekend-carousel");
     expect(html).not.toContain("Major Festivals");
+    expect(html).not.toContain("Top Artists Coming");
+    expect(html).not.toContain("Trending Venues");
+    expect(html).not.toContain("over the next 30 days");
+  });
+
+  it("renders page 1 highlight sections in the Phase 3 order", async () => {
+    mockGetCityHighlights.mockResolvedValue({
+      weekendCandidateEventIds: [1279872536],
+      eventCount30d: 12,
+      festivals: [
+        {
+          event_id: 1279872536,
+          source: "ticketmaster",
+          name: "Starcrawler",
+          start_date: "2099-01-02",
+          end_date: "2099-01-02",
+          venue: "Casbah-San Diego",
+          headliner: "Starcrawler",
+          headliner_artist_id: 1,
+          image: "",
+        },
+      ],
+      bigTours: [],
+      topArtistsComing: [
+        {
+          name: "ALLEYCVT",
+          artist_id: 13,
+          rank: 13,
+          city_count: 4,
+          date: "2099-01-27",
+        },
+        {
+          name: "Purity Ring",
+          artist_id: 38,
+          rank: 38,
+          city_count: 2,
+          date: "2099-02-27",
+        },
+      ],
+      trendingVenues: [{ name: "Belly Up", slug: "belly-up", show_count: 24 }],
+    });
+
+    const page = await EventsLocation({
+      slug: "san-diego",
+      initialPage: 1,
+    });
+    const html = renderToString(page);
+
+    const markers = [
+      "shows in San Diego over the next 30 days",
+      "This Weekend in San Diego",
+      "Major Festivals",
+      "Top Artists Coming to",
+      "Trending Venues",
+      'id="all-events"',
+    ];
+    const indexes = markers.map((marker) => html.indexOf(marker));
+    expect(indexes.every((index) => index >= 0)).toBe(true);
+    expect(indexes).toEqual([...indexes].sort((a, b) => a - b));
+    expect(html).toContain("ALLEYCVT");
+    expect(html).not.toContain("Purity Ring");
+    expect(html).toContain("/events/san-diego/venues/belly-up");
+    expect(html).not.toContain("Popular Venues");
+    expect(html).not.toContain(">Top Artists<");
   });
 });

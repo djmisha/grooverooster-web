@@ -74,12 +74,17 @@ export type Database = {
           event_count_30d: number;
           festivals: unknown;
           big_tours: unknown;
+          top_artists_coming: unknown;
+          trending_venues: unknown;
           updated_at: string;
         };
         Insert: Omit<
           Database["public"]["Tables"]["city_highlights"]["Row"],
-          "updated_at"
-        >;
+          "updated_at" | "top_artists_coming" | "trending_venues"
+        > & {
+          top_artists_coming?: unknown;
+          trending_venues?: unknown;
+        };
         Update: Partial<
           Database["public"]["Tables"]["city_highlights"]["Insert"]
         >;

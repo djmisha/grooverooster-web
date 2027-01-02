@@ -13,13 +13,16 @@ import EventsFiltered from "@/components/Filter/EventsFilter";
 import EventsPagination from "@/components/EventsPagination/EventsPagination";
 import GenreNav from "@/components/GenreNav/GenreNav";
 import CityIntro from "@/components/CityIntro/CityIntro";
-import type { PopularVenueLink } from "@/components/CityIntro/CityIntro";
 import CityWeekendSection from "@/components/CityWeekend/CityWeekendSection";
 import CityFestivalsToursSection from "@/components/CityFestivalsTours/CityFestivalsToursSection";
+import CityTopArtistsComing from "@/components/CityTopArtists/CityTopArtistsComing";
+import CityTrendingVenues from "@/components/CityTrendingVenues/CityTrendingVenues";
 import LoadingIndicator from "@/components/LoadingIndicator/LoadingIndicator";
 import type {
   CityBigTourItem,
   CityFestivalItem,
+  CityTopArtistComing,
+  CityTrendingVenue,
   WeekendCandidateEvent,
 } from "@/utils/getCityHighlights.server";
 import { useEventModalManager } from "@/hooks/useEventModal";
@@ -41,10 +44,11 @@ interface EventsModuleProps {
   initialPage?: number;
   eventId?: string;
   intro?: CityIntroData | null;
-  popularVenues?: PopularVenueLink[];
   weekendCandidates?: WeekendCandidateEvent[];
   cityFestivals?: CityFestivalItem[];
   cityBigTours?: CityBigTourItem[];
+  topArtistsComing?: CityTopArtistComing[];
+  trendingVenues?: CityTrendingVenue[];
   eventCount30d?: number | null;
 }
 
@@ -58,10 +62,11 @@ const EventsModule = ({
   initialPage = 1,
   eventId: _eventId,
   intro = null,
-  popularVenues,
   weekendCandidates = [],
   cityFestivals = [],
   cityBigTours = [],
+  topArtistsComing = [],
+  trendingVenues = [],
   eventCount30d = null,
 }: EventsModuleProps) => {
   const router = useRouter();
@@ -357,6 +362,14 @@ const EventsModule = ({
             {title}
           </h1>
 
+          {showCityDetails && intro && city && (
+            <CityIntro
+              city={city}
+              intro={intro}
+              eventCount30d={eventCount30d}
+            />
+          )}
+
           {showCityDetails && city && weekendCandidates.length > 0 && (
             <CityWeekendSection city={city} candidates={weekendCandidates} />
           )}
@@ -371,13 +384,15 @@ const EventsModule = ({
               />
             )}
 
-          {showCityDetails && intro && intro.eventCount > 0 && city && (
-            <CityIntro
+          {showCityDetails && city && topArtistsComing.length > 0 && (
+            <CityTopArtistsComing city={city} artists={topArtistsComing} />
+          )}
+
+          {showCityDetails && city && trendingVenues.length > 0 && (
+            <CityTrendingVenues
               city={city}
-              locationSlug={locationSlug}
-              intro={intro}
-              popularVenues={popularVenues}
-              eventCount30d={eventCount30d}
+              citySlug={locationSlug}
+              venues={trendingVenues}
             />
           )}
 
