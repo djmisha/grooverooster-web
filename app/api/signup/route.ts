@@ -93,10 +93,27 @@ async function verifyTurnstile(token: unknown, ip: string): Promise<boolean> {
         signal: controller.signal,
       }
     );
-    if (!response.ok) return false;
+    if (!response.ok) {
+      console.error(
+        "[signup] turnstile failed count=1 status=" + String(response.status)
+      );
+      return false;
+    }
     const result: unknown = await response.json();
-    return isRecord(result) && result.success === true;
+    if (isRecord(result) && result.success === true) return true;
+    const rawCodes =
+      isRecord(result) && Array.isArray(result["error-codes"])
+        ? result["error-codes"]
+        : [];
+    const codes = rawCodes
+      .filter((code): code is string => typeof code === "string")
+      .join(",");
+    console.error("[signup] turnstile failed count=1 codes=" + codes);
+    return false;
   } catch {
+    if (controller.signal.aborted) {
+      console.error("[signup] turnstile failed count=1 timeout");
+    }
     return false;
   } finally {
     clearTimeout(timer);
@@ -209,7 +226,10 @@ async function handlePost(request: Request): Promise<Response> {
 
   // 3. Cloudflare client IP only.
   const ip = request.headers.get("cf-connecting-ip")?.trim();
-  if (!ip) return badRequest();
+  if (!ip) {
+    console.error("[signup] missing cf-connecting-ip count=1");
+    return badRequest();
+  }
 
   // 4. Turnstile.
   if (!(await verifyTurnstile(parsed.turnstileToken, ip))) {

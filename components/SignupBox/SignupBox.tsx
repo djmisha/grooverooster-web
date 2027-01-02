@@ -172,11 +172,27 @@ export default function SignupBox({ city, citySlug }: SignupBoxProps) {
       }
       setStatus("idle");
       resetTurnstile();
-      setErrorMessage(
-        response.status === 400
-          ? "Please check your details and complete the verification again."
-          : "Something went wrong. Please try again."
-      );
+      if (response.status === 400) {
+        let message =
+          "Please check your details and complete the verification again.";
+        try {
+          const body: unknown = await response.json();
+          if (
+            typeof body === "object" &&
+            body !== null &&
+            "message" in body &&
+            body.message === "Verification failed. Please try again."
+          ) {
+            message = "Verification failed. Please try again.";
+          }
+        } catch {
+          message =
+            "Please check your details and complete the verification again.";
+        }
+        setErrorMessage(message);
+      } else {
+        setErrorMessage("Something went wrong. Please try again.");
+      }
     } catch {
       setStatus("idle");
       resetTurnstile();
@@ -206,10 +222,10 @@ export default function SignupBox({ city, citySlug }: SignupBoxProps) {
     <section aria-label={"Event updates for " + city} className="px-3 pb-4">
       <div className="rounded-lg border border-border-grey bg-light-grey p-4 dark:border-gray-700 dark:bg-gray-800">
         <h2 className="text-base font-semibold text-gray-800 dark:text-gray-100">
-          Get {city} event updates
+          Get weekly {city} event picks
         </h2>
         <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">
-          Leave your email and we&apos;ll keep you posted. No account needed.
+          Top upcoming shows in {city}, sent weekly.
         </p>
         <form
           onSubmit={handleSubmit}

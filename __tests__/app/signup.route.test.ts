@@ -76,6 +76,7 @@ const assertNoPersonalLogs = () => {
   expect(text).not.toContain(TEST_EMAIL);
   expect(text).not.toContain(TEST_NAME);
   expect(text.toLowerCase()).not.toContain(TEST_EMAIL.toLowerCase());
+  expect(text).not.toContain(TEST_IP);
 };
 
 const mockTurnstileSuccess = () => {
@@ -276,13 +277,19 @@ describe("POST /api/signup", () => {
     assertSafe(response);
     expect(mockUpsert).not.toHaveBeenCalled();
     expect(global.fetch).not.toHaveBeenCalled();
+    expect(errorSpy).toHaveBeenCalledWith(
+      "[signup] missing cf-connecting-ip count=1"
+    );
     assertNoPersonalLogs();
   });
 
   it("returns 400 for a failed captcha without writing", async () => {
     global.fetch = jest.fn().mockResolvedValue({
       ok: true,
-      json: async () => ({ success: false }),
+      json: async () => ({
+        success: false,
+        "error-codes": ["invalid-input-response", "timeout-or-duplicate"],
+      }),
     }) as unknown as typeof fetch;
 
     const response = await POST(makePost(validBody));
@@ -292,6 +299,9 @@ describe("POST /api/signup", () => {
     });
     assertSafe(response);
     expect(mockUpsert).not.toHaveBeenCalled();
+    expect(errorSpy).toHaveBeenCalledWith(
+      "[signup] turnstile failed count=1 codes=invalid-input-response,timeout-or-duplicate"
+    );
     assertNoPersonalLogs();
   });
 
@@ -351,6 +361,9 @@ describe("POST /api/signup", () => {
     expect(response.status).toBe(400);
     assertSafe(response);
     expect(mockUpsert).not.toHaveBeenCalled();
+    expect(errorSpy).toHaveBeenCalledWith(
+      "[signup] turnstile failed count=1 status=403"
+    );
     assertNoPersonalLogs();
   });
 
@@ -377,6 +390,9 @@ describe("POST /api/signup", () => {
     expect(response.status).toBe(400);
     assertSafe(response);
     expect(mockUpsert).not.toHaveBeenCalled();
+    expect(errorSpy).toHaveBeenCalledWith(
+      "[signup] turnstile failed count=1 timeout"
+    );
     assertNoPersonalLogs();
   });
 
