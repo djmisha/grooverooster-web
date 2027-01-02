@@ -8,7 +8,8 @@ export type Placement =
   | "main_list"
   | "event_page"
   | "artist_page"
-  | "home_near_you";
+  | "home_near_you"
+  | "city_weekend";
 
 /** Everything GA4 needs about one ticket button. Plain JSON, safe to pass from a server component to a client component. */
 export interface TicketTracking {

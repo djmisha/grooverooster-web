@@ -67,6 +67,21 @@ export type Database = {
         >;
         Update: Partial<Database["public"]["Tables"]["topartists"]["Insert"]>;
       };
+      city_highlights: {
+        Row: {
+          location_id: number;
+          weekend_candidate_event_ids: number[];
+          event_count_30d: number;
+          updated_at: string;
+        };
+        Insert: Omit<
+          Database["public"]["Tables"]["city_highlights"]["Row"],
+          "updated_at"
+        >;
+        Update: Partial<
+          Database["public"]["Tables"]["city_highlights"]["Insert"]
+        >;
+      };
     };
   };
 };
