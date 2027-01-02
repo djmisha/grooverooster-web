@@ -1,5 +1,16 @@
 import React, { act } from "react";
 import { createRoot, Root } from "react-dom/client";
+
+jest.mock("@/features/AppContext", () => {
+  const ReactActual = require("react") as typeof import("react");
+  return {
+    AppContext: ReactActual.createContext(undefined),
+  };
+});
+jest.mock("@/utils/affiliateTracking", () => ({
+  trackListInteraction: () => {},
+}));
+
 import CitiesStates from "@/components/Homepage/CitiesStates";
 import { getLocations } from "@/utils/getLocations";
 
